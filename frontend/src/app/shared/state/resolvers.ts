@@ -6,7 +6,7 @@
  */
 
 import { inject, Service } from '@angular/core';
-import { from, Observable, of, shareReplay } from 'rxjs';
+import { catchError, from, Observable, of, shareReplay, throwError } from 'rxjs';
 import { UIOptions } from '@app/framework';
 import { AssetsService, ContentsService } from '../internal';
 import { AssetDto, AssetsDto, ContentDto, ContentsDto } from '../model';
@@ -95,7 +95,12 @@ abstract class ResolverBase<T extends { id: string }, TResult extends { items: R
                 },
                 error: ex => {
                     for (const id of ids) {
-                        this.items[id]?.reject(ex);
+                        const deferred = this.items[id];
+
+                        // Do not cache failures, otherwise the item could never be loaded again.
+                        delete this.items[id];
+
+                        deferred?.reject(ex);
                     }
                 },
             });
@@ -114,7 +119,14 @@ export class ResolveContents extends ResolverBase<ContentDto, ContentsDto> {
         let result = this.schemas[schema];
 
         if (!result) {
-            result = this.contentsService.getContents(this.appName, schema, { take: this.itemCount }).pipe(shareReplay(1));
+            result = this.contentsService.getContents(this.appName, schema, { take: this.itemCount }).pipe(
+                catchError(error => {
+                    // Do not cache failures, otherwise the contents could never be loaded again.
+                    delete this.schemas[schema];
+
+                    return throwError(() => error);
+                }),
+                shareReplay(1));
 
             this.schemas[schema] = result;
         }
