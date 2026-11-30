@@ -84,7 +84,7 @@ public class ContentsBulkUpdateCommandMiddlewareTests : GivenContext
                     x.NoTotal()),
                 schemaId.Id.ToString(),
                 A<Q>.That.Matches(x => x.JsonQuery == query), A<CancellationToken>._))
-            .Returns(ResultList.CreateFrom(2, CreateContent(), CreateContent()));
+            .Returns(ResultList.CreateFrom(-1, CreateContent(), CreateContent()));
 
         var command = BulkCommand(BulkUpdateContentType.ChangeStatus, new BulkUpdateJob { Query = query });
 
@@ -92,6 +92,34 @@ public class ContentsBulkUpdateCommandMiddlewareTests : GivenContext
 
         Assert.Single(actual);
         Assert.Single(actual, x => x.JobIndex == 0 && x.Id == null && x.Exception is DomainException);
+        Assert.Equal(2, query!.Take);
+
+        A.CallTo(() => commandBus.PublishAsync(A<ICommand>._, A<CancellationToken>._))
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_throw_exception_if_query_resolves_more_contents_than_expected()
+    {
+        var requestContext = SetupContext(PermissionIds.AppContentsUpsert);
+
+        var (_, data, query) = CreateTestData(true);
+
+        A.CallTo(() => contentQuery.QueryAsync(
+                A<Context>.That.Matches(x => x.NoTotal()),
+                schemaId.Id.ToString(),
+                A<Q>.That.Matches(x => x.JsonQuery == query), A<CancellationToken>._))
+            .Returns(ResultList.CreateFrom(-1, CreateContent(), CreateContent(), CreateContent()));
+
+        var command = BulkCommand(BulkUpdateContentType.Upsert, new BulkUpdateJob { Query = query, Data = data });
+
+        command.Jobs![0].ExpectedCount = 2;
+
+        var actual = await PublishAsync(command);
+
+        Assert.Single(actual);
+        Assert.Single(actual, x => x.JobIndex == 0 && x.Id == null && x.Exception is DomainException);
+        Assert.Equal(3, query!.Take);
 
         A.CallTo(() => commandBus.PublishAsync(A<ICommand>._, A<CancellationToken>._))
             .MustNotHaveHappened();

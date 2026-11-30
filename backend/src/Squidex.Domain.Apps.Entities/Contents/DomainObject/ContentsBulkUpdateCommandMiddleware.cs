@@ -243,12 +243,13 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
 
         if (bulkJob.Query != null)
         {
-            bulkJob.Query.Take = bulkJob.ExpectedCount;
+            // The total is not calculated, therefore we query one more item to detect if the query is not unique.
+            bulkJob.Query.Take = bulkJob.ExpectedCount < long.MaxValue ? bulkJob.ExpectedCount + 1 : bulkJob.ExpectedCount;
 
             var existingQuery = Q.Empty.WithJsonQuery(bulkJob.Query);
             var existingResult = await contentQuery.QueryAsync(contextProvider.Context, schemaId.Id.ToString(), existingQuery, ct);
 
-            if (existingResult.Total > bulkJob.ExpectedCount)
+            if (existingResult.Count > bulkJob.ExpectedCount)
             {
                 throw new DomainException(T.Get("contents.bulkInsertQueryNotUnique"));
             }
