@@ -25,7 +25,6 @@ import { HistoryListComponent } from './history-list.component';
 })
 export class HistoryComponent {
     private readonly appsState = inject(AppsState);
-    private readonly channel = this.calculateChannel();
     private readonly historyService = inject(HistoryService);
     private readonly messageBus = inject(MessageBus);
     private readonly route = inject(ActivatedRoute);
@@ -41,10 +40,13 @@ export class HistoryComponent {
     });
 
     private getHistory() {
+        // Calculated per request, because the route and the selected schema can change while the component is reused.
+        const channel = this.calculateChannel();
+
         if (this.teamsState.teamId) {
-            return this.historyService.getHistoryForTeam(this.teamsState.teamId, this.channel);
+            return this.historyService.getHistoryForTeam(this.teamsState.teamId, channel);
         } else {
-            return this.historyService.getHistory(this.appsState.appName, this.channel);
+            return this.historyService.getHistory(this.appsState.appName, channel);
         }
     }
 
