@@ -11,16 +11,16 @@ using Squidex.Infrastructure;
 
 namespace Squidex.Web;
 
-public static class JobDownloadToken
+public sealed class JobDownloadTokenService(IDataProtectionProvider dataProtection)
 {
-    private const string Purpose = "JobDownload";
+    private readonly IDataProtector protector = dataProtection.CreateProtector("JobDownload");
 
-    public static string Create(IDataProtectionProvider dataProtection, DomainId appId, DomainId jobId)
+    public string Create(DomainId appId, DomainId jobId)
     {
-        return dataProtection.CreateProtector(Purpose).Protect(Payload(appId, jobId));
+        return protector.Protect(Payload(appId, jobId));
     }
 
-    public static bool IsValid(IDataProtectionProvider dataProtection, DomainId appId, DomainId jobId, string? token)
+    public bool IsValid(DomainId appId, DomainId jobId, string? token)
     {
         if (string.IsNullOrWhiteSpace(token))
         {
@@ -29,7 +29,7 @@ public static class JobDownloadToken
 
         try
         {
-            var payload = dataProtection.CreateProtector(Purpose).Unprotect(token);
+            var payload = protector.Unprotect(token);
 
             return string.Equals(payload, Payload(appId, jobId), StringComparison.Ordinal);
         }

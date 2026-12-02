@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Infrastructure;
@@ -21,8 +20,8 @@ namespace Squidex.Areas.Api.Controllers.Jobs;
 [ApiExplorerSettings(GroupName = nameof(Jobs))]
 public class JobsContentController(
     ICommandBus commandBus,
-    IDataProtectionProvider dataProtection,
-    IJobService jobService)
+    IJobService jobService,
+    JobDownloadTokenService jobDownloadTokens)
     : ApiController(commandBus)
 {
     /// <summary>
@@ -42,7 +41,7 @@ public class JobsContentController(
     public async Task<IActionResult> GetJobContent(DomainId id, [FromQuery] DomainId appId = default, [FromQuery] string? token = null)
     {
         // The endpoint is anonymous, therefore the token proves that the download permission has been checked.
-        if (!JobDownloadToken.IsValid(dataProtection, appId, id, token))
+        if (!jobDownloadTokens.IsValid(appId, id, token))
         {
             return NotFound();
         }

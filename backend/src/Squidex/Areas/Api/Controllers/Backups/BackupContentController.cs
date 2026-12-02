@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Infrastructure;
@@ -22,8 +21,8 @@ namespace Squidex.Areas.Api.Controllers.Backups;
 [Obsolete("Use Jobs endpoint.")]
 public class BackupContentController(
     ICommandBus commandBus,
-    IDataProtectionProvider dataProtection,
-    IJobService jobService)
+    IJobService jobService,
+    JobDownloadTokenService jobDownloadTokens)
     : ApiController(commandBus)
 {
     /// <summary>
@@ -70,7 +69,7 @@ public class BackupContentController(
     private async Task<IActionResult> GetBackupAsync(DomainId appId, DomainId id, string? token)
     {
         // The endpoint is anonymous, therefore the token proves that the download permission has been checked.
-        if (!JobDownloadToken.IsValid(dataProtection, appId, id, token))
+        if (!jobDownloadTokens.IsValid(appId, id, token))
         {
             return NotFound();
         }
