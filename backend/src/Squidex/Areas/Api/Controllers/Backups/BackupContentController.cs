@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Infrastructure;
@@ -21,6 +22,7 @@ namespace Squidex.Areas.Api.Controllers.Backups;
 [Obsolete("Use Jobs endpoint.")]
 public class BackupContentController(
     ICommandBus commandBus,
+    IDataProtectionProvider dataProtection,
     IJobService jobService)
     : ApiController(commandBus)
 {
@@ -29,6 +31,7 @@ public class BackupContentController(
     /// </summary>
     /// <param name="app">The name of the app.</param>
     /// <param name="id">The ID of the backup.</param>
+    /// <param name="token">The token from the download link of the backup.</param>
     /// <response code="200">Backup found and content returned.</response>
     /// <response code="404">Backup or app not found.</response>
     [HttpGet]
@@ -38,9 +41,9 @@ public class BackupContentController(
     [ApiCosts(0)]
     [AllowAnonymous]
     [Obsolete("Use Jobs endpoint.")]
-    public Task<IActionResult> GetBackupContent(string app, DomainId id)
+    public Task<IActionResult> GetBackupContent(string app, DomainId id, [FromQuery] string? token = null)
     {
-        return GetBackupAsync(AppId, app, id);
+        return GetBackupAsync(AppId, id, token);
     }
 
     /// <summary>
@@ -49,6 +52,7 @@ public class BackupContentController(
     /// <param name="id">The ID of the backup.</param>
     /// <param name="appId">The ID of the app.</param>
     /// <param name="app">The name of the app.</param>
+    /// <param name="token">The token from the download link of the backup.</param>
     /// <response code="200">Backup found and content returned.</response>
     /// <response code="404">Backup or app not found.</response>
     [HttpGet]
@@ -58,13 +62,19 @@ public class BackupContentController(
     [ApiCosts(0)]
     [AllowAnonymous]
     [Obsolete("Use Jobs endpoint.")]
-    public Task<IActionResult> GetBackupContentV2(DomainId id, [FromQuery] DomainId appId = default, [FromQuery] string app = "")
+    public Task<IActionResult> GetBackupContentV2(DomainId id, [FromQuery] DomainId appId = default, [FromQuery] string app = "", [FromQuery] string? token = null)
     {
-        return GetBackupAsync(appId, app, id);
+        return GetBackupAsync(appId, id, token);
     }
 
-    private async Task<IActionResult> GetBackupAsync(DomainId appId, string app, DomainId id)
+    private async Task<IActionResult> GetBackupAsync(DomainId appId, DomainId id, string? token)
     {
+        // The endpoint is anonymous, therefore the token proves that the download permission has been checked.
+        if (!JobDownloadToken.IsValid(dataProtection, appId, id, token))
+        {
+            return NotFound();
+        }
+
         var jobs = await jobService.GetJobsAsync(appId, HttpContext.RequestAborted);
         var job = jobs.Find(x => x.Id == id);
 

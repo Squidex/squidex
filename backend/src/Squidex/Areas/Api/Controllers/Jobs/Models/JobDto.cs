@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Microsoft.AspNetCore.DataProtection;
 using NodaTime;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Infrastructure;
@@ -92,7 +93,12 @@ public sealed class JobDto : Resource
 
         if (resources.CanDownloadJob && Status == JobStatus.Completed && job.File != null)
         {
-            var values = new { appId = resources.AppId, id = Id };
+            var dataProtection = resources.Controller.HttpContext.RequestServices.GetRequiredService<IDataProtectionProvider>();
+
+            // The download endpoint is anonymous, therefore only callers with the download permission get the token.
+            var token = JobDownloadToken.Create(dataProtection, resources.AppId, Id);
+
+            var values = new { appId = resources.AppId, id = Id, token };
 
             AddGetLink("download",
                 resources.Url<JobsContentController>(x => nameof(x.GetJobContent), values));
