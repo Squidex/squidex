@@ -8,6 +8,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetTopologySuite.Geometries;
+using NodaTime;
+using NodaTime.Text;
 using Squidex.EntityFramework.TestHelpers;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Queries;
@@ -72,6 +74,7 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
             {
                 Boolean = i > 10,
                 BooleanOrNull = i > 10 ? true : null,
+                Date = Day(i),
                 Number = i,
                 NumberOrNull = i > 10 ? null : i,
                 FullText = "hello world",
@@ -81,6 +84,7 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
                     Boolean = i > 10,
                     BooleanArray = [i > 10, i > 15],
                     BooleanOrNull = i > 10 ? true : null,
+                    Date = InstantPattern.ExtendedIso.Format(Day(i)),
                     Mixed = mixed,
                     MixedArray = [i, i % 3 == 0 ? null : $"T{i}", i > 10],
                     Number = i,
@@ -98,6 +102,7 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
         {
             Boolean = false,
             BooleanOrNull = null,
+            Date = Day(21),
             Number = 21,
             NumberOrNull = null,
             FullText = string.Empty,
@@ -107,6 +112,7 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
                 Boolean = false,
                 BooleanArray = [],
                 BooleanOrNull = null,
+                Date = InstantPattern.ExtendedIso.Format(Day(21)),
                 Mixed = null,
                 MixedArray = [],
                 Number = 21,
@@ -1515,6 +1521,94 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
     }
 
     [Fact]
+    public async Task Should_filter_by_date_equal()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Eq("Date", Day(7)),
+        });
+
+        Assert.Equal([7], actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_greater_than()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Gt("Date", Day(15)),
+        });
+
+        Assert.Equal(Range(16, 20), actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_less_than_or_equal()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Le("Date", Day(5)),
+        });
+
+        Assert.Equal(Range(1, 5), actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_in()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.In("Date", new List<Instant> { Day(3), Day(7) }),
+        });
+
+        Assert.Equal([3, 7], actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_equal_in_json()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Eq("Json.date", Day(7)),
+        });
+
+        Assert.Equal([7], actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_greater_than_in_json()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Gt("Json.date", Day(15)),
+        });
+
+        Assert.Equal(Range(16, 20), actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_less_than_or_equal_in_json()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.Le("Json.date", Day(5)),
+        });
+
+        Assert.Equal(Range(1, 5), actual.Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Should_filter_by_date_in_json()
+    {
+        var actual = await QueryAsync(new ClrQuery
+        {
+            Filter = ClrFilter.In("Json.date", new List<Instant> { Day(3), Day(7) }),
+        });
+
+        Assert.Equal([3, 7], actual.Order().ToArray());
+    }
+
+    [Fact]
     public async Task Should_filter_by_null_on_number()
     {
         var actual = await QueryAsync(new ClrQuery
@@ -1767,6 +1861,11 @@ public abstract class EFQueryTests<TContext>(ISqlFixture<TContext> fixture)
         var dbResult = await PollAsync(dbContext, sql, parameters, 0);
 
         Assert.Empty(dbResult);
+    }
+
+    private static Instant Day(int day)
+    {
+        return Instant.FromUtc(2020, 1, day, 12, 0);
     }
 
     private static long[] AllExept(params long[] values)
