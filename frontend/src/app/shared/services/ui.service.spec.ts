@@ -260,4 +260,17 @@ describe('UIService', () => {
             expect(req.request.headers.get('If-Match')).toBeNull();
         },
     ));
+
+    it('should encode key in url', inject(
+        [UIService, HttpTestingController],
+        (uiService: UIService, httpMock: HttpTestingController) => {
+            uiService.putAppUserSetting('my-app', 'root.a?b#c%2E', 123).subscribe();
+
+            const req = httpMock.expectOne(
+                'http://service/p/api/apps/my-app/ui/settings/me/root.a%3Fb%23c%252E',
+            );
+
+            expect(req.request.method).toEqual('PUT');
+        },
+    ));
 });

@@ -104,4 +104,38 @@ describe('Queries', () => {
         expect(true).toBeTruthy();
         uiState.verify(x => x.removeAppUser('schemas.my-schema.queries.key3'), Times.once());
     });
+
+    it('should encode dots, slashes and percent signs in key when adding query', () => {
+        queries.addUser('v1.0/50%', { fullText: 'text3' });
+
+        expect(true).toBeTruthy();
+        uiState.verify(x => x.setAppUser('schemas.my-schema.queries.v1%2E0%2F50%25', '{"fullText":"text3"}'), Times.once());
+    });
+
+    it('should encode dots, slashes and percent signs in key when removing query', () => {
+        queries.removeShared({ name: 'v1.0/50%' });
+
+        expect(true).toBeTruthy();
+        uiState.verify(x => x.removeAppShared('schemas.my-schema.queries.v1%2E0%2F50%25'), Times.once());
+    });
+
+    it('should decode name of encoded keys', () => {
+        const encoded = signal({
+            'v1%2E0%2F50%25': '{ "fullText": "encoded" }',
+            'Legacy 50% name': 'legacy',
+        });
+
+        uiState.setup(x => x.getAppUser('schemas.other.queries', {}))
+            .returns(() => encoded);
+
+        const otherQueries = new Queries(uiState.object, 'schemas.other');
+
+        expect(otherQueries.queriesUser()).toEqual([
+            {
+                name: 'Legacy 50% name', query: { fullText: 'legacy' },
+            }, {
+                name: 'v1.0/50%', query: { fullText: 'encoded' },
+            },
+        ]);
+    });
 });

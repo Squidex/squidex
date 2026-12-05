@@ -49,37 +49,37 @@ export class UIService {
     }
 
     public putCommonSetting(key: string, value: any): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/ui/settings/${key}`);
+        const url = this.apiUrl.buildUrl(`api/ui/settings/${encodeURIComponent(key)}`);
 
         return this.http.put(url, { value });
     }
 
     public putAppSharedSetting(appName: string, key: string, value: any): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/${key}`);
+        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/${encodeURIComponent(key)}`);
 
         return this.http.put(url, { value });
     }
 
     public putAppUserSetting(appName: string, key: string, value: any): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/me/${key}`);
+        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/me/${encodeURIComponent(key)}`);
 
         return this.http.put(url, { value });
     }
 
     public deleteCommonSetting(key: string): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/ui/settings/${key}`);
+        const url = this.apiUrl.buildUrl(`api/ui/settings/${encodeURIComponent(key)}`);
 
         return this.http.delete(url);
     }
 
     public deleteAppSharedSetting(appName: string, key: string): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/${key}`);
+        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/${encodeURIComponent(key)}`);
 
         return this.http.delete(url);
     }
 
     public deleteAppUserSetting(appName: string, key: string): Observable<any> {
-        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/me/${key}`);
+        const url = this.apiUrl.buildUrl(`api/apps/${appName}/ui/settings/me/${encodeURIComponent(key)}`);
 
         return this.http.delete(url);
     }
