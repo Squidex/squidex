@@ -47,6 +47,7 @@ public abstract class TestDbContext(DbContextOptions options, IJsonSerializer js
 
         builder.Entity<TestEntity>(b =>
         {
+            b.Property(x => x.Date).AsDateTimeOffset();
             b.Property(x => x.Json).AsJsonString(jsonSerializer, Dialect.JsonColumnType());
         });
 

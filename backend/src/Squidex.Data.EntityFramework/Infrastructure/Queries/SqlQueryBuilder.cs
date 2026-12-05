@@ -5,6 +5,9 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using NodaTime;
+using NodaTime.Text;
+
 namespace Squidex.Infrastructure.Queries;
 
 public class SqlQueryBuilder(SqlDialect dialect, string table, SqlParams? parameters = null) : FilterNodeVisitor<string, ClrValue, None>
@@ -139,12 +142,30 @@ public class SqlQueryBuilder(SqlDialect dialect, string table, SqlParams? parame
 
     public override string Visit(CompareFilter<ClrValue> nodeIn, None args)
     {
+        var isJson = IsJsonPath(nodeIn.Path);
+
         return dialect.Where(
             Visit(nodeIn.Path),
             nodeIn.Operator,
-            nodeIn.Value,
+            ConvertInstants(nodeIn.Value, isJson),
             sqlParameters,
-            IsJsonPath(nodeIn.Path));
+            isJson);
+    }
+
+    private static ClrValue ConvertInstants(ClrValue value, bool isJson)
+    {
+        // EF Core has no type mapping for raw parameters of type Instant. JSON stores dates as ISO strings, columns as DateTimeOffset.
+        if (value.Value is Instant instant)
+        {
+            return isJson ? InstantPattern.General.Format(instant) : value with { Value = instant.ToDateTimeOffset() };
+        }
+
+        if (value.Value is List<Instant> instants)
+        {
+            return isJson ? instants.Select(InstantPattern.General.Format).ToList() : value with { Value = instants.Select(x => x.ToDateTimeOffset()).ToList() };
+        }
+
+        return value;
     }
 
     public override string Visit(LogicalFilter<ClrValue> nodeIn, None args)

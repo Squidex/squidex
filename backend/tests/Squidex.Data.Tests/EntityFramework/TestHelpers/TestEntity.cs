@@ -7,6 +7,7 @@
 
 using System.ComponentModel.DataAnnotations;
 using NetTopologySuite.Geometries;
+using NodaTime;
 
 #pragma warning disable MA0048 // File name must match type name
 
@@ -28,6 +29,8 @@ public class TestEntity
     public bool Boolean { get; set; }
 
     public bool? BooleanOrNull { get; set; }
+
+    public Instant Date { get; set; }
 
     public Point Point { get; set; }
 
@@ -53,6 +56,8 @@ public class TestJson
     public bool? BooleanOrNull { get; set; }
 
     public bool[] BooleanArray { get; set; }
+
+    public string Date { get; set; }
 
     public object? Mixed { get; set; }
 
