@@ -46,6 +46,7 @@ npm run lint
 - Signals are `protected`, unless they are part of the public interface (inputs, outputs, public models).
 - Always put an empty line after a signal field (inputs, outputs, models, signals, forms, dialogs, computeds, resources, queries), even if it is a single line.
 - Create helper objects in component fields with their creation functions instead of `new`, like Angular's `input()` / `input.required()`: `dialog()` and `dialog.modal()` for `DialogModel` and `ModalModel`, `savedQueries()` for `Queries`, `textMeasurer()` for `TextMeasurer`. Add such a function when you introduce a new helper of this kind.
+- Every form class (`SignalForm` subclass) has a creation function directly above the class, named like the class in camel case and with the same parameters as the constructor (e.g. `upsertCommentForm()` for `UpsertCommentForm`). Use it instead of `new`, except in tests of the form itself.
 - A field that reads another field in its initializer comes after it, even if this breaks the name order of its group. If a `private` field reads a `protected` field, make it `protected` too.
 - Never inline `inject()` calls into other expressions. Assign every injection to its own field and use that field.
 - Load data from services with resources (`rxResource`, `resource`), never with `toSignal`.
