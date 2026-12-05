@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { EMPTY, of } from 'rxjs';
 import { catchError, mergeMap, tap } from 'rxjs/operators';
-import { AssignContributorDto, ContributorsState, ErrorDto, FormHintComponent, ImportContributorsForm, ModalDialogComponent, RoleDto, StatusIconComponent, TooltipDirective, TranslatePipe } from '@app/shared';
+import { AssignContributorDto, ContributorsState, ErrorDto, FormHintComponent, importContributorsForm, ModalDialogComponent, RoleDto, StatusIconComponent, TooltipDirective, TranslatePipe } from '@app/shared';
 
 type ImportStatus = {
     email: string;
@@ -42,11 +42,11 @@ export class ImportContributorsDialogComponent {
     /** The roles that can be assigned to the imported contributors. */
     public readonly roles = input.required<ReadonlyArray<RoleDto>>();
 
+    protected readonly importForm = importContributorsForm();
+
     protected readonly importStatus = signal<ReadonlyArray<ImportStatus>>([]);
 
     protected readonly importStage = signal<'Start' | 'Change' | 'Wait'>('Start');
-
-    protected readonly importForm = new ImportContributorsForm();
 
     protected detect() {
         this.importStage.set('Change');

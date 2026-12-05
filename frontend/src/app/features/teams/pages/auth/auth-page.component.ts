@@ -11,7 +11,7 @@ import { FormField } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { ApiUrlConfig, CopyDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, SidebarMenuDirective, TeamsState, ToggleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
-import { TeamAuthState, UpdateTeamAuthForm } from '../../internal';
+import { TeamAuthState, updateTeamAuthForm } from '../../internal';
 
 @Component({
     selector: 'sqx-auth-page',
@@ -46,11 +46,11 @@ export class AuthPageComponent {
     protected readonly verificationRecordValue = this.authState.verificationRecordValue;
     protected readonly urlToTest = this.apiUrl.buildUrl('/identity-server/test');
 
+    protected readonly updateForm = updateTeamAuthForm();
+
     protected readonly isEditable = signal(false);
 
     protected readonly isEditing = signal(false);
-
-    protected readonly updateForm = new UpdateTeamAuthForm();
 
     protected readonly isSaved = computed(() => !!this.authState.scheme());
 

@@ -8,7 +8,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AppsState, ConfirmClickDirective, ControlErrorsComponent, EditAppSettingsForm, FormHintComponent, LayoutComponent, ListViewComponent, ShortcutDirective, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { AppsState, ConfirmClickDirective, ControlErrorsComponent, editAppSettingsForm, FormHintComponent, LayoutComponent, ListViewComponent, ShortcutDirective, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-settings-page',
@@ -35,7 +35,7 @@ import { AppsState, ConfirmClickDirective, ControlErrorsComponent, EditAppSettin
 export class SettingsPageComponent {
     protected readonly appsState = inject(AppsState);
 
-    protected readonly editForm = new EditAppSettingsForm();
+    protected readonly editForm = editAppSettingsForm();
 
     protected readonly isEditable = computed(() => {
         return this.appsState.selectedSettings()?.canUpdate === true;

@@ -14,6 +14,10 @@ export interface AddWorkflowFormModel {
     name: string;
 }
 
+export function addWorkflowForm() {
+    return new AddWorkflowForm();
+}
+
 export class AddWorkflowForm extends SignalForm<AddWorkflowFormModel, AddWorkflowDto> {
     public readonly hasNoName = computed(() => {
         return !this.model().name;

@@ -10,7 +10,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
-import { CreateCategoryForm, dialog, getCategoryTree, LayoutComponent, MessageBus, ModalDirective, routeParam, SchemaCategoryComponent, SchemaDto, SchemasState, ShortcutDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { createCategoryForm, dialog, getCategoryTree, LayoutComponent, MessageBus, ModalDirective, routeParam, SchemaCategoryComponent, SchemaDto, SchemasState, ShortcutDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { SchemaCloning } from '../messages';
 import { SchemaFormComponent } from './schema-form.component';
 
@@ -40,13 +40,13 @@ export class SchemasPageComponent {
     private readonly router = inject(Router);
     protected readonly schemasState = inject(SchemasState);
 
+    protected readonly addCategoryForm = createCategoryForm();
+
     protected readonly addSchemaDialog = dialog();
 
     protected readonly source = signal<any>(null);
 
     protected readonly showDialog = routeParam('showDialog');
-
-    protected readonly addCategoryForm = new CreateCategoryForm();
 
     protected readonly schemasFilter = form(signal(''));
 

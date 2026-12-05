@@ -8,7 +8,7 @@
 
 import { booleanAttribute, Component, computed, forwardRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AppLanguageDto, AppSettingsDto, ConfirmClickDirective, createProperties, dialog, DropdownMenuComponent, EditFieldForm, FieldDto, ModalDirective, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TourStepDirective, TranslatePipe, UpdateFieldDto } from '@app/shared';
+import { AppLanguageDto, AppSettingsDto, ConfirmClickDirective, createProperties, dialog, DropdownMenuComponent, editFieldForm, FieldDto, ModalDirective, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TourStepDirective, TranslatePipe, UpdateFieldDto } from '@app/shared';
 import { FieldWizardComponent } from './field-wizard.component';
 import { FieldFormComponent } from './forms/field-form.component';
 import { SortableFieldListComponent } from './sortable-field-list.component';
@@ -68,7 +68,7 @@ export class FieldComponent {
 
         // Forms create effects, which is not allowed in a reactive context.
         return untracked(() => {
-            const editForm = new EditFieldForm(properties, this.injector);
+            const editForm = editFieldForm(properties, this.injector);
             editForm.load(properties);
             return editForm;
         });

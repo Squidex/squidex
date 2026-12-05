@@ -12,7 +12,7 @@ import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { AutocompleteComponent, AutocompleteSource, dialog, DialogService, FormHintComponent, ModalDirective, TranslatePipe, UsersService } from '@app/shared';
 import { UserDtoPicture } from '@app/shared';
-import { AssignTeamContributorForm } from '../../internal';
+import { assignTeamContributorForm } from '../../internal';
 import { TeamContributorsState } from '../../state/team-contributors.state';
 import { ImportContributorsDialogComponent } from './import-contributors-dialog.component';
 
@@ -67,9 +67,9 @@ export class ContributorAddFormComponent {
     private readonly dialogs = inject(DialogService);
     protected readonly usersDataSource = inject(UsersDataSource);
 
-    protected readonly importDialog = dialog();
+    protected readonly assignContributorForm = assignTeamContributorForm();
 
-    protected readonly assignContributorForm = new AssignTeamContributorForm();
+    protected readonly importDialog = dialog();
 
     protected assignContributor() {
         this.assignContributorForm.submit(value => {

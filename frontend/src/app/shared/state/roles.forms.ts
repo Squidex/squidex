@@ -12,6 +12,10 @@ import { AddRoleDto, RoleDto, UpdateRoleDto } from '../model';
 
 type EditRoleFormModel = { permissions: string[] };
 
+export function editRoleForm() {
+    return new EditRoleForm();
+}
+
 export class EditRoleForm extends SignalForm<EditRoleFormModel, UpdateRoleDto, RoleDto> {
     constructor() {
         super({ permissions: [] }, path => {
@@ -36,6 +40,10 @@ export class EditRoleForm extends SignalForm<EditRoleFormModel, UpdateRoleDto, R
     protected transformSubmit(value: EditRoleFormModel) {
         return new UpdateRoleDto({ permissions: value.permissions, properties: {} });
     }
+}
+
+export function addRoleForm() {
+    return new AddRoleForm();
 }
 
 export class AddRoleForm extends SignalForm<{ name: string }, AddRoleDto> {

@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { AssignContributorForm, AssignContributorFormModel, AutocompleteComponent, AutocompleteSource, ContributorsState, dialog, DialogService, FormHintComponent, ModalDirective, RoleDto, SignalSelectDirective, TranslatePipe, UserDtoPicture, UsersService } from '@app/shared';
+import { assignContributorForm, AssignContributorFormModel, AutocompleteComponent, AutocompleteSource, ContributorsState, dialog, DialogService, FormHintComponent, ModalDirective, RoleDto, SignalSelectDirective, TranslatePipe, UserDtoPicture, UsersService } from '@app/shared';
 import { ImportContributorsDialogComponent } from './import-contributors-dialog.component';
 
 @Service({ autoProvided: false })
@@ -66,9 +66,9 @@ export class ContributorAddFormComponent {
     /** The roles that can be assigned to new contributors. */
     public readonly roles = input.required<ReadonlyArray<RoleDto>>();
 
-    protected readonly importDialog = dialog();
+    protected readonly assignContributorForm = assignContributorForm();
 
-    protected readonly assignContributorForm = new AssignContributorForm();
+    protected readonly importDialog = dialog();
 
     protected readonly defaultValue = computed<Partial<AssignContributorFormModel>>(() => {
         return { role: this.roles()[0]?.name, user: '' };

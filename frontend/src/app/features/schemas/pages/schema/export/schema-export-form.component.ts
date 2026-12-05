@@ -9,7 +9,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { CodeEditorComponent, SchemaDto, SchemasState, SynchronizeSchemaForm, TranslatePipe } from '@app/shared';
+import { CodeEditorComponent, SchemaDto, SchemasState, synchronizeSchemaForm, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-schema-export-form',
@@ -28,7 +28,7 @@ export class SchemaExportFormComponent {
     /** The schema to export and synchronize. */
     public readonly schema = input.required<SchemaDto>();
 
-    protected readonly synchronizeForm = new SynchronizeSchemaForm();
+    protected readonly synchronizeForm = synchronizeSchemaForm();
 
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdateScripts;

@@ -9,7 +9,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Observable, of } from 'rxjs';
-import { AddLanguageForm, AutocompleteComponent, AutocompleteSource, FormHintComponent, LanguageDto, LanguagesState, StringHelper, TranslatePipe } from '@app/shared';
+import { addLanguageForm, AutocompleteComponent, AutocompleteSource, FormHintComponent, LanguageDto, LanguagesState, StringHelper, TranslatePipe } from '@app/shared';
 
 class LanguageSource implements AutocompleteSource {
     constructor(
@@ -58,7 +58,7 @@ export class LanguageAddFormComponent {
     /** The languages that can still be added to the app. */
     public readonly newLanguages = input<ReadonlyArray<LanguageDto>>([]);
 
-    protected readonly addLanguageForm = new AddLanguageForm();
+    protected readonly addLanguageForm = addLanguageForm();
 
     protected readonly addLanguagesSource = computed(() => {
         return new LanguageSource(this.newLanguages());

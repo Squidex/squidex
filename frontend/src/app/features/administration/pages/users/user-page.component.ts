@@ -11,7 +11,7 @@ import { FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { FormErrorComponent, FormRowComponent, LayoutComponent, ShortcutDirective, TitleComponent, TooltipDirective, TranslatePipe, UpdateUserDto } from '@app/shared';
-import { UserDto, UserForm, UsersState } from '../../internal';
+import { UserDto, userForm, UsersState } from '../../internal';
 
 @Component({
     selector: 'sqx-user-page',
@@ -35,9 +35,9 @@ export class UserPageComponent {
     protected readonly usersState = inject(UsersState);
     private user?: UserDto | null;
 
-    protected readonly isEditable = signal(false);
+    protected readonly userForm = userForm();
 
-    protected readonly userForm = new UserForm();
+    protected readonly isEditable = signal(false);
 
     constructor() {
         effect(() => {

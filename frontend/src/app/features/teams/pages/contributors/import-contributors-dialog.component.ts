@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { EMPTY, of } from 'rxjs';
 import { catchError, mergeMap, tap } from 'rxjs/operators';
-import { AssignContributorDto, ErrorDto, FormHintComponent, ImportContributorsForm, ModalDialogComponent, StatusIconComponent, TooltipDirective, TranslatePipe } from '@app/shared';
+import { AssignContributorDto, ErrorDto, FormHintComponent, importContributorsForm, ModalDialogComponent, StatusIconComponent, TooltipDirective, TranslatePipe } from '@app/shared';
 import { TeamContributorsState } from '../../internal';
 
 type ImportStatus = {
@@ -40,11 +40,11 @@ export class ImportContributorsDialogComponent {
     /** Emits when the dialog is closed. */
     public readonly dialogClose = output();
 
+    protected readonly importForm = importContributorsForm();
+
     protected readonly importStatus = signal<ReadonlyArray<ImportStatus>>([]);
 
     protected readonly importStage = signal<'Start' | 'Change' | 'Wait'>('Start');
-
-    protected readonly importForm = new ImportContributorsForm();
 
     protected detect() {
         this.importStage.set('Change');

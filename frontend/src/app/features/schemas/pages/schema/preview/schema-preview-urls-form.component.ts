@@ -9,7 +9,7 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { CodeEditorComponent, ConfigurePreviewUrlsForm, ConfirmClickDirective, ControlErrorsComponent, FormAlertComponent, SchemaDto, SchemasService, SchemasState, TranslatePipe } from '@app/shared';
+import { CodeEditorComponent, configurePreviewUrlsForm, ConfirmClickDirective, ControlErrorsComponent, FormAlertComponent, SchemaDto, SchemasService, SchemasState, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-schema-preview-urls-form',
@@ -32,7 +32,7 @@ export class SchemaPreviewUrlsFormComponent {
     /** The schema to configure the preview URLs for. */
     public readonly schema = input.required<SchemaDto>();
 
-    protected readonly editForm = new ConfigurePreviewUrlsForm();
+    protected readonly editForm = configurePreviewUrlsForm();
 
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdateUrls;

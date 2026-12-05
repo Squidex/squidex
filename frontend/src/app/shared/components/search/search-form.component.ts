@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { BooleanValue, BootstrapClasses, EMPTY_FILTER_MODEL, FieldComponent, FilterField, Input as FilterInput, FilterModel, FilterOptions, NumberValue, SelectValue, StringValue } from 'ngx-inline-filter';
 import { DateTimeEditorComponent, DropdownComponent, FocusOnInitDirective, FormErrorComponent, FormRowComponent, HighlightPipe, LocalizerService, ModalDialogComponent, ModalDirective, ShortcutComponent, TooltipDirective, TourStepDirective, TranslatePipe, Types } from '@app/framework';
-import { AppLanguageDto, ContributorsState, dialog, Queries, Query, QueryModel, sanitize, SaveQueryForm } from '@app/shared/internal';
+import { AppLanguageDto, ContributorsState, dialog, Queries, Query, QueryModel, sanitize, saveQueryForm } from '@app/shared/internal';
 import { UserDtoPicture } from '../pipes';
 import { ReferenceInputComponent } from '../references/reference-input.component';
 import { TourHintDirective } from '../tour-hint.directive';
@@ -101,11 +101,11 @@ export class SearchFormComponent {
     /** Focuses the search input when CTRL + I is pressed. */
     public readonly enableShortcut = input(false, { transform: booleanAttribute });
 
+    protected readonly saveQueryForm = saveQueryForm();
+
     protected readonly saveQueryDialog = dialog();
 
     protected readonly cleanedQuery = linkedSignal(() => sanitize(this.query()));
-
-    protected readonly saveQueryForm = new SaveQueryForm();
 
     protected readonly filterModel = computed(() => {
         return this.buildFilterModel(this.queryModel());

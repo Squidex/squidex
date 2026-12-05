@@ -9,7 +9,7 @@ import { Component, computed, effect, inject, input, linkedSignal, output, signa
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { switchMap, tap } from 'rxjs';
-import { AppsState, CodeEditorComponent, CreateSchemaForm, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormHintComponent, FormRowComponent, GenerateSchemaDto, GenerateSchemaForm, LoaderComponent, ModalDialogComponent, SchemaDto, SchemasService, SchemasState, SignalSelectDirective, TextInputDirective, TooltipDirective, TranslatePipe, UIOptions } from '@app/shared';
+import { AppsState, CodeEditorComponent, createSchemaForm, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormHintComponent, FormRowComponent, GenerateSchemaDto, generateSchemaForm, LoaderComponent, ModalDialogComponent, SchemaDto, SchemasService, SchemasState, SignalSelectDirective, TextInputDirective, TooltipDirective, TranslatePipe, UIOptions } from '@app/shared';
 
 @Component({
     selector: 'sqx-schema-form',
@@ -48,6 +48,10 @@ export class SchemaFormComponent {
     /** The exported schema to clone. Creates an empty schema when not set. */
     public readonly source = input<any>();
 
+    protected readonly createForm = createSchemaForm();
+
+    protected readonly generateForm = generateSchemaForm();
+
     protected readonly sourceActual = linkedSignal(() => this.source());
 
     protected readonly generateLog = signal('');
@@ -55,10 +59,6 @@ export class SchemaFormComponent {
     protected readonly selectedTab = linkedSignal<number>(() => {
         return this.source() ? 1 : 0;
     });
-
-    protected readonly createForm = new CreateSchemaForm();
-
-    protected readonly generateForm = new GenerateSchemaForm();
 
     protected readonly actualForm = computed(() => {
         return this.selectedTab() === 2 ? this.generateForm : this.createForm;

@@ -9,7 +9,7 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ConfirmClickDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, SidebarMenuDirective, TeamsState, TooltipDirective, TourStepDirective, TranslatePipe, UpdateTeamForm } from '@app/shared';
+import { ConfirmClickDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, SidebarMenuDirective, TeamsState, TooltipDirective, TourStepDirective, TranslatePipe, updateTeamForm } from '@app/shared';
 
 @Component({
     selector: 'sqx-more-page',
@@ -37,7 +37,7 @@ export class MorePageComponent {
     private readonly router = inject(Router);
     protected readonly teamsState = inject(TeamsState);
 
-    protected readonly updateForm = new UpdateTeamForm();
+    protected readonly updateForm = updateTeamForm();
 
     protected readonly isEditable = computed(() => {
         return !!this.teamsState.selectedTeam()?.canUpdateGeneral;

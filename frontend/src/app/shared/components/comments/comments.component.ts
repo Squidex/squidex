@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { AutocompleteComponent, Keys, MessageBus, TranslatePipe } from '@app/framework';
-import { AnnotationCreateAfterNavigate, AnnotationsSelectedAfterNavigate, AuthService, CommentsState, ContentDto, FieldSelected, UpsertCommentForm } from '@app/shared/internal';
+import { AnnotationCreateAfterNavigate, AnnotationsSelectedAfterNavigate, AuthService, CommentsState, ContentDto, FieldSelected, upsertCommentForm } from '@app/shared/internal';
 import { UserPicturePipe } from '../pipes';
 import { CommentComponent } from './comment.component';
 import { ContributorsDataSource } from './data-source';
@@ -48,13 +48,13 @@ export class CommentsComponent {
     /** The ID of the comments thread. */
     public readonly commentsId = input<string | null>('');
 
+    protected readonly commentForm = upsertCommentForm();
+
     protected readonly input = viewChild<AutocompleteComponent>('input');
 
     protected readonly selection = signal<ReadonlyArray<string>>([]);
 
     protected readonly reference = signal<AnnotationCreateAfterNavigate | undefined>(undefined);
-
-    protected readonly commentForm = new UpsertCommentForm();
 
     protected readonly commentItems = computed(() => {
         return this.resolved() ?

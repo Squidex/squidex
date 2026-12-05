@@ -10,7 +10,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { SignalSelectDirective, TranslatePipe } from '@app/framework';
-import { CodeEditorComponent, ConfigureFieldRulesForm, ConfirmClickDirective, ControlErrorsComponent, FIELD_RULE_ACTIONS, FieldPropertiesDto, SchemaDto, SchemasService, SchemasState } from '@app/shared';
+import { CodeEditorComponent, configureFieldRulesForm, ConfirmClickDirective, ControlErrorsComponent, FIELD_RULE_ACTIONS, FieldPropertiesDto, SchemaDto, SchemasService, SchemasState } from '@app/shared';
 
 @Component({
     selector: 'sqx-schema-field-rules-form',
@@ -34,7 +34,7 @@ export class SchemaFieldRulesFormComponent {
     /** The schema to configure the field rules for. */
     public readonly schema = input.required<SchemaDto>();
 
-    protected readonly editForm = new ConfigureFieldRulesForm();
+    protected readonly editForm = configureFieldRulesForm();
 
     protected readonly fieldOptions = computed(() => {
         const fieldNames = new Set<string>();

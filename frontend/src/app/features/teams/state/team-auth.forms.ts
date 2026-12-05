@@ -18,6 +18,10 @@ export type UpdateTeamAuthFormModel = {
     signoutRedirectUrl: string;
 };
 
+export function updateTeamAuthForm() {
+    return new UpdateTeamAuthForm();
+}
+
 export class UpdateTeamAuthForm extends SignalForm<UpdateTeamAuthFormModel, AuthSchemeDto, Partial<AuthSchemeDto>> {
     public readonly domainValue = computed(() => {
         return this.model().domain || 'domain.com';

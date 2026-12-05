@@ -9,7 +9,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AppsState, CodeEditorComponent, EditSchemaScriptsForm, SchemaDto, SchemasService, SchemasState, ScriptNamePipe, TranslatePipe } from '@app/shared';
+import { AppsState, CodeEditorComponent, editSchemaScriptsForm, SchemaDto, SchemasService, SchemasState, ScriptNamePipe, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-schema-scripts-form',
@@ -31,9 +31,9 @@ export class SchemaScriptsFormComponent {
     /** The schema to edit the scripts for. */
     public readonly schema = input.required<SchemaDto>();
 
-    protected readonly schemaScript = signal('query');
+    protected readonly editForm = editSchemaScriptsForm();
 
-    protected readonly editForm = new EditSchemaScriptsForm();
+    protected readonly schemaScript = signal('query');
 
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdateScripts;

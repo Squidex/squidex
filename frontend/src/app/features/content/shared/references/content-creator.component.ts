@@ -9,7 +9,7 @@ import { Component, computed, effect, forwardRef, inject, Injector, input, linke
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { tap } from 'rxjs';
-import { AppLanguageDto, ComponentContentsState, ContentDto, EditContentForm, FormErrorComponent, LanguageSelectorComponent, ModalDialogComponent, ResolveAssets, ResolveContents, SchemaDto, SchemasState, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, ComponentContentsState, ContentDto, EditContentForm, editContentForm, FormErrorComponent, LanguageSelectorComponent, ModalDialogComponent, ResolveAssets, ResolveContents, SchemaDto, SchemasState, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
 import { ContentSectionComponent } from '../forms/content-section.component';
 
 @Component({
@@ -102,7 +102,7 @@ export class ContentCreatorComponent {
 
         this.contentsState.schema = schema;
 
-        const contentForm = new EditContentForm(languages, schema, this.schemasState.schemaMap, { user: formContext.user }, this.injector);
+        const contentForm = editContentForm(languages, schema, this.schemasState.schemaMap, { user: formContext.user }, this.injector);
 
         formContext['languages'] = languages;
         formContext['schema'] = schema;

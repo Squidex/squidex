@@ -14,7 +14,7 @@ import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { EMPTY, lastValueFrom } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { ConfirmClickDirective, ControlErrorsComponent, CopyDirective, DialogService, FormErrorComponent, FormRowComponent, HTTP, ModalDialogComponent, ProgressBarComponent, TagEditorComponent, TextInputDirective, TooltipDirective, TranslatePipe, Types, VideoPlayerComponent } from '@app/framework';
-import { AnnotateAssetDto, AnnotateAssetForm, AppsState, AssetDto, AssetsService, AssetsState, AssetUploaderState, MoveAssetForm, ROOT_ITEM, UploadCanceled } from '@app/shared/internal';
+import { AnnotateAssetDto, annotateAssetForm, AppsState, AssetDto, AssetsService, AssetsState, AssetUploaderState, moveAssetForm, ROOT_ITEM, UploadCanceled } from '@app/shared/internal';
 import { AssetFolderDropdownComponent } from './asset-folder-dropdown.component';
 import { AssetHistoryComponent } from './asset-history.component';
 import { AssetPathComponent } from './asset-path.component';
@@ -74,6 +74,10 @@ export class AssetDialogComponent {
     /** The asset to edit. */
     public readonly asset = input.required<AssetDto>();
 
+    protected readonly moveForm = moveAssetForm();
+
+    protected readonly annotateForm = annotateAssetForm();
+
     protected readonly imageCropper = viewChild(ImageCropperComponent);
 
     protected readonly imageFocus = viewChild(ImageFocusPointComponent);
@@ -87,10 +91,6 @@ export class AssetDialogComponent {
     protected readonly selectedTab = signal(0);
 
     protected readonly isMoving = signal(false);
-
-    protected readonly moveForm = new MoveAssetForm();
-
-    protected readonly annotateForm = new AnnotateAssetForm();
 
     protected readonly isEditable = computed(() => {
         return this.assetActual().canUpdate;

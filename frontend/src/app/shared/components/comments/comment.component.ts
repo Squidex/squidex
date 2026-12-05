@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { AutocompleteComponent, AutocompleteSource, ConfirmClickDirective, FromNowPipe, MarkdownDirective, MessageBus, NOOP_DATASOURCE, ScrollActiveDirective, StopClickDirective, TooltipDirective, TranslatePipe } from '@app/framework';
-import { CommentItem, CommentSelected, CommentsState, DialogService, Keys, UpsertCommentForm } from '@app/shared/internal';
+import { CommentItem, CommentSelected, CommentsState, DialogService, Keys, upsertCommentForm } from '@app/shared/internal';
 import { UserNameRefPipe, UserPicturePipe, UserPictureRefPipe } from '../pipes';
 
 @Component({
@@ -78,11 +78,11 @@ export class CommentComponent {
     /** The selector of the container to scroll when the comment is selected. */
     public readonly scrollContainer = input<string>();
 
+    protected readonly replyForm = upsertCommentForm();
+
+    protected readonly updateForm = upsertCommentForm();
+
     protected readonly mode = signal<'Normal' | 'Edit' | 'Reply'>('Normal');
-
-    protected readonly replyForm = new UpsertCommentForm();
-
-    protected readonly updateForm = new UpsertCommentForm();
 
     protected readonly isMyComment = computed(() => {
         return this.commentItem().comment.user === this.userToken();

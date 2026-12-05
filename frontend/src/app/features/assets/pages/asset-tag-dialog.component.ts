@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { FocusOnInitDirective, FormErrorComponent, ModalDialogComponent, TooltipDirective, TranslatePipe } from '@app/shared';
-import { AssetsState, FormRowComponent, RenameAssetTagForm } from '@app/shared/internal';
+import { AssetsState, FormRowComponent, renameAssetTagForm } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-asset-tag-dialog',
@@ -36,7 +36,7 @@ export class AssetTagDialogComponent {
     /** The name of the tag to rename. */
     public readonly tagName = input.required<string>();
 
-    protected readonly editForm = new RenameAssetTagForm();
+    protected readonly editForm = renameAssetTagForm();
 
     constructor() {
         effect(() => {

@@ -11,7 +11,7 @@
 
 import { booleanAttribute, Component, computed, inject, Injector, input, output, untracked, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AppLanguageDto, ConfirmClickDirective, ContentDto, ContentListCellDirective, ContentListCellResizeDirective, ContentListFieldComponent, ContentsState, ContentStatusComponent, dialog, DropdownMenuComponent, ExternalLinkDirective, ModalDirective, ModalPlacementDirective, PatchContentForm, SchemaDto, StopClickDirective, TableField, TableSettings, TabRouterlinkDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, ConfirmClickDirective, ContentDto, ContentListCellDirective, ContentListCellResizeDirective, ContentListFieldComponent, ContentsState, ContentStatusComponent, dialog, DropdownMenuComponent, ExternalLinkDirective, ModalDirective, ModalPlacementDirective, patchContentForm, SchemaDto, StopClickDirective, TableField, TableSettings, TabRouterlinkDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: '[sqxContent][language][languages][tableFields][schema][tableSettings]',
@@ -93,7 +93,7 @@ export class ContentComponent {
         const language = this.language();
 
         // Forms create effects, which is not allowed in a reactive context.
-        return untracked(() => new PatchContentForm(fields, language, this.injector));
+        return untracked(() => patchContentForm(fields, language, this.injector));
     });
 
     protected readonly isDirty = computed(() => {

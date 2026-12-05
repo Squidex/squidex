@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { tap } from 'rxjs';
-import { AppsState, AvatarComponent, ConfirmClickDirective, DialogService, FileDropDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, ProgressBarComponent, SidebarMenuDirective, SignalSelectDirective, TeamsState, TooltipDirective, TourStepDirective, TransferAppForm, TranslatePipe, Types, UpdateAppForm } from '@app/shared';
+import { AppsState, AvatarComponent, ConfirmClickDirective, DialogService, FileDropDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, ProgressBarComponent, SidebarMenuDirective, SignalSelectDirective, TeamsState, TooltipDirective, TourStepDirective, transferAppForm, TranslatePipe, Types, updateAppForm } from '@app/shared';
 
 @Component({
     selector: 'sqx-more-page',
@@ -44,13 +44,13 @@ export class MorePageComponent {
     protected readonly router = inject(Router);
     protected readonly teamsState = inject(TeamsState);
 
+    protected readonly transferForm = transferAppForm();
+
+    protected readonly updateForm = updateAppForm();
+
     protected readonly uploading = signal(false);
 
     protected readonly uploadProgress = signal(10);
-
-    protected readonly transferForm = new TransferAppForm();
-
-    protected readonly updateForm = new UpdateAppForm();
 
     protected readonly isEditable = computed(() => {
         return this.appsState.selectedApp()?.canUpdateGeneral === true;

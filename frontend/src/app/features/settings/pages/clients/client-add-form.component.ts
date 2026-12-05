@@ -8,7 +8,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AddClientForm, ClientsState, ControlErrorsComponent, FormHintComponent, TextInputDirective, TranslatePipe } from '@app/shared';
+import { addClientForm, ClientsState, ControlErrorsComponent, FormHintComponent, TextInputDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-client-add-form',
@@ -26,7 +26,7 @@ import { AddClientForm, ClientsState, ControlErrorsComponent, FormHintComponent,
 export class ClientAddFormComponent {
     private readonly clientsState = inject(ClientsState);
 
-    protected readonly addClientForm = new AddClientForm();
+    protected readonly addClientForm = addClientForm();
 
     protected addClient() {
         this.addClientForm.submit(value => {
