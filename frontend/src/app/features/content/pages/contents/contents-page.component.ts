@@ -11,7 +11,7 @@ import { Component, computed, effect, inject, linkedSignal, signal, untracked, v
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { tap } from 'rxjs/operators';
-import { AppLanguageDto, AppsState, ConfirmClickDirective, ContentDto, ContentListCellDirective, ContentListCellResizeDirective, ContentListHeaderComponent, ContentListWidthDirective, ContentsService, ContentsState, ContentStatusComponent, contentsTranslationStatus, ContributorsState, DialogModel, DropdownMenuComponent, EntriesPipe, getTableConfig, LanguageSelectorComponent, LanguagesState, LayoutComponent, ListViewComponent, LocalStoreService, ModalDirective, ModalModel, ModalPlacementDirective, NotifoComponent, PagerComponent, Queries, Query, QuerySynchronizer, Router2State, SchemaDto, SchemasService, SchemasState, SearchFormComponent, Settings, ShortcutDirective, SidebarMenuDirective, switchSafe, SyncWidthDirective, TableSettings, TempService, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, TranslationStatuses, UIState } from '@app/shared';
+import { AppLanguageDto, AppsState, ConfirmClickDirective, ContentDto, ContentListCellDirective, ContentListCellResizeDirective, ContentListHeaderComponent, ContentListWidthDirective, ContentsService, ContentsState, ContentStatusComponent, contentsTranslationStatus, ContributorsState, dialog, DropdownMenuComponent, EntriesPipe, getTableConfig, LanguageSelectorComponent, LanguagesState, LayoutComponent, ListViewComponent, LocalStoreService, ModalDirective, ModalPlacementDirective, NotifoComponent, PagerComponent, Query, QuerySynchronizer, Router2State, savedQueries, SchemaDto, SchemasService, SchemasState, SearchFormComponent, Settings, ShortcutDirective, SidebarMenuDirective, switchSafe, SyncWidthDirective, TableSettings, TempService, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, TranslationStatuses, UIState } from '@app/shared';
 import { DueTimeSelectorComponent } from '../../shared/due-time-selector.component';
 import { ContentComponent } from '../../shared/list/content.component';
 import { ContentsExportDialogComponent } from './contents-export-dialog.component';
@@ -68,13 +68,16 @@ export class ContentsPageComponent {
     private readonly schemasState = inject(SchemasState);
     private readonly tempService = inject(TempService);
     private readonly uiState = inject(UIState);
+    protected readonly contentsRoute = inject(Router2State);
+    protected readonly contentsState = inject(ContentsState);
+    protected readonly languagesState = inject(LanguagesState);
     private schemaLoaded?: SchemaDto;
 
-    protected readonly contentsRoute = inject(Router2State);
+    protected readonly tableViewModal = dialog.modal();
 
-    protected readonly contentsState = inject(ContentsState);
+    protected readonly exportDialog = dialog();
 
-    protected readonly languagesState = inject(LanguagesState);
+    public readonly searchModal = dialog.modal();
 
     protected readonly dueTimeSelector = viewChild.required<DueTimeSelectorComponent>('dueTimeSelector');
 
@@ -169,19 +172,13 @@ export class ContentsPageComponent {
             return undefined;
         }
 
-        return new Queries(this.uiState, `schemas.${schemaName}`);
+        return savedQueries(this.uiState, `schemas.${schemaName}`);
     });
 
     protected readonly queryModel = rxResource({
         params: () => this.schemaName(),
         stream: ({ params: schemaName }) => this.schemasService.getFilters(this.appsState.appName, schemaName),
     });
-
-    protected readonly tableViewModal = new ModalModel();
-
-    protected readonly exportDialog = new DialogModel();
-
-    public readonly searchModal = new ModalModel();
 
     constructor() {
         if (this.appsState.snapshot.selectedApp?.canReadContributors) {

@@ -8,7 +8,7 @@
 
 import { booleanAttribute, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { GridsterItemConfig } from 'angular-gridster2';
-import { AppDto, CodeEditorComponent, ConfirmClickDirective, DialogModel, DialogService, DropdownMenuComponent, LocalizerService, ModalDialogComponent, ModalDirective, ModalModel, ModalPlacementDirective, TooltipDirective, TranslatePipe, Types, UIState } from '@app/shared';
+import { AppDto, CodeEditorComponent, ConfirmClickDirective, dialog, DialogService, DropdownMenuComponent, LocalizerService, ModalDialogComponent, ModalDirective, ModalPlacementDirective, TooltipDirective, TranslatePipe, Types, UIState } from '@app/shared';
 
 @Component({
     selector: 'sqx-dashboard-config',
@@ -48,6 +48,10 @@ export class DashboardConfigComponent {
     /** Emits the new grid configuration when it is loaded, reset or edited in expert mode. */
     public readonly configChange = output<GridsterItemConfig[]>();
 
+    protected readonly expertDialog = dialog();
+
+    protected readonly dropdownModal = dialog.modal();
+
     protected readonly expertConfig = signal<GridsterItemConfig[] | undefined>(undefined);
 
     protected readonly configOptions = computed<ReadonlyArray<GridsterItemConfig>>(() => {
@@ -57,10 +61,6 @@ export class DashboardConfigComponent {
             return { ...item, name };
         }).sortByString(x => x.name);
     });
-
-    protected readonly expertDialog = new DialogModel();
-
-    protected readonly dropdownModal = new ModalModel();
 
     constructor() {
         effect(onCleanup => {

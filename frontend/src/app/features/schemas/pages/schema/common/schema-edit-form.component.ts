@@ -32,6 +32,8 @@ export class SchemaEditFormComponent {
     /** The languages of the app, to provide the localized search fields. */
     public readonly languages = input.required<ReadonlyArray<AppLanguageDto>>();
 
+    protected readonly schemaForm = new EditSchemaForm();
+
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdate;
     });
@@ -54,8 +56,6 @@ export class SchemaEditFormComponent {
 
         return [...fieldNames].sorted();
     });
-
-    protected readonly schemaForm = new EditSchemaForm();
 
     constructor() {
         effect(() => {

@@ -7,7 +7,7 @@
 
 
 import { ChangeDetectorRef, Component, inject, linkedSignal, model, signal } from '@angular/core';
-import { FormValueControlBase, ModalDirective, ModalModel, ModalPlacementDirective, syncExternalValue, TranslatePipe, Types } from '@app/framework';
+import { dialog, FormValueControlBase, ModalDirective, ModalPlacementDirective, syncExternalValue, TranslatePipe, Types } from '@app/framework';
 import { AppsState, AssetsService, ROOT_ITEM } from '@app/shared/internal';
 import { AssetFolderDropdownItemComponent } from './asset-folder-dropdown-item.component';
 import { AssetFolderDropdowNode } from './asset-folder-dropdown.state';
@@ -28,20 +28,18 @@ export class AssetFolderDropdownComponent extends FormValueControlBase<string | 
     private readonly assetsService = inject(AssetsService);
     private readonly changeDetector = inject(ChangeDetectorRef);
     private readonly valueSetter = syncExternalValue(() => this.value, value => this.loadSelection(value));
+    protected readonly appName = this.appsState.appName;
+    protected readonly root: AssetFolderDropdowNode = { item: ROOT_ITEM, children: [], parent: null };
     private selectedId?: string;
 
     /** The ID of the selected folder. */
     public readonly value = model<string | null>(null);
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly selection = linkedSignal(() => this.root);
 
     protected readonly selectionPath = signal('');
-
-    protected readonly appName = this.appsState.appName;
-
-    protected readonly root: AssetFolderDropdowNode = { item: ROOT_ITEM, children: [], parent: null };
-
-    protected readonly dropdown = new ModalModel();
 
     private loadSelection(value: string | null) {
         const id = Types.isString(value) ? value : ROOT_ITEM.id;

@@ -41,7 +41,6 @@ import { UserComponent } from './user.component';
 })
 export class UsersPageComponent {
     private readonly usersRoute = inject(Router2State);
-
     protected readonly usersState = inject(UsersState);
 
     protected readonly usersQuery = linkedSignal(() => {

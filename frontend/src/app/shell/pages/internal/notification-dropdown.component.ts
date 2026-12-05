@@ -6,7 +6,7 @@
  */
 
 import { Component, effect, inject, untracked } from '@angular/core';
-import { AuthService, CollaborationService, CommentComponent, CommentsState, DropdownMenuComponent, ModalDirective, ModalModel, ModalPlacementDirective, TranslatePipe } from '@app/shared';
+import { AuthService, CollaborationService, CommentComponent, CommentsState, dialog, DropdownMenuComponent, ModalDirective, ModalPlacementDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-notification-dropdown',
@@ -27,12 +27,10 @@ import { AuthService, CollaborationService, CommentComponent, CommentsState, Dro
 export class NotificationDropdownComponent {
     private readonly authService = inject(AuthService);
     private readonly collaboration = inject(CollaborationService);
-
     protected readonly commentsState = inject(CommentsState);
-
-    protected readonly modalMenu = new ModalModel();
-
     protected readonly commentUser = this.authService.user!.token;
+
+    protected readonly modalMenu = dialog.modal();
 
     constructor() {
         this.collaboration.connect('users/collaboration');

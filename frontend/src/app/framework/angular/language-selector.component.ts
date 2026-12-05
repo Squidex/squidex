@@ -7,7 +7,7 @@
 
 
 import { booleanAttribute, Component, effect, input, model } from '@angular/core';
-import { FloatingPlacement, ModalModel } from '@app/framework/internal';
+import { dialog, FloatingPlacement } from '@app/framework/internal';
 import { DropdownMenuComponent } from './dropdown-menu.component';
 import { ModalPlacementDirective } from './modals/modal-placement.directive';
 import { ModalDirective } from './modals/modal.directive';
@@ -48,7 +48,7 @@ export class LanguageSelectorComponent<T extends Language = Language> {
     /** The size of the buttons. */
     public readonly size = input<'sm' | 'md' | 'lg'>('md');
 
-    protected readonly dropdown = new ModalModel();
+    protected readonly dropdown = dialog.modal();
 
     constructor() {
         effect(() => {

@@ -25,9 +25,9 @@ import { StepDefinition, TourService } from './tour.service';
     ],
 })
 export class TourTemplateComponent {
-    private delayedDestroy: any;
-
     protected readonly tourService = inject(TourService);
+    protected readonly hasPrev = false;
+    private delayedDestroy: any;
 
     protected readonly isVisible = signal(false);
 
@@ -64,8 +64,6 @@ export class TourTemplateComponent {
 
         return `${100 * stepIndex / stepCount}%`;
     });
-
-    protected readonly hasPrev = false;
 
     constructor() {
         const tourService = this.tourService;

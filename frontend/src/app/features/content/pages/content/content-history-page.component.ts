@@ -8,7 +8,7 @@
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
-import { AppsState, ConfirmClickDirective, ContentsState, ContentStatusComponent, CopyDirective, defined, DropdownMenuComponent, FormHintComponent, FromNowPipe, HistoryEventDto, HistoryService, LayoutComponent, ModalDirective, ModalModel, ModalPlacementDirective, SchemasState, switchSafe, TourStepDirective, TranslatePipe } from '@app/shared';
+import { AppsState, ConfirmClickDirective, ContentsState, ContentStatusComponent, CopyDirective, defined, dialog, DropdownMenuComponent, FormHintComponent, FromNowPipe, HistoryEventDto, HistoryService, LayoutComponent, ModalDirective, ModalPlacementDirective, SchemasState, switchSafe, TourStepDirective, TranslatePipe } from '@app/shared';
 import { DueTimeSelectorComponent } from '../../shared/due-time-selector.component';
 import { ContentEventComponent } from './content-event.component';
 import { ContentPageComponent } from './content-page.component';
@@ -40,6 +40,10 @@ export class ContentHistoryPageComponent {
     private readonly historyService = inject(HistoryService);
     private readonly schemasState = inject(SchemasState);
 
+    protected readonly dropdown = dialog.modal();
+
+    protected readonly dropdownNew = dialog.modal();
+
     protected readonly dueTimeSelector = viewChild.required<DueTimeSelectorComponent>('dueTimeSelector');
 
     protected readonly content = computed(() => {
@@ -63,10 +67,6 @@ export class ContentHistoryPageComponent {
             switchSafe(() => this.historyService.getHistory(this.appsState.appName, channel))),
         defaultValue: [],
     });
-
-    protected readonly dropdown = new ModalModel();
-
-    protected readonly dropdownNew = new ModalModel();
 
     protected changeStatus(status: string) {
         this.contentPage.checkPendingChangesBeforeChangingStatus().pipe(

@@ -33,7 +33,6 @@ import { ReferenceItemComponent } from '../../shared/references/reference-item.c
 export class ReferencesPageComponent {
     private readonly contentsRoute = inject(Router2State);
     private readonly languagesState = inject(LanguagesState);
-
     protected readonly contentsState = inject(ComponentContentsState);
 
     protected readonly language = linkedSignal<AppLanguageDto>(() => {

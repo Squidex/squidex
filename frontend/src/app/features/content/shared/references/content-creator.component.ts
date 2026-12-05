@@ -72,6 +72,8 @@ export class ContentCreatorComponent {
 
     protected readonly contentForm = signal<EditContentForm | undefined>(undefined);
 
+    protected readonly schemaForm = form(this.schema);
+
     protected readonly schemas = computed(() => {
         const schemaIds = this.schemaIds();
 
@@ -82,8 +84,6 @@ export class ContentCreatorComponent {
 
         return schemas.filter(x => x.type === 'Default' && schemaIds.indexOf(x.id) >= 0);
     });
-
-    protected readonly schemaForm = form(this.schema);
 
     constructor() {
         effect(() => {

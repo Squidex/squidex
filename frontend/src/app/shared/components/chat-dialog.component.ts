@@ -30,6 +30,7 @@ export class ChatDialogComponent {
     private readonly appsState = inject(AppsState);
     private readonly authService = inject(AuthService);
     private readonly translator = inject(TranslationsService);
+    protected readonly user = this.authService.user!;
 
     /** Emits the content the user wants to use, or nothing when the dialog is closed. */
     public readonly contentSelect = output<string | HTTP.UploadFile | undefined | null>();
@@ -51,8 +52,6 @@ export class ChatDialogComponent {
     protected readonly chatItems = signal<ReadonlyArray<ChatItem>>([]);
 
     protected readonly isRunning = signal(false);
-
-    protected readonly user = this.authService.user!;
 
     constructor() {
         effect(onCleanup => {

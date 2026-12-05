@@ -29,6 +29,9 @@ export class SchemasPageComponent {
     private readonly appsState = inject(AppsState);
     private readonly schemasState = inject(SchemasState);
     private readonly uiOptions = inject(UIOptions);
+    protected readonly isEmbedded = this.uiOptions.value.embedded;
+
+    protected readonly schemasFilter = form(signal(''));
 
     protected readonly schemas = computed(() => {
         const app = this.appsState.snapshot.selectedApp!;
@@ -39,10 +42,6 @@ export class SchemasPageComponent {
     protected readonly categories = computed(() => {
         return getCategoryTree(this.schemas(), this.schemasState.addedCategories(), this.schemasFilter().value());
     });
-
-    protected readonly schemasFilter = form(signal(''));
-
-    protected readonly isEmbedded = this.uiOptions.value.embedded;
 }
 
 function isVisible(schema: SchemaDto, app: AppDto) {

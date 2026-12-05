@@ -88,6 +88,10 @@ export class AssetDialogComponent {
 
     protected readonly isMoving = signal(false);
 
+    protected readonly moveForm = new MoveAssetForm();
+
+    protected readonly annotateForm = new AnnotateAssetForm();
+
     protected readonly isEditable = computed(() => {
         return this.assetActual().canUpdate;
     });
@@ -125,10 +129,6 @@ export class AssetDialogComponent {
         stream: () => this.assetsService.getTags(this.appsState.appName).pipe(
             map(tags => Object.keys(tags))),
     });
-
-    protected readonly moveForm = new MoveAssetForm();
-
-    protected readonly annotateForm = new AnnotateAssetForm();
 
     constructor() {
         effect(() => {

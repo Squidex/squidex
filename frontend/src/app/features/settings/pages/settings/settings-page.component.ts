@@ -35,11 +35,11 @@ import { AppsState, ConfirmClickDirective, ControlErrorsComponent, EditAppSettin
 export class SettingsPageComponent {
     protected readonly appsState = inject(AppsState);
 
+    protected readonly editForm = new EditAppSettingsForm();
+
     protected readonly isEditable = computed(() => {
         return this.appsState.selectedSettings()?.canUpdate === true;
     });
-
-    protected readonly editForm = new EditAppSettingsForm();
 
     constructor() {
         this.appsState.loadSettings();

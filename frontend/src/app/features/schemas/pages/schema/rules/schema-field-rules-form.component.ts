@@ -29,9 +29,12 @@ import { CodeEditorComponent, ConfigureFieldRulesForm, ConfirmClickDirective, Co
 export class SchemaFieldRulesFormComponent {
     private readonly schemasService = inject(SchemasService);
     private readonly schemasState = inject(SchemasState);
+    protected readonly fieldActions = FIELD_RULE_ACTIONS;
 
     /** The schema to configure the field rules for. */
     public readonly schema = input.required<SchemaDto>();
+
+    protected readonly editForm = new ConfigureFieldRulesForm();
 
     protected readonly fieldOptions = computed(() => {
         const fieldNames = new Set<string>();
@@ -77,10 +80,6 @@ export class SchemaFieldRulesFormComponent {
         params: () => this.schema().name,
         stream: ({ params }) => this.schemasService.getFieldRulesCompletion(this.schemasState.appName, params),
     });
-
-    protected readonly editForm = new ConfigureFieldRulesForm();
-
-    protected readonly fieldActions = FIELD_RULE_ACTIONS;
 
     constructor() {
         effect(() => {

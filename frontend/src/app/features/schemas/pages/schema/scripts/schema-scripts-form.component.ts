@@ -33,6 +33,8 @@ export class SchemaScriptsFormComponent {
 
     protected readonly schemaScript = signal('query');
 
+    protected readonly editForm = new EditSchemaScriptsForm();
+
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdateScripts;
     });
@@ -41,8 +43,6 @@ export class SchemaScriptsFormComponent {
         params: () => this.schema(),
         stream: ({ params }) => this.schemasService.getContentScriptsCompletion(this.appsState.appName, params.name),
     });
-
-    protected readonly editForm = new EditSchemaScriptsForm();
 
     constructor() {
         effect(() => {

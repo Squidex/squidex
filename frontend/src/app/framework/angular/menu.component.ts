@@ -7,7 +7,7 @@
 
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, computed, effect, ElementRef, inject, input, Service, signal, viewChild } from '@angular/core';
-import { ModalModel, ResizeListener, ResizeService } from '@app/framework/internal';
+import { dialog, ResizeListener, ResizeService } from '@app/framework/internal';
 import { DropdownMenuComponent } from './dropdown-menu.component';
 import { MenuItemComponent } from './menu-item.component';
 import { ModalPlacementDirective } from './modals/modal-placement.directive';
@@ -63,6 +63,8 @@ export class MenuComponent implements ResizeListener {
     /** Renders small buttons with less space between them. */
     public readonly small = input(false, { transform: booleanAttribute });
 
+    protected readonly overflowDropdown = dialog.modal();
+
     protected readonly measuredContainer = signal(-1);
 
     protected readonly measuredMenu = signal(-1);
@@ -87,8 +89,6 @@ export class MenuComponent implements ResizeListener {
         const isOverlapping = measuredMenu > measuredContainer;
         return isOverlapping ? [...items.values()].filter(x => x.actualMenuLabel()).sortedByString(x => x.actualMenuLabel()) : null;
     });
-
-    protected readonly overflowDropdown = new ModalModel();
 
     constructor() {
         effect(onCleanup => {

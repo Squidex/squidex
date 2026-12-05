@@ -12,7 +12,7 @@ import { FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { AutocompleteComponent, AutocompleteSource, ConfirmClickDirective, FromNowPipe, MarkdownDirective, MessageBus, NOOP_DATASOURCE, ScrollActiveDirective, StopClickDirective, TooltipDirective, TranslatePipe } from '@app/framework';
 import { CommentItem, CommentSelected, CommentsState, DialogService, Keys, UpsertCommentForm } from '@app/shared/internal';
-import { UserNameRefPipe, UserPictureRefPipe } from '../pipes';
+import { UserNameRefPipe, UserPicturePipe, UserPictureRefPipe } from '../pipes';
 
 @Component({
     selector: 'sqx-comment',
@@ -31,6 +31,7 @@ import { UserNameRefPipe, UserPictureRefPipe } from '../pipes';
         TooltipDirective,
         TranslatePipe,
         UserNameRefPipe,
+        UserPicturePipe,
         UserPictureRefPipe,
     ],
 })
@@ -79,6 +80,10 @@ export class CommentComponent {
 
     protected readonly mode = signal<'Normal' | 'Edit' | 'Reply'>('Normal');
 
+    protected readonly replyForm = new UpsertCommentForm();
+
+    protected readonly updateForm = new UpsertCommentForm();
+
     protected readonly isMyComment = computed(() => {
         return this.commentItem().comment.user === this.userToken();
     });
@@ -87,10 +92,6 @@ export class CommentComponent {
         // A single icon without context is hard to understand, therefore we show a label in this case.
         return !this.canAnswer() && !(this.isMyComment() && this.canEdit()) && !this.canResolve();
     });
-
-    protected readonly replyForm = new UpsertCommentForm();
-
-    protected readonly updateForm = new UpsertCommentForm();
 
     protected select() {
         const editorId = this.commentItem().comment.editorId;

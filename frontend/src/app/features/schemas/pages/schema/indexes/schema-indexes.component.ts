@@ -9,7 +9,7 @@
 import { Component, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, timer } from 'rxjs';
-import { CodeComponent, DialogModel, IndexesState, LanguagesState, ListViewComponent, MarkdownDirective, ModalDirective, SchemaDto, TranslatePipe, UIOptions } from '@app/shared';
+import { CodeComponent, dialog, IndexesState, LanguagesState, ListViewComponent, MarkdownDirective, ModalDirective, SchemaDto, TranslatePipe, UIOptions } from '@app/shared';
 import { IndexFormComponent } from './index-form.component';
 import { IndexComponent } from './index.component';
 
@@ -29,17 +29,14 @@ import { IndexComponent } from './index.component';
 })
 export class SchemaIndexesComponent {
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly indexesState = inject(IndexesState);
-
     protected readonly languagesState = inject(LanguagesState);
+    protected readonly canCreateIndexes = this.uiOptions.value.canCreateIndexes;
 
     /** The schema to manage the indexes for. */
     public readonly schema = input.required<SchemaDto>();
 
-    protected readonly canCreateIndexes = this.uiOptions.value.canCreateIndexes;
-
-    protected readonly addIndexDialog = new DialogModel();
+    protected readonly addIndexDialog = dialog();
 
     constructor() {
         this.indexesState.load();

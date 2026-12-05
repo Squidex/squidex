@@ -8,7 +8,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { AllAppsState, AppDto, AppFormComponent, AppsState, AuthService, DialogModel, FeatureDto, LocalStoreService, ModalDirective, NewsService, PagerComponent, Settings, TeamDto, TeamsState, TemplateDto, TemplatesState, TitleComponent, TourState, TourStepDirective, TranslatePipe, UIOptions, UIState } from '@app/shared';
+import { AllAppsState, AppDto, AppFormComponent, AppsState, AuthService, dialog, FeatureDto, LocalStoreService, ModalDirective, NewsService, PagerComponent, Settings, TeamDto, TeamsState, TemplateDto, TemplatesState, TitleComponent, TourState, TourStepDirective, TranslatePipe, UIOptions, UIState } from '@app/shared';
 import { AppComponent } from './app.component';
 import { NewsDialogComponent } from './news-dialog.component';
 import { OnboardingDialogComponent } from './onboarding-dialog.component';
@@ -42,18 +42,23 @@ export class AppsPageComponent {
     private readonly teamsState = inject(TeamsState);
     private readonly tourState = inject(TourState);
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly templatesState = inject(TemplatesState);
-
     protected readonly allAppsState = inject(AllAppsState);
-
     protected readonly authState = inject(AuthService);
-
     protected readonly uiState = inject(UIState);
+    protected readonly generalInfo: string = this.uiOptions.value.showInfo ? this.uiOptions.value.info : '';
+
+    protected readonly addAppDialog = dialog();
+
+    protected readonly onboardingDialog = dialog();
+
+    protected readonly newsDialog = dialog();
 
     protected readonly addAppTemplate = signal<TemplateDto | undefined>(undefined);
 
     protected readonly newsFeatures = signal<ReadonlyArray<FeatureDto> | undefined>(undefined);
+
+    protected readonly allAppsFilter = form(signal(''));
 
     protected readonly showAllApps = computed(() => {
         const query = this.allAppsState.query();
@@ -83,16 +88,6 @@ export class AppsPageComponent {
 
         return grouped;
     });
-
-    protected readonly addAppDialog = new DialogModel();
-
-    protected readonly onboardingDialog = new DialogModel();
-
-    protected readonly newsDialog = new DialogModel();
-
-    protected readonly generalInfo: string = this.uiOptions.value.showInfo ? this.uiOptions.value.info : '';
-
-    protected readonly allAppsFilter = form(signal(''));
 
     constructor() {
         const apps = this.appsState.apps();

@@ -45,12 +45,10 @@ export class SearchSource implements AutocompleteSource {
 export class SearchMenuComponent {
     private readonly apiUrl = inject(ApiUrlConfig);
     private readonly router = inject(Router);
-
     protected readonly searchSource = inject(SearchSource);
+    protected readonly searchResult?: SearchResultDto;
 
     protected readonly searchControl = viewChild(AutocompleteComponent);
-
-    protected readonly searchResult?: SearchResultDto;
 
     protected selectResult(result: SearchResultDto) {
         if (Types.is(result, SearchResultDto)) {

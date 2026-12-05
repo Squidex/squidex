@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { allParams, AnnotationCreate, AnnotationCreateAfterNavigate, AnnotationsSelected, AnnotationsSelectedAfterNavigate, ApiUrlConfig, AppLanguageDto, AppsState, AuthService, AutoSaveKey, AutoSaveService, CanComponentDeactivate, CollaborationService, CommentsState, ConfirmClickDirective, ContentDto, ContentsState, DialogService, DropdownMenuComponent, EditContentForm, LanguageSelectorComponent, LanguagesState, LayoutComponent, LocalStoreService, MessageBus, ModalDirective, ModalModel, ModalPlacementDirective, NotifoComponent, PreviousUrl, queryParam, ResolveAssets, ResolveContents, SchemaDto, SchemasState, Settings, ShortcutDirective, SidebarMenuDirective, TempService, TitleComponent, ToolbarComponent, ToolbarService, TooltipDirective, TourHintDirective, TourStepDirective, TranslatePipe, Types, Version, WatchingUsersComponent } from '@app/shared';
+import { allParams, AnnotationCreate, AnnotationCreateAfterNavigate, AnnotationsSelected, AnnotationsSelectedAfterNavigate, ApiUrlConfig, AppLanguageDto, AppsState, AuthService, AutoSaveKey, AutoSaveService, CanComponentDeactivate, CollaborationService, CommentsState, ConfirmClickDirective, ContentDto, ContentsState, dialog, DialogService, DropdownMenuComponent, EditContentForm, LanguageSelectorComponent, LanguagesState, LayoutComponent, LocalStoreService, MessageBus, ModalDirective, ModalPlacementDirective, NotifoComponent, PreviousUrl, queryParam, ResolveAssets, ResolveContents, SchemaDto, SchemasState, Settings, ShortcutDirective, SidebarMenuDirective, TempService, TitleComponent, ToolbarComponent, ToolbarService, TooltipDirective, TourHintDirective, TourStepDirective, TranslatePipe, Types, Version, WatchingUsersComponent } from '@app/shared';
 import { ContentExtensionComponent } from '../../shared/content-extension.component';
 import { PreviewButtonComponent } from '../../shared/preview-button.component';
 import { ContentEditorComponent } from './editor/content-editor.component';
@@ -87,10 +87,20 @@ export class ContentPageComponent implements CanComponentDeactivate {
     private readonly router = inject(Router);
     private readonly schemasState = inject(SchemasState);
     private readonly tempService = inject(TempService);
+    protected readonly contentsState = inject(ContentsState);
+
+    protected readonly confirmPreview = () => {
+        return this.checkPendingChangesBeforePreview();
+    };
+
     private autoSaveIgnore = false;
     private autoSaveKey!: AutoSaveKey;
 
-    protected readonly contentsState = inject(ContentsState);
+    protected readonly saveOnlyDropdown = dialog.modal();
+
+    protected readonly savePublishDropdown = dialog.modal();
+
+    protected readonly dropdown = dialog.modal();
 
     protected readonly formContext = signal<any>(undefined);
 
@@ -117,6 +127,8 @@ export class ContentPageComponent implements CanComponentDeactivate {
 
     protected readonly showIdInput = signal(this.localStore.getBoolean(Settings.Local.CONTENT_ID_INPUT));
 
+    protected readonly contentTab = queryParam<Tab>('tab', 'editor');
+
     protected readonly schema = computed(() => {
         return this.schemasState.selectedSchema()!;
     });
@@ -124,18 +136,6 @@ export class ContentPageComponent implements CanComponentDeactivate {
     protected readonly languages = computed(() => {
         return this.languagesState.isoLanguages();
     });
-
-    protected readonly contentTab = queryParam<Tab>('tab', 'editor');
-
-    protected readonly saveOnlyDropdown = new ModalModel();
-
-    protected readonly savePublishDropdown = new ModalModel();
-
-    protected readonly dropdown = new ModalModel();
-
-    protected readonly confirmPreview = () => {
-        return this.checkPendingChangesBeforePreview();
-    };
 
     constructor() {
         this.contentsState.loadIfNotLoaded();

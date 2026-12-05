@@ -46,6 +46,9 @@ const ERRORS_AFTER_ENRICHED_EVENT = [
     ],
 })
 export class SimulatedRuleEventComponent {
+    protected readonly errorsAfterEvent = ERRORS_AFTER_EVENT;
+    protected readonly errorsAfterEnrichedEvent = ERRORS_AFTER_ENRICHED_EVENT;
+
     /** The available steps by type, to resolve the metadata of each step. */
     public readonly availableSteps = input.required<Record<string, RuleElementDto>>();
 
@@ -66,8 +69,4 @@ export class SimulatedRuleEventComponent {
 
         return new FlowView(flowState.definition as any).getAllItems();
     });
-
-    protected readonly errorsAfterEvent = ERRORS_AFTER_EVENT;
-
-    protected readonly errorsAfterEnrichedEvent = ERRORS_AFTER_ENRICHED_EVENT;
 }

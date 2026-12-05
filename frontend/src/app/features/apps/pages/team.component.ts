@@ -7,7 +7,7 @@
 
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConfirmClickDirective, DropdownMenuComponent, ModalDirective, ModalModel, ModalPlacementDirective, StopClickDirective, TeamDto, TranslatePipe } from '@app/shared';
+import { ConfirmClickDirective, dialog, DropdownMenuComponent, ModalDirective, ModalPlacementDirective, StopClickDirective, TeamDto, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-team',
@@ -30,5 +30,5 @@ export class TeamComponent {
     /** Emits the team when the user confirms to leave it. */
     public readonly leave = output<TeamDto>();
 
-    protected readonly dropdown = new ModalModel();
+    protected readonly dropdown = dialog.modal();
 }

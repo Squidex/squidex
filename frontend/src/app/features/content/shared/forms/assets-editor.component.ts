@@ -8,7 +8,7 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 
 import { booleanAttribute, Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
-import { AssetComponent, AssetDialogComponent, AssetDto, AssetSelectorComponent, ChatDialogComponent, DialogModel, FileDropDirective, FormValueControlBase, HTTP, LocalStoreService, MessageBus, ModalDirective, ResizedDirective, ResolveAssets, Settings, sorted, TranslatePipe, Types } from '@app/shared';
+import { AssetComponent, AssetDialogComponent, AssetDto, AssetSelectorComponent, ChatDialogComponent, dialog, FileDropDirective, FormValueControlBase, HTTP, LocalStoreService, MessageBus, ModalDirective, ResizedDirective, ResolveAssets, Settings, sorted, TranslatePipe, Types } from '@app/shared';
 
 class AssetUpdated {
     constructor(
@@ -55,6 +55,10 @@ export class AssetsEditorComponent extends FormValueControlBase<ReadonlyArray<st
     /** Renders the assets in fullscreen mode. */
     public readonly isExpanded = input(false, { transform: booleanAttribute });
 
+    protected readonly chatDialog = dialog();
+
+    protected readonly assetsDialog = dialog();
+
     protected readonly assetFiles = signal<ReadonlyArray<HTTP.UploadFile>>([]);
 
     protected readonly assetItems = signal<ReadonlyArray<AssetDto>>([]);
@@ -68,10 +72,6 @@ export class AssetsEditorComponent extends FormValueControlBase<ReadonlyArray<st
     protected readonly isListView = computed(() => {
         return !this.isTileView();
     });
-
-    protected readonly chatDialog = new DialogModel();
-
-    protected readonly assetsDialog = new DialogModel();
 
     constructor() {
         super();

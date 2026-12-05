@@ -25,6 +25,8 @@ const CALCULATED_DEFAULT_VALUES: ReadonlyArray<string> = ['EmptyArray', 'Null'];
     ],
 })
 export class ArrayUIComponent {
+    protected readonly calculatedDefaultValues = CALCULATED_DEFAULT_VALUES;
+
     /** The form to edit the field properties. */
     public readonly fieldForm = input.required<FieldTree<FieldFormModel>>();
 
@@ -37,6 +39,4 @@ export class ArrayUIComponent {
     protected readonly form = computed(() => {
         return this.fieldForm() as FieldTree<ArrayFieldFormModel>;
     });
-
-    protected readonly calculatedDefaultValues = CALCULATED_DEFAULT_VALUES;
 }

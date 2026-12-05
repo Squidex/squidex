@@ -35,8 +35,9 @@ import { ConfirmClickDirective, FormErrorComponent, FormHintComponent, FormRowCo
 })
 export class MorePageComponent {
     private readonly router = inject(Router);
-
     protected readonly teamsState = inject(TeamsState);
+
+    protected readonly updateForm = new UpdateTeamForm();
 
     protected readonly isEditable = computed(() => {
         return !!this.teamsState.selectedTeam()?.canUpdateGeneral;
@@ -45,8 +46,6 @@ export class MorePageComponent {
     protected readonly isDeletable = computed(() => {
         return !!this.teamsState.selectedTeam()?.canDelete;
     });
-
-    protected readonly updateForm = new UpdateTeamForm();
 
     constructor() {
         effect(() => {

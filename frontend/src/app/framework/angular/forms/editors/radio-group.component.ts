@@ -6,7 +6,7 @@
  */
 
 import { booleanAttribute, Component, computed, ElementRef, input, model, signal, viewChild } from '@angular/core';
-import { getTagValues, MathHelper, TagValue, TextMeasurer } from '@app/framework/internal';
+import { getTagValues, MathHelper, TagValue, textMeasurer } from '@app/framework/internal';
 import { ResizedDirective } from '../../resized.directive';
 import { FormValueControlBase } from '../form-value-control';
 
@@ -19,7 +19,8 @@ import { FormValueControlBase } from '../form-value-control';
     ],
 })
 export class RadioGroupComponent extends FormValueControlBase<any> {
-    private readonly textMeasurer = new TextMeasurer(() => this.containerElement());
+    private readonly textMeasurer = textMeasurer(() => this.containerElement());
+    protected readonly controlId = MathHelper.guid();
 
     /** The value of the selected option. */
     public readonly value = model<any>(null);
@@ -77,8 +78,6 @@ export class RadioGroupComponent extends FormValueControlBase<any> {
 
         return width < this.containerWidth();
     });
-
-    protected readonly controlId = MathHelper.guid();
 
     protected updateContainerWidth(width: number) {
         this.containerWidth.set(width);

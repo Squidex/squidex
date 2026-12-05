@@ -7,7 +7,7 @@
 
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AssetDialogComponent, AssetDto, AssetFolderDialogComponent, AssetPathComponent, AssetsListComponent, AssetsState, DialogModel, LayoutComponent, ListViewComponent, LocalStoreService, MathHelper, ModalDirective, PagerComponent, Queries, Query, QueryFullTextSynchronizer, Router2State, SearchFormComponent, Settings, ShortcutDirective, SidebarMenuDirective, TagEditorComponent, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, UIState } from '@app/shared';
+import { AssetDialogComponent, AssetDto, AssetFolderDialogComponent, AssetPathComponent, AssetsListComponent, AssetsState, dialog, LayoutComponent, ListViewComponent, LocalStoreService, MathHelper, ModalDirective, PagerComponent, Query, QueryFullTextSynchronizer, Router2State, savedQueries, SearchFormComponent, Settings, ShortcutDirective, SidebarMenuDirective, TagEditorComponent, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, UIState } from '@app/shared';
 
 @Component({
     selector: 'sqx-assets-page',
@@ -42,16 +42,15 @@ export class AssetsPageComponent {
     private readonly assetsRoute = inject(Router2State);
     private readonly localStore = inject(LocalStoreService);
     private readonly uiState = inject(UIState);
-
     protected readonly assetsState = inject(AssetsState);
+
+    protected readonly listQueries = savedQueries(this.uiState, 'assets');
+
+    protected readonly addAssetFolderDialog = dialog();
 
     protected readonly editAsset = signal<AssetDto | undefined>(undefined);
 
     protected readonly listMode = signal(this.localStore.getBoolean(Settings.Local.ASSETS_MODE));
-
-    protected readonly listQueries = new Queries(this.uiState, 'assets');
-
-    protected readonly addAssetFolderDialog = new DialogModel();
 
     constructor() {
         const initial =

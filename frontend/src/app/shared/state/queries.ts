@@ -91,6 +91,10 @@ export class Queries {
     }
 }
 
+export function savedQueries(uiState: UIState, prefix: string) {
+    return new Queries(uiState, prefix);
+}
+
 function parseQueriesFrom(settings: Signal<{}>) {
     return computed(() => {
         return parseQueries(settings());

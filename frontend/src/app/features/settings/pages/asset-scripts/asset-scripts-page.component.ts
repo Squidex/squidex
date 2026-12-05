@@ -37,16 +37,15 @@ import { ScriptNamePipe } from '@app/shared/components/pipes';
 export class AssetScriptsPageComponent {
     private readonly appsState = inject(AppsState);
     private readonly assetsService = inject(AssetsService);
-
     protected readonly assetScriptsState = inject(AssetScriptsState);
 
     protected readonly assetScript = signal('query');
 
+    protected readonly editForm = new EditAssetScriptsForm();
+
     protected readonly assetCompletions = rxResource({
         stream: () => this.assetsService.getCompletions(this.appsState.appName),
     });
-
-    protected readonly editForm = new EditAssetScriptsForm();
 
     constructor() {
         effect(() => {

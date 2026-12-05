@@ -46,13 +46,13 @@ export class LanguageComponent {
 
     protected readonly isEditing = signal(false);
 
-    protected readonly isEditable = computed(() => {
-        return this.language().canUpdate;
-    });
-
     protected readonly otherLanguageSelected = form(linkedSignal<LanguageDto | undefined>(() => this.fallbackLanguagesNewLocal()[0]));
 
     protected readonly editForm = new EditLanguageForm();
+
+    protected readonly isEditable = computed(() => {
+        return this.language().canUpdate;
+    });
 
     constructor() {
         effect(() => {

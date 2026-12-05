@@ -36,19 +36,21 @@ npm run lint
 - Use `inject()` in components instead of constructor parameters.
 - Order class members:
   1. `private readonly` fields, sorted by name.
-  2. Other `private` fields, sorted by name.
-  3. Protected injections (`inject()`).
-  4. Inputs and outputs, including models that are part of the public interface.
-  5. Basic signals (`signal()`, `linkedSignal()`, internal models, view and content queries).
-  6. Computeds.
-  7. Resources.
-  8. Every other protected field.
+  2. `protected readonly` fields that are neither signals, forms, dialogs nor saved queries (injections, ...).
+  3. Other `private` fields, sorted by name.
+  4. Other `protected` fields.
+  5. Inputs and outputs, including models that are part of the public interface.
+  6. Basic signals (`signal()`, `linkedSignal()`, internal models, view and content queries), forms, dialogs and saved queries.
+  7. Computeds.
+  8. Resources.
 - Signals are `protected`, unless they are part of the public interface (inputs, outputs, public models).
-- Always put an empty line after a signal field (inputs, outputs, models, signals, computeds, resources, queries), even if it is a single line.
+- Always put an empty line after a signal field (inputs, outputs, models, signals, forms, dialogs, computeds, resources, queries), even if it is a single line.
+- Create helper objects in component fields with their creation functions instead of `new`, like Angular's `input()` / `input.required()`: `dialog()` and `dialog.modal()` for `DialogModel` and `ModalModel`, `savedQueries()` for `Queries`, `textMeasurer()` for `TextMeasurer`. Add such a function when you introduce a new helper of this kind.
+- A field that reads another field in its initializer comes after it, even if this breaks the name order of its group. If a `private` field reads a `protected` field, make it `protected` too.
 - Never inline `inject()` calls into other expressions. Assign every injection to its own field and use that field.
 - Load data from services with resources (`rxResource`, `resource`), never with `toSignal`.
 - Inline small helper functions that are used only once when the surrounding code already makes clear what they do (e.g. the body of a well-named `computed`). Keep a named helper when its name explains logic that is not obvious at the call site.
-- Do not put blank lines between single-line `private readonly` and `private` fields, neither inside a group nor between the two groups. Fields that span multiple lines are separated by blank lines.
+- Do not put blank lines between the single-line fields of the first four groups (`private readonly`, `protected readonly`, `private`, `protected`), neither inside a group nor between the groups. Fields that span multiple lines are separated by blank lines.
 - Pass submit actions to `submit()`/`submitAndUpdate()` as block-body arrows with an explicit `return`.
 - In signal form schemas, sort the rule calls by validator name, then by the field order of the model.
 - Format signal form rules with a `when` option like this, with a blank line between multi-line rules:

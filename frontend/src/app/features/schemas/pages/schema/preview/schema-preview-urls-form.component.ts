@@ -32,6 +32,8 @@ export class SchemaPreviewUrlsFormComponent {
     /** The schema to configure the preview URLs for. */
     public readonly schema = input.required<SchemaDto>();
 
+    protected readonly editForm = new ConfigurePreviewUrlsForm();
+
     protected readonly isEditable = computed(() => {
         return this.schema().canUpdateUrls;
     });
@@ -40,8 +42,6 @@ export class SchemaPreviewUrlsFormComponent {
         params: () => this.schema().name,
         stream: ({ params }) => this.schemasService.getFieldRulesCompletion(this.schemasState.appName, params),
     });
-
-    protected readonly editForm = new ConfigurePreviewUrlsForm();
 
     constructor() {
         effect(() => {

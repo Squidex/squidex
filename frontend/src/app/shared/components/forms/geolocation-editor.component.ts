@@ -39,6 +39,7 @@ export class GeolocationEditorComponent extends FormValueControlBase<Geolocation
     private readonly uiOptions = inject(UIOptions);
     private readonly googleMapsKey = this.uiOptions.value.map.googleMaps.key;
     private readonly valueSetter = syncExternalValue(() => this.value, value => this.applyValue(value));
+    protected readonly isGoogleMaps = this.uiOptions.value.map.type !== 'OSM';
     private current: Geolocation | null = null;
     private map: any;
     private marker: any;
@@ -55,8 +56,6 @@ export class GeolocationEditorComponent extends FormValueControlBase<Geolocation
     protected readonly isCompact = signal(false);
 
     protected readonly isMapHidden = signal(this.localStore.getBoolean(Settings.Local.HIDE_MAP));
-
-    protected readonly isGoogleMaps = this.uiOptions.value.map.type !== 'OSM';
 
     protected readonly geolocationForm = form(this.geolocationModel, path => {
         SignalValidators.between(path.latitude, -90, 90);

@@ -58,11 +58,11 @@ export class LanguageAddFormComponent {
     /** The languages that can still be added to the app. */
     public readonly newLanguages = input<ReadonlyArray<LanguageDto>>([]);
 
+    protected readonly addLanguageForm = new AddLanguageForm();
+
     protected readonly addLanguagesSource = computed(() => {
         return new LanguageSource(this.newLanguages());
     });
-
-    protected readonly addLanguageForm = new AddLanguageForm();
 
     protected addLanguage() {
         this.addLanguageForm.submit(value => {

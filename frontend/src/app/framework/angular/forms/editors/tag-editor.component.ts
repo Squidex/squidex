@@ -7,7 +7,7 @@
 
 
 import { afterNextRender, booleanAttribute, Component, computed, effect, ElementRef, inject, Injector, input, model, output, signal, untracked, viewChild } from '@angular/core';
-import { getTagValues, Keys, ModalModel, StringConverter, TagConverter, TagValue, TextMeasurer, Types } from '@app/framework/internal';
+import { dialog, getTagValues, Keys, StringConverter, TagConverter, TagValue, textMeasurer, Types } from '@app/framework/internal';
 import { DropdownMenuComponent } from '../../dropdown-menu.component';
 import { LoaderComponent } from '../../loader.component';
 import { ModalPlacementDirective } from '../../modals/modal-placement.directive';
@@ -57,7 +57,7 @@ function convertTags(obj: any, converter: TagConverter) {
 })
 export class TagEditorComponent extends FormValueControlBase<any> {
     private readonly injector = inject(Injector);
-    private readonly textMeasurer = new TextMeasurer(() => this.inputElement());
+    private readonly textMeasurer = textMeasurer(() => this.inputElement());
 
     private readonly valueSetter = syncExternalValue(() => this.value, value => {
         this.resetForm();
@@ -127,6 +127,8 @@ export class TagEditorComponent extends FormValueControlBase<any> {
     /** The suggested tags. */
     public readonly itemsSource = input<ReadonlyArray<string | TagValue> | undefined | null>();
 
+    protected readonly itemsModal = dialog.modal();
+
     protected readonly formElement = viewChild.required<ElementRef<HTMLElement>>('form');
 
     protected readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
@@ -144,8 +146,6 @@ export class TagEditorComponent extends FormValueControlBase<any> {
     protected readonly itemsSorted = computed(() => {
         return getTagValues(this.itemsSource());
     });
-
-    protected readonly itemsModal = new ModalModel();
 
     constructor() {
         super();

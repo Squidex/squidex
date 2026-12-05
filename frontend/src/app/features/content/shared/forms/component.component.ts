@@ -6,7 +6,7 @@
  */
 
 import { booleanAttribute, Component, computed, input, numberAttribute, viewChildren } from '@angular/core';
-import { AppLanguageDto, ComponentFieldPropertiesDto, ComponentForm, DropdownMenuComponent, EditContentForm, FormHintComponent, ModalDirective, ModalModel, ModalPlacementDirective, SchemaDto, TranslatePipe, Types } from '@app/shared';
+import { AppLanguageDto, ComponentFieldPropertiesDto, ComponentForm, dialog, DropdownMenuComponent, EditContentForm, FormHintComponent, ModalDirective, ModalPlacementDirective, SchemaDto, TranslatePipe, Types } from '@app/shared';
 import { ComponentSectionComponent } from './component-section.component';
 
 @Component({
@@ -47,6 +47,8 @@ export class ComponentComponent {
     /** All languages of the app. */
     public readonly languages = input.required<ReadonlyArray<AppLanguageDto>>();
 
+    protected readonly schemasDropdown = dialog.modal();
+
     protected readonly sections = viewChildren(ComponentSectionComponent);
 
     protected readonly schemasList = computed<ReadonlyArray<SchemaDto>>(() => {
@@ -63,8 +65,6 @@ export class ComponentComponent {
     protected readonly isDisabled = computed(() => {
         return this.formModel().disabled();
     });
-
-    protected readonly schemasDropdown = new ModalModel();
 
     public reset() {
         for (const section of this.sections()) {

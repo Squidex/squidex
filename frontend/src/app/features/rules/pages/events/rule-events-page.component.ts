@@ -33,9 +33,7 @@ import { RuleEventComponent } from './rule-event.component';
 export class RuleEventsPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly ruleEventsRoute = inject(Router2State);
-
     protected readonly rulesState = inject(RulesState);
-
     protected readonly ruleEventsState = inject(RuleEventsState);
 
     protected readonly selectedEventId = signal<string | null>(null);

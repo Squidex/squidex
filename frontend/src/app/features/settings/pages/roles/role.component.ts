@@ -52,6 +52,9 @@ const SIMPLE_PROPERTIES: ReadonlyArray<Property> = [{
 })
 export class RoleComponent {
     private readonly rolesState = inject(RolesState);
+    protected readonly descriptions = DESCRIPTIONS as Record<string, string>;
+    protected readonly propertiesList = Settings.AppProperties;
+    protected readonly propertiesSimple = SIMPLE_PROPERTIES;
 
     /** The role to show and edit. */
     public readonly role = input.required<RoleDto>();
@@ -66,6 +69,8 @@ export class RoleComponent {
 
     protected readonly isEditing = signal(false);
 
+    protected readonly editForm = new EditRoleForm();
+
     protected readonly isEditable = computed(() => {
         return this.role().canUpdate;
     });
@@ -73,14 +78,6 @@ export class RoleComponent {
     protected readonly halfSchemas = computed(() => {
         return Math.ceil(this.schemas().length / 2);
     });
-
-    protected readonly descriptions = DESCRIPTIONS as Record<string, string>;
-
-    protected readonly propertiesList = Settings.AppProperties;
-
-    protected readonly propertiesSimple = SIMPLE_PROPERTIES;
-
-    protected readonly editForm = new EditRoleForm();
 
     constructor() {
         effect(() => {

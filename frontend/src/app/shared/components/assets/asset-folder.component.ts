@@ -7,7 +7,7 @@
 
 import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import { ConfirmClickDirective, DropdownMenuComponent, ModalDirective, ModalPlacementDirective, TooltipDirective, TranslatePipe } from '@app/framework';
-import { AssetFolderDto, AssetPathItem, DialogModel, ModalModel, Types } from '@app/shared/internal';
+import { AssetFolderDto, AssetPathItem, dialog, Types } from '@app/shared/internal';
 import { AssetFolderDialogComponent } from './asset-folder-dialog.component';
 
 @Component({
@@ -37,6 +37,10 @@ export class AssetFolderComponent {
     /** The folder to render. */
     public readonly assetPathItem = input.required<AssetPathItem>();
 
+    protected readonly editDropdown = dialog.modal();
+
+    protected readonly editDialog = dialog();
+
     protected readonly assetFolder = computed(() => {
         return this.assetPathItem() as AssetFolderDto;
     });
@@ -52,10 +56,6 @@ export class AssetFolderComponent {
 
         return Types.is(item, AssetFolderDto) && item.canDelete;
     });
-
-    protected readonly editDropdown = new ModalModel();
-
-    protected readonly editDialog = new DialogModel();
 
     protected preventSelection(mouseEvent: MouseEvent) {
         if (mouseEvent.detail > 1) {

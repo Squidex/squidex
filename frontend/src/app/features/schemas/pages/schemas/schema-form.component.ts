@@ -36,8 +36,8 @@ export class SchemaFormComponent {
     private readonly appsState = inject(AppsState);
     private readonly schemasService = inject(SchemasService);
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly schemasState = inject(SchemasState);
+    protected readonly hasChatBot = this.uiOptions.value.canUseChatBot;
 
     /** Emits the created schema. */
     public readonly create = output<SchemaDto>();
@@ -56,15 +56,13 @@ export class SchemaFormComponent {
         return this.source() ? 1 : 0;
     });
 
-    protected readonly actualForm = computed(() => {
-        return this.selectedTab() === 2 ? this.generateForm : this.createForm;
-    });
-
-    protected readonly hasChatBot = this.uiOptions.value.canUseChatBot;
-
     protected readonly createForm = new CreateSchemaForm();
 
     protected readonly generateForm = new GenerateSchemaForm();
+
+    protected readonly actualForm = computed(() => {
+        return this.selectedTab() === 2 ? this.generateForm : this.createForm;
+    });
 
     constructor() {
         effect(() => {

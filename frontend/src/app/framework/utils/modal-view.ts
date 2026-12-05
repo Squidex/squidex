@@ -96,3 +96,11 @@ export class ModalModel extends OpenableBase {
         return this;
     }
 }
+
+export function dialog(isOpen = false) {
+    return new DialogModel(isOpen);
+}
+
+dialog.modal = (isOpen = false) => {
+    return new ModalModel(isOpen);
+};

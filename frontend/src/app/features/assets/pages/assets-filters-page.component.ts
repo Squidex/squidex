@@ -6,7 +6,7 @@
  */
 
 import { Component, inject } from '@angular/core';
-import { AssetsState, LayoutComponent, Queries, Query, SavedQueriesComponent, TranslatePipe, UIState } from '@app/shared';
+import { AssetsState, LayoutComponent, Query, savedQueries, SavedQueriesComponent, TranslatePipe, UIState } from '@app/shared';
 import { AssetTagsComponent } from './asset-tags.component';
 
 @Component({
@@ -22,10 +22,9 @@ import { AssetTagsComponent } from './asset-tags.component';
 })
 export class AssetsFiltersPageComponent {
     private readonly uIState = inject(UIState);
-
     protected readonly assetsState = inject(AssetsState);
 
-    protected readonly assetsQueries = new Queries(this.uIState, 'assets');
+    protected readonly assetsQueries = savedQueries(this.uIState, 'assets');
 
     protected search(query?: Query) {
         this.assetsState.search(query);

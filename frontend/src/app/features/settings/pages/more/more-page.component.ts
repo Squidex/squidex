@@ -40,16 +40,17 @@ import { AppsState, AvatarComponent, ConfirmClickDirective, DialogService, FileD
 })
 export class MorePageComponent {
     private readonly dialogs = inject(DialogService);
-
     protected readonly appsState = inject(AppsState);
-
     protected readonly router = inject(Router);
-
     protected readonly teamsState = inject(TeamsState);
 
     protected readonly uploading = signal(false);
 
     protected readonly uploadProgress = signal(10);
+
+    protected readonly transferForm = new TransferAppForm();
+
+    protected readonly updateForm = new UpdateAppForm();
 
     protected readonly isEditable = computed(() => {
         return this.appsState.selectedApp()?.canUpdateGeneral === true;
@@ -66,10 +67,6 @@ export class MorePageComponent {
     protected readonly isTransferable = computed(() => {
         return this.appsState.selectedApp()?.canUpdateTeam === true;
     });
-
-    protected readonly transferForm = new TransferAppForm();
-
-    protected readonly updateForm = new UpdateAppForm();
 
     constructor() {
         effect(() => {

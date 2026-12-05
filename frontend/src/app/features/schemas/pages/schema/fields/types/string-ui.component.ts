@@ -23,6 +23,7 @@ import { AssetFolderDropdownComponent, FieldDto, FieldFormModel, FormRowComponen
 })
 export class StringUIComponent {
     protected readonly schemasSource = inject(SchemaTagSource);
+    protected readonly editors = StringFieldEditorValues;
 
     /** The form to edit the field properties. */
     public readonly fieldForm = input.required<FieldTree<FieldFormModel>>();
@@ -36,6 +37,4 @@ export class StringUIComponent {
     protected readonly form = computed(() => {
         return this.fieldForm() as FieldTree<StringFieldFormModel>;
     });
-
-    protected readonly editors = StringFieldEditorValues;
 }

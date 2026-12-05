@@ -9,7 +9,7 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-boolean-literal-compare */
 
 import { booleanAttribute, Component, computed, input, output, signal } from '@angular/core';
-import { DialogModel, ModalDirective, StopClickDirective, TagItem, TagsSelected, TranslatePipe } from '@app/shared';
+import { dialog, ModalDirective, StopClickDirective, TagItem, TagsSelected, TranslatePipe } from '@app/shared';
 import { AssetTagDialogComponent } from './asset-tag-dialog.component';
 
 @Component({
@@ -39,13 +39,13 @@ export class AssetTagsComponent {
     /** Shows a button to rename each tag. */
     public readonly canRename = input(false, { transform: booleanAttribute });
 
+    protected readonly tagRenameDialog = dialog();
+
     protected readonly tagRenaming = signal<TagItem | undefined>(undefined);
 
     protected readonly isEmpty = computed(() => {
         return Object.keys(this.tagsSelected()).length === 0;
     });
-
-    protected readonly tagRenameDialog = new DialogModel();
 
     protected isSelected(tag: TagItem) {
         return this.tagsSelected()[tag.name] === true;

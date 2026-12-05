@@ -22,7 +22,6 @@ import { TaskSnapshot, TourService, TourState } from '@app/shared/internal';
 })
 export class TourGuideComponent {
     private readonly tourService = inject(TourService);
-
     protected readonly tourState = inject(TourState);
 
     protected readonly isCollapsed = linkedSignal(() => this.tourCollapsed());

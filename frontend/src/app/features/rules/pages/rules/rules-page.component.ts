@@ -32,9 +32,7 @@ import { RuleComponent } from './rule.component';
 })
 export class RulesPageComponent {
     private readonly schemasState = inject(SchemasState);
-
     protected readonly rulesState = inject(RulesState);
-
     protected readonly availableTriggers = ALL_TRIGGERS;
 
     constructor() {

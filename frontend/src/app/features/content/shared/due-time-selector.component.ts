@@ -8,7 +8,7 @@
 import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { Observable, of, Subject } from 'rxjs';
-import { DateTime, DateTimeEditorComponent, DialogModel, FocusOnInitDirective, ModalDialogComponent, ModalDirective, TooltipDirective, TranslatePipe } from '@app/shared';
+import { DateTime, DateTimeEditorComponent, dialog, FocusOnInitDirective, ModalDialogComponent, ModalDirective, TooltipDirective, TranslatePipe } from '@app/shared';
 
 const OPTION_IMMEDIATELY = 'Immediately';
 
@@ -32,11 +32,11 @@ export class DueTimeSelectorComponent {
     /** Skips the dialog and changes the status immediately. */
     public readonly disabled = input(false, { transform: booleanAttribute });
 
+    protected readonly dueTimeDialog = dialog();
+
     protected readonly dueTime = signal<string | null>('');
 
     protected readonly dueTimeAction = signal<string | null>('');
-
-    protected readonly dueTimeDialog = new DialogModel();
 
     protected readonly dueTimeMode = form(signal(OPTION_IMMEDIATELY));
 

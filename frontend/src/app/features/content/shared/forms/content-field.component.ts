@@ -37,8 +37,8 @@ export class ContentFieldComponent {
     private readonly translations = inject(TranslationsService);
     private readonly uiOptions = inject(UIOptions);
     private readonly hasTranslator = this.uiOptions.value.canUseTranslator;
-
     protected readonly commentsState = inject(CommentsState, { optional: true });
+    protected readonly hasChatBot = this.uiOptions.value.canUseChatBot;
 
     /** Emits when the user selects another language. */
     public readonly languageChange = output<AppLanguageDto>();
@@ -121,8 +121,6 @@ export class ContentFieldComponent {
     protected readonly hostClass = computed(() => {
         return this.isHalfWidth() ? 'col-6 half-field' : 'col-12';
     });
-
-    protected readonly hasChatBot = this.uiOptions.value.canUseChatBot;
 
     constructor() {
         this.messageBus.on(CommentSelected, message => {

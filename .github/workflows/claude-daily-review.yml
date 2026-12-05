@@ -84,6 +84,13 @@ jobs:
                if reasonable. The total diff (added + removed lines) MUST stay under
                400 lines. If the fix would be bigger, make the smallest safe partial
                fix and describe the rest.
+               The fix MUST be backwards compatible. Existing API clients, client
+               libraries, integrations, configuration and stored data must keep working
+               without changes. Do not remove or rename endpoints, parameters, DTO
+               properties, events or settings. Do not add new required parameters or
+               inputs (e.g. tokens or headers) to existing endpoints. Do not change
+               response formats or the status codes of valid requests. If the problem
+               can only be fixed with a breaking change, pick another problem instead.
             4. Verify the fix:
                - backend: `dotnet build` the affected project and run related tests with
                  `--filter "Category!=Dependencies & Category!=TestContainer"`.
@@ -91,7 +98,7 @@ jobs:
             5. Write the PR description to ${{ runner.temp }}/pr-body.md: first line is the
                PR title, then category,
                severity, affected files, explanation of the problem, how it could be
-               triggered, and what the fix does.
+               triggered, what the fix does, and why it is backwards compatible.
                The title is a plain summary: no prefix like "[backend]" or "[frontend]",
                no issue or PR numbers like "#123" and no Co-authored-by or other attribution.
 

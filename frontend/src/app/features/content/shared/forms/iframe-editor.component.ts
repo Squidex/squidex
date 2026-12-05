@@ -8,7 +8,7 @@
 import { booleanAttribute, Component, computed, DestroyRef, effect, ElementRef, inject, input, numberAttribute, output, Renderer2, signal, untracked, viewChild } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { AppLanguageDto, AppsState, AssetDto, AssetSelectorComponent, computeEditorUrl, ContentDto, ContentSelectorComponent, DialogModel, DialogService, ModalDirective, SafeResourceUrlPipe, ThemeService, Types } from '@app/shared';
+import { AppLanguageDto, AppsState, AssetDto, AssetSelectorComponent, computeEditorUrl, ContentDto, ContentSelectorComponent, dialog, DialogService, ModalDirective, SafeResourceUrlPipe, ThemeService, Types } from '@app/shared';
 
 @Component({
     selector: 'sqx-iframe-editor',
@@ -72,6 +72,10 @@ export class IFrameEditorComponent {
     /** The URL of the editor. */
     public readonly url = input<string | null>();
 
+    protected readonly assetsDialog = dialog();
+
+    protected readonly contentsDialog = dialog();
+
     protected readonly iframe = viewChild<ElementRef<HTMLIFrameElement>>('iframe');
 
     protected readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
@@ -95,10 +99,6 @@ export class IFrameEditorComponent {
     protected readonly computedUrl = computed(() => {
         return computeEditorUrl(this.url(), this.appsState.snapshot.selectedSettings);
     });
-
-    protected readonly assetsDialog = new DialogModel();
-
-    protected readonly contentsDialog = new DialogModel();
 
     constructor() {
         effect(() => {

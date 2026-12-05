@@ -23,7 +23,6 @@ import { ApiUrlConfig, CodeEditorComponent, ConfirmClickDirective, Duration, Ext
 })
 export class JobComponent {
     private readonly jobsState = inject(JobsState);
-
     protected readonly apiUrl = inject(ApiUrlConfig);
 
     /** The job to show. */

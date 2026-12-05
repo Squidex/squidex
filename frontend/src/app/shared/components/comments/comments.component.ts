@@ -34,12 +34,10 @@ import { ContributorsDataSource } from './data-source';
 export class CommentsComponent {
     private readonly authService = inject(AuthService);
     private readonly messageBus = inject(MessageBus);
-
     protected readonly commentsState = inject(CommentsState);
-
     protected readonly router = inject(Router);
-
     protected readonly contributorsDataSource = inject(ContributorsDataSource);
+    protected readonly commentUser = this.authService.user!.token;
 
     /** Shows all comments instead of only the unresolved comments. */
     public readonly resolved = input(false, { transform: booleanAttribute });
@@ -56,15 +54,13 @@ export class CommentsComponent {
 
     protected readonly reference = signal<AnnotationCreateAfterNavigate | undefined>(undefined);
 
+    protected readonly commentForm = new UpsertCommentForm();
+
     protected readonly commentItems = computed(() => {
         return this.resolved() ?
             this.commentsState.groupedComments() :
             this.commentsState.groupedUnresolvedComments();
     });
-
-    protected readonly commentForm = new UpsertCommentForm();
-
-    protected readonly commentUser = this.authService.user!.token;
 
     constructor() {
         this.contributorsDataSource.loadIfNotLoaded();

@@ -37,7 +37,6 @@ import { PlanComponent } from './plan.component';
 export class PlansPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly overridePlanId: string | undefined = this.route.snapshot.queryParams['planId'];
-
     protected readonly plansState = inject(TeamPlansState);
 
     constructor() {

@@ -8,7 +8,7 @@
 import { booleanAttribute, Component, computed, effect, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { AppLanguageDto, AppSettingsDto, DropdownMenuComponent, FieldDto, FieldFormModel, FormRowComponent, LocalizedInputComponent, ModalDirective, ModalModel, ModalPlacementDirective, PatternDto, SchemaDto, SignalSelectDirective, StringContentTypeValues, StringFieldFormModel, StringFieldPropertiesDto, TextInputDirective, TranslatePipe, Types } from '@app/shared';
+import { AppLanguageDto, AppSettingsDto, dialog, DropdownMenuComponent, FieldDto, FieldFormModel, FormRowComponent, LocalizedInputComponent, ModalDirective, ModalPlacementDirective, PatternDto, SchemaDto, SignalSelectDirective, StringContentTypeValues, StringFieldFormModel, StringFieldPropertiesDto, TextInputDirective, TranslatePipe, Types } from '@app/shared';
 
 @Component({
     selector: 'sqx-string-validation',
@@ -28,6 +28,8 @@ import { AppLanguageDto, AppSettingsDto, DropdownMenuComponent, FieldDto, FieldF
     ],
 })
 export class StringValidationComponent {
+    protected readonly contentTypes = StringContentTypeValues;
+
     /** The form to edit the field properties. */
     public readonly fieldForm = input.required<FieldTree<FieldFormModel>>();
 
@@ -48,6 +50,8 @@ export class StringValidationComponent {
 
     /** Shows the localized default values, if the field is localizable. */
     public readonly isLocalizable = input(false, { transform: booleanAttribute });
+
+    protected readonly patternsModal = dialog.modal();
 
     protected readonly form = computed(() => {
         return this.fieldForm() as FieldTree<StringFieldFormModel>;
@@ -80,10 +84,6 @@ export class StringValidationComponent {
 
         return Types.is(field, FieldDto) && !field.isLocalizable && this.schema().type !== 'Component';
     });
-
-    protected readonly contentTypes = StringContentTypeValues;
-
-    protected readonly patternsModal = new ModalModel();
 
     constructor() {
         effect(() => {

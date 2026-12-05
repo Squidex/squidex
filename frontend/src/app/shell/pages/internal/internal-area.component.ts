@@ -37,9 +37,7 @@ export class InternalAreaComponent {
     private readonly dialogs = inject(DialogService);
     private readonly route = inject(ActivatedRoute);
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly loadingService = inject(LoadingService);
-
     protected readonly isEmbedded = this.uiOptions.value.embedded;
 
     constructor() {

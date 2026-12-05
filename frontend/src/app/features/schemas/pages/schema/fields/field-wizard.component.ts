@@ -9,7 +9,7 @@ import { afterNextRender, Component, computed, ElementRef, inject, Injector, inp
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import { AddFieldForm, AnyFieldDto, AppSettingsDto, createProperties, DropdownMenuComponent, EditFieldForm, FieldDto, fieldTypes, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, LanguagesState, ModalDialogComponent, ModalDirective, ModalModel, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TranslatePipe, Types, UpdateFieldDto } from '@app/shared';
+import { AddFieldForm, AnyFieldDto, AppSettingsDto, createProperties, dialog, DropdownMenuComponent, EditFieldForm, FieldDto, fieldTypes, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, LanguagesState, ModalDialogComponent, ModalDirective, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TranslatePipe, Types, UpdateFieldDto } from '@app/shared';
 import { FieldFormComponent } from './forms/field-form.component';
 
 
@@ -38,7 +38,6 @@ type SaveNavigationMode = 'Close' | 'Add' | 'Edit';
 export class FieldWizardComponent {
     private readonly injector = inject(Injector);
     private readonly schemasState = inject(SchemasState);
-
     protected readonly languagesState = inject(LanguagesState);
 
     /** The schema to add the field to. */
@@ -53,9 +52,13 @@ export class FieldWizardComponent {
     /** Emits when the dialog is closed. */
     public readonly dialogClose = output();
 
+    protected readonly addFieldModal = dialog.modal();
+
     protected readonly nameInput = viewChild<ElementRef<HTMLElement>>('nameInput');
 
     protected readonly editing = signal<{ field: FieldDto; form: EditFieldForm } | null>(null);
+
+    protected readonly addFieldForm = new AddFieldForm();
 
     protected readonly fieldTypes = computed(() => {
         if (this.parent()) {
@@ -68,10 +71,6 @@ export class FieldWizardComponent {
     protected readonly isLocalizable = computed(() => {
         return this.parent()?.isLocalizable || (this.editing()?.field as any)?.['isLocalizable'];
     });
-
-    protected readonly addFieldForm = new AddFieldForm();
-
-    protected readonly addFieldModal = new ModalModel();
 
     protected emitClose() {
         this.dialogClose.emit();

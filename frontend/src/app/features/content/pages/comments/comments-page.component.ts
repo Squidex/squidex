@@ -24,7 +24,6 @@ type Tab = 'unresolved' | 'all';
 })
 export class CommentsPageComponent {
     private readonly route = inject(ActivatedRoute);
-
     protected readonly contentStates = inject(ContentsState);
 
     protected readonly commentsId = routeParam('contentId', this.route.parent!);

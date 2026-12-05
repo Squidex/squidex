@@ -8,7 +8,7 @@
 
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AppDto, AvatarComponent, ConfirmClickDirective, DropdownMenuComponent, ModalDirective, ModalModel, ModalPlacementDirective, Settings, StopClickDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { AppDto, AvatarComponent, ConfirmClickDirective, dialog, DropdownMenuComponent, ModalDirective, ModalPlacementDirective, Settings, StopClickDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-app',
@@ -33,6 +33,8 @@ export class AppComponent {
     /** Emits the app when the user confirms to leave it. */
     public readonly leave = output<AppDto>();
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly canShowContents = computed(() => {
         return this.app().canAccessContent;
     });
@@ -46,6 +48,4 @@ export class AppComponent {
     protected readonly canShowSettings = computed(() => {
         return this.app().roleProperties[Settings.AppProperties.HIDE_SETTINGS] !== true;
     });
-
-    protected readonly dropdown = new ModalModel();
 }

@@ -10,7 +10,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
-import { CreateCategoryForm, DialogModel, getCategoryTree, LayoutComponent, MessageBus, ModalDirective, routeParam, SchemaCategoryComponent, SchemaDto, SchemasState, ShortcutDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { CreateCategoryForm, dialog, getCategoryTree, LayoutComponent, MessageBus, ModalDirective, routeParam, SchemaCategoryComponent, SchemaDto, SchemasState, ShortcutDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { SchemaCloning } from '../messages';
 import { SchemaFormComponent } from './schema-form.component';
 
@@ -38,22 +38,21 @@ export class SchemasPageComponent {
     private readonly messageBus = inject(MessageBus);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-
     protected readonly schemasState = inject(SchemasState);
+
+    protected readonly addSchemaDialog = dialog();
 
     protected readonly source = signal<any>(null);
 
     protected readonly showDialog = routeParam('showDialog');
 
-    protected readonly categories = computed(() => {
-        return getCategoryTree(this.schemasState.schemas(), this.schemasState.addedCategories(), this.schemasFilter().value());
-    });
-
-    protected readonly addSchemaDialog = new DialogModel();
-
     protected readonly addCategoryForm = new CreateCategoryForm();
 
     protected readonly schemasFilter = form(signal(''));
+
+    protected readonly categories = computed(() => {
+        return getCategoryTree(this.schemasState.schemas(), this.schemasState.addedCategories(), this.schemasFilter().value());
+    });
 
     constructor() {
         this.messageBus.on(SchemaCloning, event => {

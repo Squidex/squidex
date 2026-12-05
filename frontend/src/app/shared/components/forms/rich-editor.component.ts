@@ -7,7 +7,7 @@
 
 import { afterNextRender, booleanAttribute, Component, DestroyRef, effect, ElementRef, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { FormValueControlBase, HTTP, ModalDirective, safeResource, syncExternalValue, ThemeService } from '@app/framework';
-import { ApiUrlConfig, AppLanguageDto, AppsState, AssetDto, AssetsService, AssetUploaderState, ContentDto, DialogModel, getContentValue, ResourceLoaderService, Types } from '@app/shared/internal';
+import { ApiUrlConfig, AppLanguageDto, AppsState, AssetDto, AssetsService, AssetUploaderState, ContentDto, dialog, getContentValue, ResourceLoaderService, Types } from '@app/shared/internal';
 import { AssetDialogComponent } from '../assets/asset-dialog.component';
 import { AssetSelectorComponent } from '../assets/asset-selector.component';
 import { ChatDialogComponent } from '../chat-dialog.component';
@@ -82,6 +82,12 @@ export class RichEditorComponent extends FormValueControlBase<EditorValue> {
     /** The format of the value. */
     public readonly mode = input.required<SquidexEditorMode>();
 
+    protected readonly chatDialog = dialog();
+
+    protected readonly assetsDialog = dialog();
+
+    protected readonly contentsDialog = dialog();
+
     protected readonly editor = viewChild.required<ElementRef>('editor');
 
     protected readonly assetId = signal<string | null>(null);
@@ -91,12 +97,6 @@ export class RichEditorComponent extends FormValueControlBase<EditorValue> {
         stream: ({ params }) => this.assetService.getAsset(this.appsState.appName, params),
         defaultValue: null,
     });
-
-    protected readonly chatDialog = new DialogModel();
-
-    protected readonly assetsDialog = new DialogModel();
-
-    protected readonly contentsDialog = new DialogModel();
 
     constructor() {
         super();

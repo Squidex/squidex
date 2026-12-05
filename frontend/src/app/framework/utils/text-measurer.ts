@@ -61,3 +61,6 @@ export class TextMeasurer {
         return ctx.measureText(text).width;
     }
 }
+export function textMeasurer(element: () => any | ElementRef<any>) {
+    return new TextMeasurer(element);
+}

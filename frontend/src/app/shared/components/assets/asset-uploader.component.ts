@@ -7,7 +7,7 @@
 
 import { Component, inject } from '@angular/core';
 import { DropdownMenuComponent, FileDropDirective, HTTP, ModalDirective, ModalPlacementDirective, ProgressBarComponent, TranslatePipe } from '@app/framework';
-import { AppsState, AssetsState, AssetUploaderState, ModalModel, Types, Upload } from '@app/shared/internal';
+import { AppsState, AssetsState, AssetUploaderState, dialog, Types, Upload } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-asset-uploader',
@@ -24,12 +24,10 @@ import { AppsState, AssetsState, AssetUploaderState, ModalModel, Types, Upload }
 })
 export class AssetUploaderComponent {
     private readonly assetsState = inject(AssetsState);
-
     protected readonly appsState = inject(AppsState);
-
     protected readonly assetUploader = inject(AssetUploaderState);
 
-    protected modalMenu = new ModalModel();
+    protected modalMenu = dialog.modal();
 
     protected addFiles(files: ReadonlyArray<HTTP.UploadFile>) {
         for (const file of files) {

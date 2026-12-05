@@ -31,7 +31,6 @@ import { AssetsListComponent } from './assets-list.component';
 })
 export class AssetSelectorComponent {
     private readonly localStore = inject(LocalStoreService);
-
     protected readonly assetsState = inject(ComponentAssetsState);
 
     /** Emits the selected assets, or an empty array when the dialog is closed. */

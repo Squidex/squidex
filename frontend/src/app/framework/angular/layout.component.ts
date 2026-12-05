@@ -34,11 +34,10 @@ export class LayoutComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly renderer = inject(Renderer2);
     private readonly router = inject(Router, { optional: true });
+    protected readonly route = inject(ActivatedRoute, { optional: true });
     private isViewInitField = false;
     private widthPrevious?: string;
     private widthToRender = 0;
-
-    protected readonly route = inject(ActivatedRoute, { optional: true });
 
     /** How the query parameters are handled when the layout is closed. */
     public readonly closeQueryParamsHandling = input<QueryParamsHandling>('preserve');
@@ -96,6 +95,12 @@ export class LayoutComponent {
 
     protected readonly isMinimized = signal(false);
 
+    protected readonly hasFirstChild = toSignal(
+        this.router?.events.pipe(
+            filter(event => event instanceof NavigationEnd),
+            map(() => !!this.route?.firstChild)) ?? EMPTY,
+        { initialValue: !!this.route?.firstChild });
+
     protected readonly actualWidth = computed(() => {
         const displayMode = this.displayMode();
         const layout = this.layout();
@@ -136,12 +141,6 @@ export class LayoutComponent {
 
         return '100%';
     });
-
-    protected readonly hasFirstChild = toSignal(
-        this.router?.events.pipe(
-            filter(event => event instanceof NavigationEnd),
-            map(() => !!this.route?.firstChild)) ?? EMPTY,
-        { initialValue: !!this.route?.firstChild });
 
     public get isViewInit() {
         return this.isViewInitField;
