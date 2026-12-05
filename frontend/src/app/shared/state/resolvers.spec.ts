@@ -95,6 +95,28 @@ describe('ResolveContents', () => {
         return expect(firstValueFrom(contentsResolver.resolveMany(ids))).rejects.toThrow();
     });
 
+    it('should not cache errors', async () => {
+        const ids = ['id1', 'id2'];
+
+        let calls = 0;
+
+        contentsService.setup(x => x.getAllContents(app, { ids }))
+            .returns(() => {
+                calls++;
+                return calls === 1 ? throwError(() => new Error('error')) : of({ items: [contents[0], contents[1]] } as any);
+            });
+
+        await expect(firstValueFrom(contentsResolver.resolveMany(ids))).rejects.toThrow();
+
+        const result = await firstValueFrom(contentsResolver.resolveMany(ids));
+
+        expect(result.items).toEqual([
+            contents[0],
+            contents[1],
+        ]);
+        contentsService.verify(x => x.getAllContents(app, { ids }), Times.exactly(2));
+    });
+
     it('should batch results', async () => {
         const ids1 = ['id1', 'id2'];
         const ids2 = ['id2', 'id3'];
@@ -196,6 +218,27 @@ describe('ResolveContents', () => {
         expect(result2.items).toEqual([
             contents[0],
         ]);
+    });
+
+    it('should not cache errors when resolving all contents', async () => {
+        const schema = 'schema1';
+
+        let calls = 0;
+
+        contentsService.setup(x => x.getContents(app, schema, { take: 100 }))
+            .returns(() => {
+                calls++;
+                return calls === 1 ? throwError(() => new Error('error')) : of({ items: [contents[0]] } as any);
+            });
+
+        await expect(firstValueFrom(contentsResolver.resolveAll(schema))).rejects.toThrow();
+
+        const result = await firstValueFrom(contentsResolver.resolveAll(schema));
+
+        expect(result.items).toEqual([
+            contents[0],
+        ]);
+        contentsService.verify(x => x.getContents(app, schema, { take: 100 }), Times.exactly(2));
     });
 
     it('should cache all contents', async () => {
