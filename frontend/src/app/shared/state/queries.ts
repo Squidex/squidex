@@ -77,7 +77,7 @@ export class Queries {
             key = saved.name;
         }
 
-        return `${this.prefix}.queries.${key}`;
+        return `${this.prefix}.queries.${encodeQueryKey(key)}`;
     }
 
     public getSaveKey(query: Query): string | undefined {
@@ -98,9 +98,18 @@ function parseQueriesFrom(settings: Signal<{}>) {
 }
 
 function parseQueries(settings: {}) {
-    const queries = Object.entries(settings).map(([name, value]) => parseStored(name, value as any));
+    const queries = Object.entries(settings).map(([key, value]) => parseStored(decodeQueryKey(key), value as any));
 
     return queries.sort((a, b) => compareStrings(a.name, b.name));
+}
+
+// The settings path is split by dots, so dots and slashes in the name must not reach the path unencoded.
+function encodeQueryKey(name: string) {
+    return name.replace(/[%./]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+function decodeQueryKey(key: string) {
+    return key.replace(/%(25|2E|2F)/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
 export function parseStored(name: string, raw?: string) {
