@@ -8,7 +8,7 @@
 
 import { booleanAttribute, Component, computed, forwardRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AppLanguageDto, AppSettingsDto, ConfirmClickDirective, createProperties, DialogModel, DropdownMenuComponent, EditFieldForm, FieldDto, ModalDirective, ModalModel, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TourStepDirective, TranslatePipe, UpdateFieldDto } from '@app/shared';
+import { AppLanguageDto, AppSettingsDto, ConfirmClickDirective, createProperties, dialog, DropdownMenuComponent, editFieldForm, FieldDto, ModalDirective, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TourStepDirective, TranslatePipe, UpdateFieldDto } from '@app/shared';
 import { FieldWizardComponent } from './field-wizard.component';
 import { FieldFormComponent } from './forms/field-form.component';
 import { SortableFieldListComponent } from './sortable-field-list.component';
@@ -53,6 +53,10 @@ export class FieldComponent {
     /** The settings of the app. */
     public readonly settings = input.required<AppSettingsDto>();
 
+    protected readonly dropdown = dialog.modal();
+
+    protected readonly fieldWizard = dialog();
+
     protected readonly isEditing = signal(false);
 
     protected readonly isEditable = computed(() => {
@@ -64,7 +68,7 @@ export class FieldComponent {
 
         // Forms create effects, which is not allowed in a reactive context.
         return untracked(() => {
-            const editForm = new EditFieldForm(properties, this.injector);
+            const editForm = editFieldForm(properties, this.injector);
             editForm.load(properties);
             return editForm;
         });
@@ -73,10 +77,6 @@ export class FieldComponent {
     protected readonly isLocalizable = computed(() => {
         return this.parent()?.isLocalizable || (this.field() as any)['isLocalizable'];
     });
-
-    protected readonly dropdown = new ModalModel();
-
-    protected readonly fieldWizard = new DialogModel();
 
     protected toggleEditing() {
         const isEditing = !this.isEditing();

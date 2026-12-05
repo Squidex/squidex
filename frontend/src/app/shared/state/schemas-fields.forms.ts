@@ -174,6 +174,10 @@ export type FieldFormModel =
     TagsFieldFormModel |
     UserInfoFieldFormModel;
 
+export function editFieldForm(properties: FieldPropertiesDto, injector?: Injector) {
+    return new EditFieldForm(properties, injector);
+}
+
 export class EditFieldForm extends SignalForm<FieldFormModel, Record<string, unknown>, FieldPropertiesDto> {
     private readonly defaults: FieldFormModel;
 

@@ -8,7 +8,7 @@
 import { Component, computed, inject, linkedSignal, model, signal } from '@angular/core';
 import { of, timer } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { DialogModel, ExternalLinkDirective, FocusOnInitDirective, FormValueControlBase, LoaderComponent, ModalDialogComponent, ModalDirective, safeResource, StockPhotoDto, StockPhotoService, StopClickDirective, thumbnail, TooltipDirective, TranslatePipe } from '@app/shared';
+import { dialog, ExternalLinkDirective, FocusOnInitDirective, FormValueControlBase, LoaderComponent, ModalDialogComponent, ModalDirective, safeResource, StockPhotoDto, StockPhotoService, StopClickDirective, thumbnail, TooltipDirective, TranslatePipe } from '@app/shared';
 
 type StockPhotoPage = { page: number; items: ReadonlyArray<StockPhotoDto> };
 
@@ -32,6 +32,8 @@ export class StockPhotoEditorComponent extends FormValueControlBase<string | nul
 
     /** The value of the control. */
     public readonly value = model<string | null>(null);
+
+    protected readonly searchDialog = dialog();
 
     protected readonly stockPhotoSearch = signal('');
 
@@ -97,8 +99,6 @@ export class StockPhotoEditorComponent extends FormValueControlBase<string | nul
         },
         defaultValue: { page: 1, items: [] },
     });
-
-    protected readonly searchDialog = new DialogModel();
 
     protected selectPhoto(photo: StockPhotoDto) {
         if (!this.disabled()) {

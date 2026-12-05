@@ -14,7 +14,7 @@ import { GraphiQL } from 'graphiql';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
 import { map, of } from 'rxjs';
-import { ApiUrlConfig, AppsState, AuthService, ClientDto, ClientsService, ClientsState, DialogModel, FormHintComponent, FormRowComponent, LayoutComponent, MessageBus, ModalDialogComponent, ModalDirective, QueryExecuted, SignalSelectDirective, ThemeService, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, Types } from '@app/shared';
+import { ApiUrlConfig, AppsState, AuthService, ClientDto, ClientsService, ClientsState, dialog, FormHintComponent, FormRowComponent, LayoutComponent, MessageBus, ModalDialogComponent, ModalDirective, QueryExecuted, SignalSelectDirective, ThemeService, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, Types } from '@app/shared';
 
 @Component({
     selector: 'sqx-graphql-page',
@@ -43,14 +43,18 @@ export class GraphQLPageComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly messageBus = inject(MessageBus);
     private readonly themeService = inject(ThemeService);
+    protected readonly clientsState = inject(ClientsState);
+    protected readonly clientsReadable = this.appsState.snapshot.selectedApp!.canReadClients;
     private fetcher?: ReturnType<typeof createGraphiQLFetcher>;
     private reactRoot?: ReactDOM.Root | null;
 
-    protected readonly clientsState = inject(ClientsState);
+    protected readonly clientsDialog = dialog();
 
     protected readonly graphiQLContainer = viewChild.required<ElementRef<HTMLDivElement>>('graphiQLContainer');
 
     protected readonly clientSelected = signal<ClientDto | null>(null);
+
+    protected readonly clientForm = form(this.clientSelected);
 
     protected readonly accessToken = rxResource({
         params: () => ({ client: this.clientSelected() }),
@@ -62,12 +66,6 @@ export class GraphQLPageComponent {
             return this.clientsService.createToken(this.appsState.appName, client).pipe(map(token => token.accessToken));
         },
     });
-
-    protected readonly clientsReadable = this.appsState.snapshot.selectedApp!.canReadClients;
-
-    protected readonly clientsDialog = new DialogModel();
-
-    protected readonly clientForm = form(this.clientSelected);
 
     constructor() {
         if (this.clientsReadable) {

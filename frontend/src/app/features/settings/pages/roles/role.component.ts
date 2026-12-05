@@ -9,7 +9,7 @@ import { SlicePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AutocompleteComponent, AutocompleteSource, ConfirmClickDirective, ControlErrorsComponent, EditRoleForm, FormAlertComponent, FormHintComponent, RoleDto, RolesState, SchemaDto, Settings, TranslatePipe, UpdateRoleDto } from '@app/shared';
+import { AutocompleteComponent, AutocompleteSource, ConfirmClickDirective, ControlErrorsComponent, editRoleForm, FormAlertComponent, FormHintComponent, RoleDto, RolesState, SchemaDto, Settings, TranslatePipe, UpdateRoleDto } from '@app/shared';
 
 const DESCRIPTIONS = {
     Developer: 'i18n:roles.defaults.developer',
@@ -52,6 +52,9 @@ const SIMPLE_PROPERTIES: ReadonlyArray<Property> = [{
 })
 export class RoleComponent {
     private readonly rolesState = inject(RolesState);
+    protected readonly descriptions = DESCRIPTIONS as Record<string, string>;
+    protected readonly propertiesList = Settings.AppProperties;
+    protected readonly propertiesSimple = SIMPLE_PROPERTIES;
 
     /** The role to show and edit. */
     public readonly role = input.required<RoleDto>();
@@ -61,6 +64,8 @@ export class RoleComponent {
 
     /** The schemas of the app, used to hide individual schemas for the role. */
     public readonly schemas = input.required<ReadonlyArray<SchemaDto>>();
+
+    protected readonly editForm = editRoleForm();
 
     protected readonly properties = linkedSignal<Record<string, any>>(() => ({ ...this.role().properties }));
 
@@ -73,14 +78,6 @@ export class RoleComponent {
     protected readonly halfSchemas = computed(() => {
         return Math.ceil(this.schemas().length / 2);
     });
-
-    protected readonly descriptions = DESCRIPTIONS as Record<string, string>;
-
-    protected readonly propertiesList = Settings.AppProperties;
-
-    protected readonly propertiesSimple = SIMPLE_PROPERTIES;
-
-    protected readonly editForm = new EditRoleForm();
 
     constructor() {
         effect(() => {

@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, EMPTY, tap, timer } from 'rxjs';
-import { ControlErrorsComponent, DialogService, ISODatePipe, JobsService, LayoutComponent, ListViewComponent, RestoreForm, SidebarMenuDirective, switchSafe, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { ControlErrorsComponent, DialogService, ISODatePipe, JobsService, LayoutComponent, ListViewComponent, restoreForm, SidebarMenuDirective, switchSafe, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-restore-page',
@@ -38,11 +38,11 @@ export class RestorePageComponent {
     private readonly dialogs = inject(DialogService);
     private readonly jobsService = inject(JobsService);
 
+    protected readonly restoreForm = restoreForm();
+
     protected readonly restoreJob = rxResource({
         stream: () => timer(0, 2000).pipe(switchSafe(() => this.jobsService.getRestore())),
     });
-
-    protected readonly restoreForm = new RestoreForm();
 
     protected restore() {
         this.restoreForm.submit(value => {

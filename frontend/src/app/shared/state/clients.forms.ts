@@ -10,6 +10,10 @@ import { maxLength, required } from '@angular/forms/signals';
 import { SignalForm, SignalValidators } from '@app/framework';
 import { ClientDto, CreateClientDto, UpdateClientDto } from '../model';
 
+export function renameClientForm() {
+    return new RenameClientForm();
+}
+
 export class RenameClientForm extends SignalForm<{ name: string }, UpdateClientDto, ClientDto> {
     constructor() {
         super({ name: '' }, path => {
@@ -20,6 +24,10 @@ export class RenameClientForm extends SignalForm<{ name: string }, UpdateClientD
     protected transformSubmit(value: { name: string }) {
         return new UpdateClientDto(value);
     }
+}
+
+export function addClientForm() {
+    return new AddClientForm();
 }
 
 export class AddClientForm extends SignalForm<{ id: string }, CreateClientDto> {

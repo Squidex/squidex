@@ -7,7 +7,7 @@
 
 
 import { booleanAttribute, Component, computed, contentChildren, effect, input, model, output, signal, TemplateRef, untracked } from '@angular/core';
-import { FloatingPlacement, Keys, ModalModel, StringHelper, Types } from '@app/framework/internal';
+import { dialog, FloatingPlacement, Keys, StringHelper, Types } from '@app/framework/internal';
 import { DropdownMenuComponent } from '../../dropdown-menu.component';
 import { LoaderComponent } from '../../loader.component';
 import { ModalPlacementDirective } from '../../modals/modal-placement.directive';
@@ -83,6 +83,8 @@ export class DropdownComponent extends FormValueControlBase<any> {
     /** Additional styles for the dropdown. */
     public readonly dropdownStyles = input<any>({});
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly templates = contentChildren(TemplateRef);
 
     protected readonly suggestedItems = signal<ReadonlyArray<any>>([]);
@@ -104,8 +106,6 @@ export class DropdownComponent extends FormValueControlBase<any> {
 
         return templates[templates.length - 1];
     });
-
-    protected readonly dropdown = new ModalModel();
 
     constructor() {
         super();

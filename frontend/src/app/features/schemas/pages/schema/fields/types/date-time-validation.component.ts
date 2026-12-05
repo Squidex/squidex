@@ -26,6 +26,8 @@ const CALCULATED_DEFAULT_VALUES: ReadonlyArray<string> = ['Now', 'Today'];
     ],
 })
 export class DateTimeValidationComponent {
+    protected readonly calculatedDefaultValues = CALCULATED_DEFAULT_VALUES;
+
     /** The form to edit the field properties. */
     public readonly fieldForm = input.required<FieldTree<FieldFormModel>>();
 
@@ -52,6 +54,4 @@ export class DateTimeValidationComponent {
     protected readonly showDefaultValue = computed(() => {
         return !this.form().calculatedDefaultValue().value();
     });
-
-    protected readonly calculatedDefaultValues = CALCULATED_DEFAULT_VALUES;
 }

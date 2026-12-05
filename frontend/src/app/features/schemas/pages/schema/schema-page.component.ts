@@ -7,7 +7,7 @@
 
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ConfirmClickDirective, DropdownMenuComponent, LanguagesState, LayoutComponent, ListViewComponent, MessageBus, ModalDirective, ModalModel, ModalPlacementDirective, queryParam, SchemasState, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, UIOptions } from '@app/shared';
+import { ConfirmClickDirective, dialog, DropdownMenuComponent, LanguagesState, LayoutComponent, ListViewComponent, MessageBus, ModalDirective, ModalPlacementDirective, queryParam, SchemasState, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe, UIOptions } from '@app/shared';
 import { SchemaCloning } from '../messages';
 import { SchemaEditFormComponent } from './common/schema-edit-form.component';
 import { SchemaMigrateFormComponent } from './common/schema-migrate-form.component';
@@ -54,16 +54,13 @@ export class SchemaPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly schemasState = inject(SchemasState);
-
     protected readonly languageState = inject(LanguagesState);
-
-    protected readonly schemaTab = queryParam('tab', 'fields');
-
     protected readonly hideIndexes = this.uiOptions.value.hideIndexes;
 
-    protected readonly editOptionsDropdown = new ModalModel();
+    protected readonly editOptionsDropdown = dialog.modal();
+
+    protected readonly schemaTab = queryParam('tab', 'fields');
 
     constructor() {
         this.languageState.load();

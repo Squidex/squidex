@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, ModalDialogComponent, TooltipDirective, TranslatePipe } from '@app/framework';
-import { AssetFolderDto, AssetsState, RenameAssetFolderForm } from '@app/shared/internal';
+import { AssetFolderDto, AssetsState, renameAssetFolderForm } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-asset-folder-dialog',
@@ -37,7 +37,7 @@ export class AssetFolderDialogComponent {
     /** The folder to rename. Creates a new folder when not set. */
     public readonly assetFolder = input<AssetFolderDto>();
 
-    protected readonly editForm = new RenameAssetFolderForm();
+    protected readonly editForm = renameAssetFolderForm();
 
     constructor() {
         effect(() => {

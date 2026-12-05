@@ -9,6 +9,10 @@ import { applyEach, maxLength, required } from '@angular/forms/signals';
 import { SignalForm, SignalValidators } from '@app/framework';
 import { AppDto, AppSettingsDto, CreateAppDto, EditorDto, PatternDto, TransferToTeamDto, UpdateAppDto, UpdateAppSettingsDto } from '../model';
 
+export function createAppForm() {
+    return new CreateAppForm();
+}
+
 export class CreateAppForm extends SignalForm<{ name: string }, CreateAppDto> {
     constructor() {
         super({ name: '' }, path => {
@@ -23,6 +27,10 @@ export class CreateAppForm extends SignalForm<{ name: string }, CreateAppDto> {
     }
 }
 
+export function transferAppForm() {
+    return new TransferAppForm();
+}
+
 export class TransferAppForm extends SignalForm<{ teamId: string | null }, TransferToTeamDto, AppDto> {
     constructor() {
         super({ teamId: null });
@@ -31,6 +39,10 @@ export class TransferAppForm extends SignalForm<{ teamId: string | null }, Trans
     protected transformSubmit(value: { teamId: string | null }) {
         return new TransferToTeamDto({ teamId: value.teamId ?? undefined });
     }
+}
+
+export function updateAppForm() {
+    return new UpdateAppForm();
 }
 
 export class UpdateAppForm extends SignalForm<{ label: string; description: string }, UpdateAppDto, AppDto> {
@@ -52,6 +64,10 @@ export type EditAppSettingsFormModel = {
     hideScheduler: boolean;
     hideDateTimeModeButton: boolean;
 };
+
+export function editAppSettingsForm() {
+    return new EditAppSettingsForm();
+}
 
 export class EditAppSettingsForm extends SignalForm<EditAppSettingsFormModel, UpdateAppSettingsDto, AppSettingsDto> {
     constructor() {

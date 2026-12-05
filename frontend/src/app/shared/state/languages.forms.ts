@@ -12,6 +12,10 @@ import { AddLanguageDto, AppLanguageDto, UpdateLanguageDto } from '../model';
 
 type EditLanguageFormModel = { isMaster: boolean; isOptional: boolean };
 
+export function editLanguageForm() {
+    return new EditLanguageForm();
+}
+
 export class EditLanguageForm extends SignalForm<EditLanguageFormModel, UpdateLanguageDto, AppLanguageDto> {
     constructor() {
         super({ isMaster: false, isOptional: false });
@@ -29,6 +33,10 @@ export class EditLanguageForm extends SignalForm<EditLanguageFormModel, UpdateLa
     protected transformSubmit(value: EditLanguageFormModel) {
         return new UpdateLanguageDto(value);
     }
+}
+
+export function addLanguageForm() {
+    return new AddLanguageForm();
 }
 
 export class AddLanguageForm extends SignalForm<{ language: string | null }, AddLanguageDto> {

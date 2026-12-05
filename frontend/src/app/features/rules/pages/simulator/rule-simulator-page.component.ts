@@ -28,9 +28,7 @@ import { SimulatedRuleEventComponent } from './simulated-rule-event.component';
 export class RuleSimulatorPageComponent {
     private readonly messageBus = inject(MessageBus);
     private readonly route = inject(ActivatedRoute);
-
     protected readonly rulesState = inject(RulesState);
-
     protected readonly ruleSimulatorState = inject(RuleSimulatorState);
 
     protected readonly selectedRuleEvent = signal<string | null | undefined>(undefined);

@@ -8,7 +8,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AddRoleForm, ControlErrorsComponent, FormHintComponent, RolesState, TranslatePipe } from '@app/shared';
+import { addRoleForm, ControlErrorsComponent, FormHintComponent, RolesState, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-role-add-form',
@@ -25,7 +25,7 @@ import { AddRoleForm, ControlErrorsComponent, FormHintComponent, RolesState, Tra
 export class RoleAddFormComponent {
     private readonly rolesState = inject(RolesState);
 
-    protected readonly addRoleForm = new AddRoleForm();
+    protected readonly addRoleForm = addRoleForm();
 
     protected addRole() {
         this.addRoleForm.submit(value => {

@@ -20,12 +20,20 @@ export * from './contents.forms-model';
 
 type SaveQueryFormType = { name: string; user: boolean };
 
+export function saveQueryForm(injector?: Injector) {
+    return new SaveQueryForm(injector);
+}
+
 export class SaveQueryForm extends SignalForm<SaveQueryFormType, SaveQueryFormType> {
     constructor(injector?: Injector) {
         super({ name: '', user: false }, path => {
             required(path.name);
         }, injector);
     }
+}
+
+export function patchContentForm(listFields: ReadonlyArray<TableField>, language: AppLanguageDto, injector?: Injector) {
+    return new PatchContentForm(listFields, language, injector);
 }
 
 export class PatchContentForm extends SignalForm<Record<string, any>, any> {
@@ -70,6 +78,10 @@ export class PatchContentForm extends SignalForm<Record<string, any>, any> {
 
         return request;
     }
+}
+
+export function editContentForm(languages: ReadonlyArray<AppLanguageDto>, schema: SchemaDto, schemas: { [id: string ]: SchemaDto }, context: any, injector?: Injector) {
+    return new EditContentForm(languages, schema, schemas, context, injector);
 }
 
 export class EditContentForm extends SignalForm<any, any> {

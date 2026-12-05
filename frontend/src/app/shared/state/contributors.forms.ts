@@ -12,6 +12,10 @@ import { AssignContributorDto, UserDto } from '../model';
 
 export type AssignContributorFormModel = { user: string | UserDto; role: string };
 
+export function assignContributorForm() {
+    return new AssignContributorForm();
+}
+
 export class AssignContributorForm extends SignalForm<AssignContributorFormModel, AssignContributorDto, Partial<AssignContributorFormModel>> {
     public readonly hasNoUser = computed(() => {
         return !this.model().user;
@@ -33,6 +37,10 @@ export class AssignContributorForm extends SignalForm<AssignContributorFormModel
 
         return new AssignContributorDto({ contributorId, role: value.role, invite: true });
     }
+}
+
+export function importContributorsForm() {
+    return new ImportContributorsForm();
 }
 
 export class ImportContributorsForm extends SignalForm<{ import: string }, ReadonlyArray<AssignContributorDto>> {

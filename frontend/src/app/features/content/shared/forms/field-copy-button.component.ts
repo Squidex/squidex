@@ -9,7 +9,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { AppLanguageDto, CheckboxGroupComponent, DropdownMenuComponent, FieldForm, ModalDirective, ModalModel, ModalPlacementDirective, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, CheckboxGroupComponent, dialog, DropdownMenuComponent, FieldForm, ModalDirective, ModalPlacementDirective, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-field-copy-button',
@@ -34,6 +34,8 @@ export class FieldCopyButtonComponent {
     /** All languages of the app. */
     public readonly languages = input.required<ReadonlyArray<AppLanguageDto>>();
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly copySource = linkedSignal<string | undefined>(() => {
         return this.languages()[0]?.iso2Code;
     });
@@ -43,6 +45,8 @@ export class FieldCopyButtonComponent {
 
         return [];
     });
+
+    protected readonly copySourceForm = form(this.copySource);
 
     protected readonly languageCodes = computed(() => {
         const copySource = this.copySource();
@@ -57,10 +61,6 @@ export class FieldCopyButtonComponent {
     protected readonly isLocalized = computed(() => {
         return this.formModel().field.isLocalizable && this.languages().length > 1;
     });
-
-    protected readonly copySourceForm = form(this.copySource);
-
-    protected readonly dropdown = new ModalModel();
 
     protected copy() {
         const copySource = this.copySource();

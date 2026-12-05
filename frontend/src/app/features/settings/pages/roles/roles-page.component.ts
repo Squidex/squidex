@@ -52,11 +52,8 @@ class PermissionsAutocomplete implements AutocompleteSource {
 export class RolesPageComponent {
     private readonly appsState = inject(AppsState);
     private readonly rolesService = inject(RolesService);
-
     protected readonly rolesState = inject(RolesState);
-
     protected readonly schemasState = inject(SchemasState);
-
     protected readonly allPermissions: AutocompleteSource = new PermissionsAutocomplete(this.appsState, this.rolesService);
 
     constructor() {

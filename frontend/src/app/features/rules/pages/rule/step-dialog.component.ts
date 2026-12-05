@@ -10,7 +10,7 @@ import { booleanAttribute, Component, effect, inject, Injector, input, linkedSig
 import { FormsModule } from '@angular/forms';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { lastValueFrom } from 'rxjs';
-import { AppsState, CodeEditorComponent, DynamicFlowStepDefinitionDto, EntriesPipe, FormErrorComponent, FormHintComponent, FormRowComponent, MarkdownDirective, ModalDialogComponent, RuleElementDto, RulesService, ScriptCompletions, SignalSelectDirective, StepForm, TextInputDirective, TranslatePipe } from '@app/shared';
+import { AppsState, CodeEditorComponent, DynamicFlowStepDefinitionDto, EntriesPipe, FormErrorComponent, FormHintComponent, FormRowComponent, MarkdownDirective, ModalDialogComponent, RuleElementDto, RulesService, ScriptCompletions, SignalSelectDirective, StepForm, stepForm, TextInputDirective, TranslatePipe } from '@app/shared';
 import { BranchesInputComponent } from '../../shared/actions/branches-input.component';
 import { FormattableInputComponent } from '../../shared/actions/formattable-input.component';
 import { RuleElementComponent } from '../../shared/rule-element.component';
@@ -93,7 +93,7 @@ export class StepDialogComponent {
         if (this.currentStep()?.stepType !== type) {
             const element = this.availableSteps()[type];
 
-            const currentStep = new StepForm(element, type, this.injector);
+            const currentStep = stepForm(element, type, this.injector);
             currentStep.setEnabled(this.isEditable());
 
             this.currentStep.set(currentStep);

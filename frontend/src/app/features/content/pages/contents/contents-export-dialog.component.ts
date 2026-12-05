@@ -25,6 +25,7 @@ type FieldPaths = { label: string; paths: ReadonlyArray<string> };
 })
 export class ContentsExportDialogComponent {
     private readonly schemasState = inject(SchemasState);
+    protected readonly metaPaths = ['id', 'created', 'createdBy', 'lastModified', 'lastModifiedBy', 'status', 'newStatus', 'version'];
 
     /** Emits when the dialog is closed or the export has been started. */
     public readonly dialogClose = output();
@@ -34,6 +35,8 @@ export class ContentsExportDialogComponent {
 
     /** All languages of the app, to build the paths of localized fields. */
     public readonly languages = input<ReadonlyArray<AppLanguageDto>>([]);
+
+    protected readonly exportForm = form(signal({ format: 'Csv' as ExportFormat, fields: '', unpublished: false }));
 
     protected readonly fieldPaths = computed<ReadonlyArray<FieldPaths>>(() => {
         const languages = this.languages();
@@ -47,10 +50,6 @@ export class ContentsExportDialogComponent {
             return { label: field.displayName, paths };
         });
     });
-
-    protected readonly metaPaths = ['id', 'created', 'createdBy', 'lastModified', 'lastModifiedBy', 'status', 'newStatus', 'version'];
-
-    protected readonly exportForm = form(signal({ format: 'Csv' as ExportFormat, fields: '', unpublished: false }));
 
     protected addPath(path: string) {
         const fields = this.exportForm.fields().value;

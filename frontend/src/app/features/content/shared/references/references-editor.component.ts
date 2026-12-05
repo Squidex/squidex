@@ -8,7 +8,7 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 
 import { booleanAttribute, Component, effect, forwardRef, inject, input, model, signal, untracked } from '@angular/core';
-import { AppLanguageDto, ContentDto, ContentsColumnsPipe, ContentSelectorComponent, DialogModel, FormValueControlBase, ModalDirective, ResizedDirective, ResolveContents, sorted, TranslatePipe, Types } from '@app/shared';
+import { AppLanguageDto, ContentDto, ContentsColumnsPipe, ContentSelectorComponent, dialog, FormValueControlBase, ModalDirective, ResizedDirective, ResolveContents, sorted, TranslatePipe, Types } from '@app/shared';
 import { ContentCreatorComponent } from './content-creator.component';
 import { ReferenceItemComponent } from './reference-item.component';
 
@@ -59,15 +59,15 @@ export class ReferencesEditorComponent extends FormValueControlBase<ReadonlyArra
     /** Allows to select the same content multiple times. */
     public readonly allowDuplicates = input(true, { transform: booleanAttribute });
 
+    protected readonly contentCreatorDialog = dialog();
+
+    protected readonly contentSelectorDialog = dialog();
+
     protected readonly contentItems = signal<ReadonlyArray<ContentDto>>([]);
 
     protected readonly contentCloned = signal<ContentDto | undefined>(undefined);
 
     protected readonly isCompact = signal(false);
-
-    protected readonly contentCreatorDialog = new DialogModel();
-
-    protected readonly contentSelectorDialog = new DialogModel();
 
     constructor() {
         super();

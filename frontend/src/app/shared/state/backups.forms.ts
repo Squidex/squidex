@@ -12,6 +12,10 @@ import { RestoreRequestDto } from '../model';
 
 export type RestoreFormModel = { name: string; url: string };
 
+export function restoreForm() {
+    return new RestoreForm();
+}
+
 export class RestoreForm extends SignalForm<RestoreFormModel, RestoreRequestDto> {
     public readonly hasNoUrl = computed(() => {
         return !this.model().url;

@@ -27,11 +27,11 @@ import { FieldDto, MathHelper } from '@app/shared/internal';
     ],
 })
 export class ContentValueEditorComponent {
+    protected readonly uniqueId = MathHelper.guid();
+
     /** The field to render an editor for. */
     public readonly field = input.required<FieldDto>();
 
     /** The form group that contains a control with the name of the field. */
     public readonly form = input.required<FieldTree<Record<string, any>>>();
-
-    protected readonly uniqueId = MathHelper.guid();
 }

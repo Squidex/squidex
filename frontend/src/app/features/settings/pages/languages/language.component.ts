@@ -10,7 +10,7 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/d
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { AppLanguageDto, ConfirmClickDirective, EditLanguageForm, FormRowComponent, LanguageDto, LanguagesState, SignalSelectDirective, sorted, TranslatePipe, UpdateLanguageDto } from '@app/shared';
+import { AppLanguageDto, ConfirmClickDirective, editLanguageForm, FormRowComponent, LanguageDto, LanguagesState, SignalSelectDirective, sorted, TranslatePipe, UpdateLanguageDto } from '@app/shared';
 
 @Component({
     selector: 'sqx-language',
@@ -40,19 +40,19 @@ export class LanguageComponent {
     /** The languages that can still be added as fallback languages. */
     public readonly fallbackLanguagesNew = input.required<ReadonlyArray<LanguageDto>>();
 
+    protected readonly editForm = editLanguageForm();
+
     protected readonly fallbackLanguagesLocal = linkedSignal(() => this.fallbackLanguages());
 
     protected readonly fallbackLanguagesNewLocal = linkedSignal(() => this.fallbackLanguagesNew());
 
     protected readonly isEditing = signal(false);
 
+    protected readonly otherLanguageSelected = form(linkedSignal<LanguageDto | undefined>(() => this.fallbackLanguagesNewLocal()[0]));
+
     protected readonly isEditable = computed(() => {
         return this.language().canUpdate;
     });
-
-    protected readonly otherLanguageSelected = form(linkedSignal<LanguageDto | undefined>(() => this.fallbackLanguagesNewLocal()[0]));
-
-    protected readonly editForm = new EditLanguageForm();
 
     constructor() {
         effect(() => {

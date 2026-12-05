@@ -8,7 +8,7 @@
 import { booleanAttribute, Component, computed, ElementRef, inject, input, numberAttribute, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AbstractContentForm, AnnotationCreate, AnnotationsSelected, AnyFieldDto, AppLanguageDto, ChatDialogComponent, CheckboxComponent, CheckboxGroupComponent, CodeEditorComponent, ColorPickerComponent, CommentSelected, CommentsState, ControlErrorsComponent, DateTimeEditorComponent, DialogModel, EditContentForm, FieldSelected, FormHintComponent, GeolocationEditorComponent, HTTP, isValidValue, MarkdownDirective, MathHelper, MenuComponent, MenuItemComponent, MessageBus, ModalDirective, RadioGroupComponent, ReferenceInputComponent, ReferencesFieldPropertiesDto, RichEditorComponent, SignalSelectDirective, SignalSelectMultipleDirective, StarsComponent, TagEditorComponent, TextInputDirective, ToggleComponent, TooltipDirective, Types } from '@app/shared';
+import { AbstractContentForm, AnnotationCreate, AnnotationsSelected, AnyFieldDto, AppLanguageDto, ChatDialogComponent, CheckboxComponent, CheckboxGroupComponent, CodeEditorComponent, ColorPickerComponent, CommentSelected, CommentsState, ControlErrorsComponent, DateTimeEditorComponent, dialog, EditContentForm, FieldSelected, FormHintComponent, GeolocationEditorComponent, HTTP, isValidValue, MarkdownDirective, MathHelper, MenuComponent, MenuItemComponent, MessageBus, ModalDirective, RadioGroupComponent, ReferenceInputComponent, ReferencesFieldPropertiesDto, RichEditorComponent, SignalSelectDirective, SignalSelectMultipleDirective, StarsComponent, TagEditorComponent, TextInputDirective, ToggleComponent, TooltipDirective, Types } from '@app/shared';
 import { ReferenceDropdownComponent } from '../references/reference-dropdown.component';
 import { ReferencesCheckboxesComponent } from '../references/references-checkboxes.component';
 import { ReferencesEditorComponent } from '../references/references-editor.component';
@@ -66,6 +66,7 @@ import { UserInfoEditorComponent } from './user-info-editor.component';
 })
 export class FieldEditorComponent {
     private readonly messageBus = inject(MessageBus);
+    protected readonly uniqueId = MathHelper.guid();
 
     /** Emits when the editor wants to change the expanded state. */
     public readonly expandedChange = output();
@@ -105,6 +106,8 @@ export class FieldEditorComponent {
 
     /** The text to show after the field name, for example the language. */
     public readonly displaySuffix = input('');
+
+    protected readonly chatDialog = dialog();
 
     protected readonly root = viewChild<ElementRef<HTMLElement>>('root');
 
@@ -147,10 +150,6 @@ export class FieldEditorComponent {
     protected readonly annotations = computed(() => {
         return this.comments()?.getAnnotations(this.formModel().path);
     }, { equal: Types.equals });
-
-    protected readonly uniqueId = MathHelper.guid();
-
-    protected readonly chatDialog = new DialogModel();
 
     constructor() {
         this.messageBus.on(CommentSelected, message => {

@@ -8,7 +8,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AppLanguageDto, ConfirmClickDirective, ControlErrorsComponent, CreateIndexForm, FormHintComponent, IndexesState, MarkdownDirective, ModalDialogComponent, SchemaDto, SignalSelectDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, ConfirmClickDirective, ControlErrorsComponent, createIndexForm, FormHintComponent, IndexesState, MarkdownDirective, ModalDialogComponent, SchemaDto, SignalSelectDirective, TranslatePipe } from '@app/shared';
 
 
 @Component({
@@ -42,6 +42,8 @@ export class IndexFormComponent {
     /** The languages of the app, to provide the localized fields. */
     public readonly languages = input.required<AppLanguageDto[]>();
 
+    protected readonly createForm = createIndexForm();
+
     protected readonly fieldNames = computed(() => {
         const languages = this.languages();
 
@@ -70,8 +72,6 @@ export class IndexFormComponent {
 
         return [...metaFields, ...dataFields.sort()];
     });
-
-    protected readonly createForm = new CreateIndexForm();
 
     private emitCreate() {
         this.create.emit();

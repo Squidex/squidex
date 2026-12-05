@@ -7,7 +7,7 @@
 
 
 import { Component, computed, input } from '@angular/core';
-import { LongHoverDirective, ModalDirective, ModalModel, ModalPlacementDirective, StopClickDirective, TooltipDirective, TranslatePipe } from '@app/framework';
+import { dialog, LongHoverDirective, ModalDirective, ModalPlacementDirective, StopClickDirective, TooltipDirective, TranslatePipe } from '@app/framework';
 import { HtmlValue, TableField, TableSettings, Types } from '@app/shared/internal';
 
 @Component({
@@ -33,6 +33,8 @@ export class ContentValueComponent {
     /** The table settings, to wrap long text. */
     public readonly fields = input<TableSettings>();
 
+    protected readonly previewModal = dialog.modal();
+
     protected readonly wrapping = computed(() => {
         const fieldName = this.field()?.name;
         if (!fieldName) {
@@ -53,8 +55,6 @@ export class ContentValueComponent {
     protected readonly title = computed(() => {
         return this.isString() && this.isPlain() ? this.value() : undefined;
     });
-
-    protected readonly previewModal = new ModalModel();
 
     protected toggle() {
         const field = this.field();

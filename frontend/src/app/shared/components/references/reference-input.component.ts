@@ -7,7 +7,7 @@
 
 import { booleanAttribute, Component, computed, inject, input, model, signal } from '@angular/core';
 import { FormValueControlBase, ModalDirective, syncExternalValue } from '@app/framework';
-import { AppLanguageDto, AppsState, ContentDto, ContentsService, DialogModel, getContentValue, LocalizerService, Types } from '@app/shared/internal';
+import { AppLanguageDto, AppsState, ContentDto, ContentsService, dialog, getContentValue, LocalizerService, Types } from '@app/shared/internal';
 import { ContentSelectorComponent } from './content-selector.component';
 
 @Component({
@@ -46,6 +46,8 @@ export class ReferenceInputComponent extends FormValueControlBase<ReadonlyArray<
     /** Renders a small input. */
     public readonly small = input(false, { transform: booleanAttribute });
 
+    protected readonly contentSelectorDialog = dialog();
+
     protected readonly selectedContent = signal<ContentDto | undefined>(undefined);
 
     protected readonly selectedName = computed(() => {
@@ -64,8 +66,6 @@ export class ReferenceInputComponent extends FormValueControlBase<ReadonlyArray<
 
         return name || this.localizer.getOrKey('common.noValue');
     });
-
-    protected readonly contentSelectorDialog = new DialogModel();
 
     private applyValue(value: ReadonlyArray<string> | string | null) {
         let id: string | undefined;

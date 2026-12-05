@@ -9,7 +9,7 @@ import { Component, inject, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormHintComponent, FormRowComponent, MarkdownDirective, ModalDialogComponent, TextInputDirective, TooltipDirective, TranslatePipe } from '@app/framework';
-import { AppsState, CreateAppDto, CreateAppForm, TemplateDto } from '@app/shared/internal';
+import { AppsState, CreateAppDto, createAppForm, TemplateDto } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-app-form',
@@ -42,9 +42,9 @@ export class AppFormComponent {
     /** The templates to choose from. */
     public readonly templates = input.required<TemplateDto[]>();
 
-    protected readonly templateSelected = linkedSignal(() => this.template());
+    protected readonly createForm = createAppForm();
 
-    protected readonly createForm = new CreateAppForm();
+    protected readonly templateSelected = linkedSignal(() => this.template());
 
     protected emitClose() {
         this.dialogClose.emit();

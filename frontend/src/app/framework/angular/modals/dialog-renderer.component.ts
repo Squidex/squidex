@@ -9,7 +9,7 @@
 import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
-import { DialogModel, DialogRequest, DialogService, Notification, Tooltip } from '@app/framework/internal';
+import { dialog, DialogRequest, DialogService, Notification, Tooltip } from '@app/framework/internal';
 import { FocusOnInitDirective } from '../forms/focus-on-init.directive';
 import { MarkdownDirective } from '../markdown.directive';
 import { TranslatePipe } from '../pipes/translate.pipe';
@@ -36,13 +36,13 @@ export class DialogRendererComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly dialogs = inject(DialogService);
 
+    protected readonly dialogView = dialog();
+
     protected readonly dialogRequest = signal<DialogRequest | null | undefined>(undefined);
 
     protected readonly notifications = signal<ReadonlyArray<Notification>>([]);
 
     protected readonly tooltips = signal<ReadonlyArray<Tooltip>>([]);
-
-    protected readonly dialogView = new DialogModel();
 
     constructor() {
         effect(() => {

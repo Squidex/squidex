@@ -20,8 +20,7 @@ namespace Squidex.Areas.Api.Controllers.Jobs;
 [ApiExplorerSettings(GroupName = nameof(Jobs))]
 public class JobsContentController(
     ICommandBus commandBus,
-    IJobService jobService,
-    JobDownloadTokenService jobDownloadTokens)
+    IJobService jobService)
     : ApiController(commandBus)
 {
     /// <summary>
@@ -29,7 +28,6 @@ public class JobsContentController(
     /// </summary>
     /// <param name="id">The ID of the job.</param>
     /// <param name="appId">The ID of the app.</param>
-    /// <param name="token">The token from the download link of the job.</param>
     /// <response code="200">Job found and content returned.</response>
     /// <response code="404">Job or app not found.</response>
     [HttpGet]
@@ -38,14 +36,8 @@ public class JobsContentController(
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
     [ApiCosts(0)]
     [AllowAnonymous]
-    public async Task<IActionResult> GetJobContent(DomainId id, [FromQuery] DomainId appId = default, [FromQuery] string? token = null)
+    public async Task<IActionResult> GetJobContent(DomainId id, [FromQuery] DomainId appId = default)
     {
-        // The endpoint is anonymous, therefore the token proves that the download permission has been checked.
-        if (!jobDownloadTokens.IsValid(appId, id, token))
-        {
-            return NotFound();
-        }
-
         var jobs = await jobService.GetJobsAsync(appId, HttpContext.RequestAborted);
         var job = jobs.Find(x => x.Id == id);
 

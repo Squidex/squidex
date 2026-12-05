@@ -8,7 +8,7 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { booleanAttribute, Component, computed, inject, input, numberAttribute, viewChild, viewChildren } from '@angular/core';
 import { VirtualScrollerComponent, VirtualScrollerModule } from '@iharbeck/ngx-virtual-scroller';
-import { AppLanguageDto, ComponentsFieldPropertiesDto, ConfirmClickDirective, DropdownMenuComponent, EditContentForm, FieldArrayForm, FormHintComponent, LocalStoreService, ModalDirective, ModalModel, ModalPlacementDirective, ObjectFormBase, SchemaDto, Settings, sorted, TooltipDirective, TranslatePipe, Types } from '@app/shared';
+import { AppLanguageDto, ComponentsFieldPropertiesDto, ConfirmClickDirective, dialog, DropdownMenuComponent, EditContentForm, FieldArrayForm, FormHintComponent, LocalStoreService, ModalDirective, ModalPlacementDirective, ObjectFormBase, SchemaDto, Settings, sorted, TooltipDirective, TranslatePipe, Types } from '@app/shared';
 import { ArrayItemComponent } from './array-item.component';
 
 @Component({
@@ -60,6 +60,8 @@ export class ArrayEditorComponent {
     /** All languages of the app. */
     public readonly languages = input.required<ReadonlyArray<AppLanguageDto>>();
 
+    protected readonly schemasDropdown = dialog.modal();
+
     protected readonly children = viewChildren(ArrayItemComponent);
 
     protected readonly scroller = viewChild(VirtualScrollerComponent);
@@ -97,8 +99,6 @@ export class ArrayEditorComponent {
     protected readonly hasField = computed(() => {
         return (this.formModel().field as any)['nested']?.length > 0;
     });
-
-    protected readonly schemasDropdown = new ModalModel();
 
     protected removeItem(index: number) {
         this.formModel().removeItemAt(index);

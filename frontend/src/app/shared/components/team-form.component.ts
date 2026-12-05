@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { tap } from 'rxjs';
 import { FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, ModalDialogComponent, TextInputDirective, TooltipDirective, TranslatePipe } from '@app/framework';
-import { CreateTeamForm, TeamsState } from '@app/shared/internal';
+import { createTeamForm, TeamsState } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-team-form',
@@ -35,7 +35,7 @@ export class TeamFormComponent {
     /** Emits when the dialog is closed or the team has been created. */
     public readonly dialogClose = output();
 
-    protected readonly createForm = new CreateTeamForm();
+    protected readonly createForm = createTeamForm();
 
     protected emitClose() {
         this.dialogClose.emit();

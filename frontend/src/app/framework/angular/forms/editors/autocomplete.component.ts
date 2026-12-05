@@ -9,7 +9,7 @@ import { booleanAttribute, Component, contentChild, DestroyRef, effect, ElementR
 import { merge, Observable, of, Subject } from 'rxjs';
 import { catchError, debounceTime, finalize, map, switchMap } from 'rxjs/operators';
 import getCaretCoordinates from 'textarea-caret';
-import { FloatingPlacement, Keys, ModalModel, Types } from '@app/framework/internal';
+import { dialog, FloatingPlacement, Keys, Types } from '@app/framework/internal';
 import { AutosizeDirective } from '../../autosize.directive';
 import { DropdownMenuComponent } from '../../dropdown-menu.component';
 import { LoaderComponent } from '../../loader.component';
@@ -164,6 +164,8 @@ export class AutocompleteComponent extends FormValueControlBase<any> {
     /** Additional styles for the suggestions dropdown. */
     public readonly dropdownStyles = input<any>({});
 
+    protected readonly suggestionsModal = dialog.modal();
+
     protected readonly anchor = viewChild.required<ElementRef<HTMLDivElement>>('anchor');
 
     protected readonly inputControl = viewChild.required<ElementRef<HTMLInputElement>>('input');
@@ -177,8 +179,6 @@ export class AutocompleteComponent extends FormValueControlBase<any> {
     protected readonly isLoading = signal(false);
 
     protected readonly queryText = signal('');
-
-    protected readonly suggestionsModal = new ModalModel();
 
     constructor() {
         super();
@@ -309,6 +309,11 @@ export class AutocompleteComponent extends FormValueControlBase<any> {
                 displayString = selection.toString();
             }
 
+            let value = selection;
+            if (this.valueProperty()) {
+                value = selection[this.valueProperty()];
+            }
+
             const query = this.lastQuery;
             if (query?.range) {
                 const input = this.queryText();
@@ -316,15 +321,12 @@ export class AutocompleteComponent extends FormValueControlBase<any> {
                 const textAfter = input.substring(query.range.to + 1);
 
                 displayString = `${textBefore}${this.startCharacter()}${displayString}${textAfter}`;
+
+                // The selection only replaces a part of the text, therefore the value is the complete text.
+                value = displayString;
             }
 
             this.queryText.set(displayString);
-
-            let value = selection;
-            if (this.valueProperty()) {
-                value = selection[this.valueProperty()];
-            }
-
             this.setValue(value);
             this.markTouched();
         } finally {

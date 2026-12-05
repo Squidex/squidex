@@ -9,7 +9,7 @@ import { LowerCasePipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ALL_TRIGGERS, ConfirmClickDirective, DialogModel, DialogService, DynamicCreateRuleDto, DynamicFlowDefinitionDto, DynamicFlowStepDefinitionDto, DynamicRuleDto, DynamicUpdateRuleDto, ErrorDto, FlowView, IDynamicFlowStepDefinitionDto, LayoutComponent, MessageBus, ModalDirective, Mutable, RulesService, RulesState, RuleTriggerDto, SchemasState, ScriptCompletions, SidebarMenuDirective, TitleComponent, ToggleComponent, TooltipDirective, TourHintDirective, TourStepDirective, TranslatePipe, Types } from '@app/shared';
+import { ALL_TRIGGERS, ConfirmClickDirective, dialog, DialogService, DynamicCreateRuleDto, DynamicFlowDefinitionDto, DynamicFlowStepDefinitionDto, DynamicRuleDto, DynamicUpdateRuleDto, ErrorDto, FlowView, IDynamicFlowStepDefinitionDto, LayoutComponent, MessageBus, ModalDirective, Mutable, RulesService, RulesState, RuleTriggerDto, SchemasState, ScriptCompletions, SidebarMenuDirective, TitleComponent, ToggleComponent, TooltipDirective, TourHintDirective, TourStepDirective, TranslatePipe, Types } from '@app/shared';
 import { RuleElementComponent } from '../../shared/rule-element.component';
 import { RuleConfigured } from '../messages';
 import { BranchComponent } from './branch.component';
@@ -57,8 +57,12 @@ export class RulePageComponent {
     private readonly router = inject(Router);
     private readonly rulesService = inject(RulesService);
     private readonly schemasState = inject(SchemasState);
-
     protected readonly rulesState = inject(RulesState);
+    protected readonly availableTriggers = ALL_TRIGGERS;
+
+    protected readonly stepDialog = dialog();
+
+    protected readonly triggerDialog = dialog();
 
     protected readonly error = signal<ErrorDto | undefined>(undefined);
 
@@ -83,12 +87,6 @@ export class RulePageComponent {
         stream: ({ params }) => this.rulesService.getCompletions(this.rulesState.appName, params),
         defaultValue: null,
     });
-
-    protected readonly availableTriggers = ALL_TRIGGERS;
-
-    protected readonly stepDialog = new DialogModel();
-
-    protected readonly triggerDialog = new DialogModel();
 
     constructor() {
         effect(onCleanup => {

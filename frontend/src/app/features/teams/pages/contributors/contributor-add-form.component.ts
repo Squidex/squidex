@@ -10,9 +10,9 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { AutocompleteComponent, AutocompleteSource, DialogModel, DialogService, FormHintComponent, ModalDirective, TranslatePipe, UsersService } from '@app/shared';
+import { AutocompleteComponent, AutocompleteSource, dialog, DialogService, FormHintComponent, ModalDirective, TranslatePipe, UsersService } from '@app/shared';
 import { UserDtoPicture } from '@app/shared';
-import { AssignTeamContributorForm } from '../../internal';
+import { assignTeamContributorForm } from '../../internal';
 import { TeamContributorsState } from '../../state/team-contributors.state';
 import { ImportContributorsDialogComponent } from './import-contributors-dialog.component';
 
@@ -65,12 +65,11 @@ export class UsersDataSource implements AutocompleteSource {
 export class ContributorAddFormComponent {
     private readonly contributorsState = inject(TeamContributorsState);
     private readonly dialogs = inject(DialogService);
-
     protected readonly usersDataSource = inject(UsersDataSource);
 
-    protected readonly assignContributorForm = new AssignTeamContributorForm();
+    protected readonly assignContributorForm = assignTeamContributorForm();
 
-    protected readonly importDialog = new DialogModel();
+    protected readonly importDialog = dialog();
 
     protected assignContributor() {
         this.assignContributorForm.submit(value => {

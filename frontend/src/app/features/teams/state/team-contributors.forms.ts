@@ -11,6 +11,10 @@ import { AssignContributorDto, SignalForm, Types, UserDto } from '@app/shared';
 
 type AssignTeamContributorFormModel = { user: string | UserDto };
 
+export function assignTeamContributorForm() {
+    return new AssignTeamContributorForm();
+}
+
 export class AssignTeamContributorForm extends SignalForm<AssignTeamContributorFormModel, AssignContributorDto, { user: string }> {
     public readonly hasNoUser = computed(() => {
         return !this.model().user;
@@ -31,6 +35,10 @@ export class AssignTeamContributorForm extends SignalForm<AssignTeamContributorF
 
         return new AssignContributorDto({ contributorId, role: 'Owner', invite: true });
     }
+}
+
+export function importContributorsForm() {
+    return new ImportContributorsForm();
 }
 
 export class ImportContributorsForm extends SignalForm<{ import: string }, ReadonlyArray<AssignContributorDto>> {

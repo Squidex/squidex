@@ -23,6 +23,8 @@ export class FormattableInputComponent extends FormValueControlBase<string | nul
     // Ignore the values we have emitted ourselves, because the text is trimmed when it is emitted.
     private readonly valueSetter = syncExternalValue(() => this.value, value => this.applyValue(value));
 
+    protected readonly modes: TemplateMode[] = ['Text', 'Script', 'Liquid'];
+
     /** The value, optionally wrapped with the template mode, e.g. "Liquid(...)". */
     public readonly value = model<string | null>(null);
 
@@ -55,8 +57,6 @@ export class FormattableInputComponent extends FormValueControlBase<string | nul
 
         return completion?.filter(x => x.type !== 'Function');
     });
-
-    protected readonly modes: TemplateMode[] = ['Text', 'Script', 'Liquid'];
 
     protected setText(text: string | null) {
         this.text.set(text);

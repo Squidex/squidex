@@ -8,7 +8,7 @@
 
 import { Component, inject, input, linkedSignal } from '@angular/core';
 import { disabled, form, FormField, min } from '@angular/forms/signals';
-import { AppsState, ClientDto, ClientsState, ConfirmClickDirective, CopyDirective, DialogModel, EditableTitleComponent, FormRowComponent, ModalDirective, RoleDto, TooltipDirective, TourStepDirective, TranslatePipe, UpdateClientDto } from '@app/shared';
+import { AppsState, ClientDto, ClientsState, ConfirmClickDirective, CopyDirective, dialog, EditableTitleComponent, FormRowComponent, ModalDirective, RoleDto, TooltipDirective, TourStepDirective, TranslatePipe, UpdateClientDto } from '@app/shared';
 import { ClientConnectFormComponent } from './client-connect-form.component';
 
 @Component({
@@ -30,7 +30,6 @@ import { ClientConnectFormComponent } from './client-connect-form.component';
 })
 export class ClientComponent {
     private readonly clientsState = inject(ClientsState);
-
     protected readonly appsState = inject(AppsState);
 
     /** The client to show and edit. */
@@ -39,14 +38,14 @@ export class ClientComponent {
     /** The roles that can be assigned to the client. */
     public readonly clientRoles = input.required<ReadonlyArray<RoleDto>>();
 
+    protected readonly connectDialog = dialog();
+
     protected readonly apiCallsLimit = form(linkedSignal(() => this.client().apiCallsLimit), path => {
         disabled(path,
             {when: () => !this.client().canUpdate }
         );
         min(path, 0);
     });
-
-    protected readonly connectDialog = new DialogModel(false);
 
     protected revoke() {
         this.clientsState.revoke(this.client());

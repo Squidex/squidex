@@ -32,8 +32,8 @@ export class ClientConnectFormComponent {
     private readonly dialogs = inject(DialogService);
     private readonly helpService = inject(HelpService);
     private readonly messageBus = inject(MessageBus);
-
     protected readonly apiUrl = inject(ApiUrlConfig);
+    protected readonly appName = this.appsState.appName;
 
     /** Emits when the dialog is closed. */
     public readonly dialogClose = output();
@@ -93,8 +93,6 @@ export class ClientConnectFormComponent {
     protected readonly sdks = rxResource({
         stream: () => this.helpService.getSDKs(),
     });
-
-    protected readonly appName = this.appsState.appName;
 
     constructor() {
         this.messageBus.emit(new ClientTourStated());

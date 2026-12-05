@@ -6,7 +6,7 @@
  */
 
 import { Component, forwardRef, inject, input } from '@angular/core';
-import { AppLanguageDto, AppsState, DialogModel, FieldDto, ModalDirective, SchemaDto, SchemasState, TourStepDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, AppsState, dialog, FieldDto, ModalDirective, SchemaDto, SchemasState, TourStepDirective, TranslatePipe } from '@app/shared';
 import { FieldWizardComponent } from './field-wizard.component';
 import { SortableFieldListComponent } from './sortable-field-list.component';
 
@@ -24,7 +24,6 @@ import { SortableFieldListComponent } from './sortable-field-list.component';
 })
 export class SchemaFieldsComponent {
     private readonly schemasState = inject(SchemasState);
-
     protected readonly appsState = inject(AppsState);
 
     /** The schema to render and edit the fields for. */
@@ -33,7 +32,7 @@ export class SchemaFieldsComponent {
     /** The languages of the app. */
     public readonly languages = input.required<ReadonlyArray<AppLanguageDto>>();
 
-    protected readonly fieldWizard = new DialogModel();
+    protected readonly fieldWizard = dialog();
 
     protected sortFields(fields: ReadonlyArray<FieldDto>) {
         this.schemasState.orderFields(this.schema(), fields).subscribe();

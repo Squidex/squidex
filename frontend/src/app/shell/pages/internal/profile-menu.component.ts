@@ -7,7 +7,7 @@
 
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ApiUrlConfig, AuthService, Cookies, DropdownMenuComponent, ExternalLinkDirective, ModalDirective, ModalModel, ModalPlacementDirective, StopClickDirective, ThemeMode, ThemeService, TranslatePipe, UILanguages, UIOptions, UIState, UserIdPicturePipe } from '@app/shared';
+import { ApiUrlConfig, AuthService, Cookies, dialog, DropdownMenuComponent, ExternalLinkDirective, ModalDirective, ModalPlacementDirective, StopClickDirective, ThemeMode, ThemeService, TranslatePipe, UILanguages, UIOptions, UIState, UserIdPicturePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-profile-menu',
@@ -28,10 +28,19 @@ export class ProfileMenuComponent {
     private readonly apiUrlConfig = inject(ApiUrlConfig);
     private readonly authService = inject(AuthService);
     private readonly uiOptions = inject(UIOptions);
-
     protected readonly uiState = inject(UIState);
-
     protected readonly themeService = inject(ThemeService);
+    protected readonly language = this.uiOptions.value.culture;
+    protected readonly languages = UILanguages.ALL;
+    protected readonly profileUrl = this.apiUrlConfig.buildUrl('/identity-server/account/profile');
+
+    protected readonly themeModes: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
+        { mode: 'light', label: 'common.themeLight' },
+        { mode: 'dark', label: 'common.themeDark' },
+        { mode: 'system', label: 'common.themeSystem' },
+    ];
+
+    protected readonly modalMenu = dialog.modal();
 
     protected readonly submenu = signal<'language' | 'theme' | null>(null);
 
@@ -42,20 +51,6 @@ export class ProfileMenuComponent {
     protected readonly profileEmail = computed(() => {
         return this.authService.userValue()?.email ?? '';
     });
-
-    protected readonly modalMenu = new ModalModel();
-
-    protected readonly language = this.uiOptions.value.culture;
-
-    protected readonly languages = UILanguages.ALL;
-
-    protected readonly profileUrl = this.apiUrlConfig.buildUrl('/identity-server/account/profile');
-
-    protected readonly themeModes: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
-        { mode: 'light', label: 'common.themeLight' },
-        { mode: 'dark', label: 'common.themeDark' },
-        { mode: 'system', label: 'common.themeSystem' },
-    ];
 
     protected changeLanguage(code: string) {
         Cookies.replace('.AspNetCore.Culture', `c=${code}|uic=${code}`, 365);

@@ -43,9 +43,6 @@ public static class WebServices
         services.AddSingletonAs<ApiCostsFilter>()
             .AsSelf();
 
-        services.AddSingletonAs<JobDownloadTokenService>()
-            .AsSelf();
-
         services.AddSingletonAs<AppResolver>()
             .AsSelf();
 

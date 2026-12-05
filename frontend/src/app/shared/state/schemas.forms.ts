@@ -13,6 +13,10 @@ import { loadWithDefaults, submitWithoutEmpty } from './schemas.forms-helpers';
 
 type CreateCategoryFormModel = { name: string };
 
+export function createCategoryForm() {
+    return new CreateCategoryForm();
+}
+
 export class CreateCategoryForm extends SignalForm<CreateCategoryFormModel, CreateCategoryFormModel> {
     constructor() {
         super({ name: '' });
@@ -20,6 +24,10 @@ export class CreateCategoryForm extends SignalForm<CreateCategoryFormModel, Crea
 }
 
 type CreateSchemaFormModel = { name: string; type: SchemaType; initialCategory: string | null; importing: object };
+
+export function createSchemaForm() {
+    return new CreateSchemaForm();
+}
 
 export class CreateSchemaForm extends SignalForm<CreateSchemaFormModel, CreateSchemaDto> {
     constructor() {
@@ -46,6 +54,10 @@ export class CreateSchemaForm extends SignalForm<CreateSchemaFormModel, CreateSc
 
 type GenerateSchemaFormModel = { prompt: string };
 
+export function generateSchemaForm() {
+    return new GenerateSchemaForm();
+}
+
 export class GenerateSchemaForm extends SignalForm<GenerateSchemaFormModel, GenerateSchemaFormModel> {
     constructor() {
         super({ prompt: '' }, path => {
@@ -55,6 +67,10 @@ export class GenerateSchemaForm extends SignalForm<GenerateSchemaFormModel, Gene
 }
 
 type SynchronizeSchemaFormModel = { json: object; fieldsDelete: boolean; fieldsRecreate: boolean };
+
+export function synchronizeSchemaForm() {
+    return new SynchronizeSchemaForm();
+}
 
 export class SynchronizeSchemaForm extends SignalForm<SynchronizeSchemaFormModel, SynchronizeSchemaDto> {
     constructor() {
@@ -75,6 +91,10 @@ export class SynchronizeSchemaForm extends SignalForm<SynchronizeSchemaFormModel
 }
 
 type FieldRuleFormModel = { action: FieldRuleAction; field: string; condition: string };
+
+export function configureFieldRulesForm() {
+    return new ConfigureFieldRulesForm();
+}
 
 export class ConfigureFieldRulesForm extends SignalForm<FieldRuleFormModel[], ConfigureFieldRulesDto, SchemaDto> {
     constructor() {
@@ -104,6 +124,10 @@ export class ConfigureFieldRulesForm extends SignalForm<FieldRuleFormModel[], Co
 }
 
 type PreviewUrlFormModel = { name: string; url: string };
+
+export function configurePreviewUrlsForm() {
+    return new ConfigurePreviewUrlsForm();
+}
 
 export class ConfigurePreviewUrlsForm extends SignalForm<PreviewUrlFormModel[], Record<string, string>, SchemaDto> {
     constructor() {
@@ -151,6 +175,10 @@ type SchemaScriptsFormModel = { query: string; queryPre: string; create: string;
 
 const SCHEMA_SCRIPTS_DEFAULTS: SchemaScriptsFormModel = { query: '', queryPre: '', create: '', change: '', delete: '', update: '', index: '' };
 
+export function editSchemaScriptsForm() {
+    return new EditSchemaScriptsForm();
+}
+
 export class EditSchemaScriptsForm extends SignalForm<SchemaScriptsFormModel, Record<string, string>, SchemaScriptsDto> {
     public readonly scripts = Object.keys(SCHEMA_SCRIPTS_DEFAULTS) as ReadonlyArray<keyof SchemaScriptsFormModel>;
 
@@ -187,6 +215,10 @@ const EDIT_SCHEMA_DEFAULTS: EditSchemaFormModel = {
     tags: [],
 };
 
+export function editSchemaForm() {
+    return new EditSchemaForm();
+}
+
 export class EditSchemaForm extends SignalForm<EditSchemaFormModel, UpdateSchemaDto, SchemaPropertiesDto> {
     constructor() {
         super(EDIT_SCHEMA_DEFAULTS, path => {
@@ -206,6 +238,10 @@ export class EditSchemaForm extends SignalForm<EditSchemaFormModel, UpdateSchema
 }
 
 type AddFieldFormModel = { type: FieldType; name: string; isLocalizable: boolean };
+
+export function addFieldForm() {
+    return new AddFieldForm();
+}
 
 export class AddFieldForm extends SignalForm<AddFieldFormModel, AddFieldDto, Partial<AddFieldDto>> {
     public readonly isContentField = computed(() => {

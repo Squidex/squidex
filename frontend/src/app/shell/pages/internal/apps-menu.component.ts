@@ -7,7 +7,7 @@
 
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
-import { AppFormComponent, AppsState, DialogModel, DropdownMenuComponent, ModalDirective, ModalModel, ModalPlacementDirective, TeamFormComponent, TeamsState, TemplatesState, TitleService, TranslatePipe, UIState } from '@app/shared';
+import { AppFormComponent, AppsState, dialog, DropdownMenuComponent, ModalDirective, ModalPlacementDirective, TeamFormComponent, TeamsState, TemplatesState, TitleService, TranslatePipe, UIState } from '@app/shared';
 
 @Component({
     selector: 'sqx-apps-menu',
@@ -26,24 +26,19 @@ import { AppFormComponent, AppsState, DialogModel, DropdownMenuComponent, ModalD
 })
 export class AppsMenuComponent {
     private readonly titleService = inject(TitleService);
-
     protected readonly templatesState = inject(TemplatesState);
-
     protected readonly appsState = inject(AppsState);
-
     protected readonly route = inject(ActivatedRoute);
-
     protected readonly teamsState = inject(TeamsState);
-
     protected readonly uiState = inject(UIState);
+
+    protected readonly addAppDialog = dialog();
+
+    protected readonly addTeamDialog = dialog();
+
+    protected readonly appsMenu = dialog.modal();
 
     protected readonly appPath = computed(() => {
         return this.titleService.path().slice(1);
     });
-
-    protected readonly addAppDialog = new DialogModel();
-
-    protected readonly addTeamDialog = new DialogModel();
-
-    protected readonly appsMenu = new ModalModel();
 }

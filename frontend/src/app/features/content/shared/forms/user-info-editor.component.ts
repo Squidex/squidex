@@ -29,7 +29,6 @@ type UserInfo = { apiKey: string; role: string };
 })
 export class UserInfoEditorComponent extends FormValueControlBase<UserInfo | null> {
     private readonly valueSetter = syncExternalValue(() => this.value, value => this.applyValue(value));
-
     protected readonly rolesState = inject(RolesState);
 
     /** The value of the control. */
@@ -40,10 +39,6 @@ export class UserInfoEditorComponent extends FormValueControlBase<UserInfo | nul
 
     protected readonly userInfo = signal<UserInfo>({ apiKey: '', role: '' });
 
-    protected readonly apiKey = computed(() => {
-        return this.userInfo().apiKey || 'NONE';
-    });
-
     protected readonly userInfoForm = form(this.userInfo, path => {
         disabled(path,
             {when: () => this.disabled() }
@@ -51,6 +46,10 @@ export class UserInfoEditorComponent extends FormValueControlBase<UserInfo | nul
 
         required(path.apiKey);
         required(path.role);
+    });
+
+    protected readonly apiKey = computed(() => {
+        return this.userInfo().apiKey || 'NONE';
     });
 
     constructor() {

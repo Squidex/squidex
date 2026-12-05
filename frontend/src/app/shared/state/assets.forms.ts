@@ -19,6 +19,10 @@ export type AnnotateAssetFormModel = {
     metadata: AssetMetadataFormModel[];
 };
 
+export function annotateAssetForm() {
+    return new AnnotateAssetForm();
+}
+
 export class AnnotateAssetForm extends SignalForm<AnnotateAssetFormModel, AnnotateAssetDto, AssetDto> {
     constructor() {
         super({ isProtected: false, fileName: '', slug: '', tags: [], metadata: [] }, path => {
@@ -130,6 +134,10 @@ export type AssetScriptName = typeof ASSET_SCRIPT_NAMES[number];
 
 export type EditAssetScriptsFormModel = Record<AssetScriptName, string>;
 
+export function editAssetScriptsForm() {
+    return new EditAssetScriptsForm();
+}
+
 export class EditAssetScriptsForm extends SignalForm<EditAssetScriptsFormModel, UpdateAssetScriptsDto, Partial<EditAssetScriptsFormModel>> {
     public readonly scriptNames = ASSET_SCRIPT_NAMES;
 
@@ -140,6 +148,10 @@ export class EditAssetScriptsForm extends SignalForm<EditAssetScriptsFormModel, 
     protected transformSubmit(value: EditAssetScriptsFormModel) {
         return new UpdateAssetScriptsDto(value);
     }
+}
+
+export function renameAssetFolderForm() {
+    return new RenameAssetFolderForm();
 }
 
 export class RenameAssetFolderForm extends SignalForm<{ folderName: string }, RenameAssetFolderDto, AssetFolderDto> {
@@ -154,6 +166,10 @@ export class RenameAssetFolderForm extends SignalForm<{ folderName: string }, Re
     }
 }
 
+export function renameAssetTagForm() {
+    return new RenameAssetTagForm();
+}
+
 export class RenameAssetTagForm extends SignalForm<{ tagName: string }, RenameTagDto, RenameTagDto> {
     constructor() {
         super({ tagName: '' }, path => {
@@ -164,6 +180,10 @@ export class RenameAssetTagForm extends SignalForm<{ tagName: string }, RenameTa
     protected transformSubmit(value: { tagName: string }) {
         return new RenameTagDto(value);
     }
+}
+
+export function moveAssetForm() {
+    return new MoveAssetForm();
 }
 
 export class MoveAssetForm extends SignalForm<{ parentId: string }, MoveAssetDto, AssetDto> {

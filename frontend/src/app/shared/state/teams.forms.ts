@@ -11,6 +11,10 @@ import { CreateTeamDto, TeamDto, UpdateTeamDto } from '../model';
 
 export type TeamFormModel = { name: string };
 
+export function createTeamForm() {
+    return new CreateTeamForm();
+}
+
 export class CreateTeamForm extends SignalForm<TeamFormModel, CreateTeamDto> {
     constructor() {
         super({ name: '' }, path => {
@@ -22,6 +26,10 @@ export class CreateTeamForm extends SignalForm<TeamFormModel, CreateTeamDto> {
     protected transformSubmit(value: TeamFormModel) {
         return new CreateTeamDto(value);
     }
+}
+
+export function updateTeamForm() {
+    return new UpdateTeamForm();
 }
 
 export class UpdateTeamForm extends SignalForm<TeamFormModel, UpdateTeamDto, TeamDto> {

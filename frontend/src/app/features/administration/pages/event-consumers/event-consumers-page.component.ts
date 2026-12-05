@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { timer } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { DialogModel, EventConsumerDto, LayoutComponent, ListViewComponent, ModalDialogComponent, ModalDirective, ShortcutDirective, SidebarMenuDirective, SyncWidthDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { dialog, EventConsumerDto, LayoutComponent, ListViewComponent, ModalDialogComponent, ModalDirective, ShortcutDirective, SidebarMenuDirective, SyncWidthDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { EventConsumersState } from '../../internal';
 import { EventConsumerComponent } from './event-consumer.component';
 
@@ -39,9 +39,9 @@ import { EventConsumerComponent } from './event-consumer.component';
 export class EventConsumersPageComponent {
     protected readonly eventConsumersState = inject(EventConsumersState);
 
-    protected readonly eventConsumerError = signal<string | undefined>(undefined);
+    protected readonly eventConsumerErrorDialog = dialog();
 
-    protected readonly eventConsumerErrorDialog = new DialogModel();
+    protected readonly eventConsumerError = signal<string | undefined>(undefined);
 
     constructor() {
         this.eventConsumersState.load();

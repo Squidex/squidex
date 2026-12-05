@@ -12,6 +12,10 @@ import { CreateIndexDto, IndexFieldDto, SortOrder } from '@app/shared/internal';
 
 type IndexFieldFormModel = { name: string; order: SortOrder | '' };
 
+export function createIndexForm() {
+    return new CreateIndexForm();
+}
+
 export class CreateIndexForm extends SignalForm<IndexFieldFormModel[], CreateIndexDto> {
     constructor() {
         super([], path => {

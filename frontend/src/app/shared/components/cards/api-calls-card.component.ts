@@ -22,6 +22,7 @@ import { AppDto, CallsUsageDto, ChartHelpers, ChartOptions, UsagesService } from
 })
 export class ApiCallsCardComponent {
     private readonly usagesService = inject(UsagesService);
+    protected readonly chartOptions = ChartOptions.Stacked;
 
     /** The app to download the usage log for. Hides the download link when not set. */
     public readonly app = input<AppDto | null>();
@@ -47,8 +48,6 @@ export class ApiCallsCardComponent {
                 })),
         };
     });
-
-    protected readonly chartOptions = ChartOptions.Stacked;
 
     protected downloadLog(app: AppDto) {
         this.usagesService.getLog(app.name)

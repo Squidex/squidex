@@ -39,7 +39,6 @@ import { UsageTriggerComponent } from '../../shared/triggers/usage-trigger.compo
 export class TriggerDialogComponent {
     private readonly injector = inject(Injector);
     private readonly rulesService = inject(RulesService);
-
     protected readonly schemasState = inject(SchemasState);
 
     /** The trigger to edit, or null to add a new trigger. */

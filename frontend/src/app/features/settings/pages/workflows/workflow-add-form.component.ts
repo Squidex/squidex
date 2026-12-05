@@ -8,7 +8,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AddWorkflowForm, ControlErrorsComponent, FormHintComponent, TranslatePipe, WorkflowsState } from '@app/shared';
+import { addWorkflowForm, ControlErrorsComponent, FormHintComponent, TranslatePipe, WorkflowsState } from '@app/shared';
 
 @Component({
     selector: 'sqx-workflow-add-form',
@@ -25,7 +25,7 @@ import { AddWorkflowForm, ControlErrorsComponent, FormHintComponent, TranslatePi
 export class WorkflowAddFormComponent {
     private readonly workflowsState = inject(WorkflowsState);
 
-    protected readonly addWorkflowForm = new AddWorkflowForm();
+    protected readonly addWorkflowForm = addWorkflowForm();
 
     protected addWorkflow() {
         this.addWorkflowForm.submit(value => {

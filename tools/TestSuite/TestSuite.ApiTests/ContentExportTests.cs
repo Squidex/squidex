@@ -202,7 +202,6 @@ public class ContentExportTests(ClientFixture fixture) : IClassFixture<ClientFix
         var download = await app.Jobs.GetJobContentAsync(job!.Id, appDto.Id);
 
         using var reader = new StreamReader(download.Stream);
-
         return await reader.ReadToEndAsync();
     }
 

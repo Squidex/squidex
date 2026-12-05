@@ -43,8 +43,11 @@ export class DashboardPageComponent {
     private readonly usageDateTo = DateTime.today().toStringFormat('yyyy-MM-dd');
     private readonly usagesService = inject(UsagesService);
     private readonly zone = inject(NgZone);
-
     protected readonly teamsState = inject(TeamsState);
+    protected readonly gridOptions = DEFAULT_OPTIONS;
+    protected readonly gridDefault = DEFAULT_CONFIG;
+    protected readonly gridOptionals = OPTIONAL_CARDS;
+    protected readonly user = this.authState.user?.displayName;
 
     protected readonly grid = viewChild<Gridster>('grid');
 
@@ -73,14 +76,6 @@ export class DashboardPageComponent {
         stream: ({ params: teamId }) => this.usagesService.getCallsUsagesForTeam(teamId, this.usageDateFrom, this.usageDateTo),
         defaultValue: undefined,
     });
-
-    protected readonly gridOptions = DEFAULT_OPTIONS;
-
-    protected readonly gridDefault = DEFAULT_CONFIG;
-
-    protected readonly gridOptionals = OPTIONAL_CARDS;
-
-    protected readonly user = this.authState.user?.displayName;
 
     constructor() {
         effect(onCleanup => {

@@ -6,7 +6,7 @@
  */
 
 import { Component, computed, inject } from '@angular/core';
-import { ContentsState, LayoutComponent, Queries, Query, QueryListComponent, SavedQueriesComponent, SchemasState, TranslatePipe, UIState } from '@app/shared';
+import { ContentsState, LayoutComponent, Query, QueryListComponent, savedQueries, SavedQueriesComponent, SchemasState, TranslatePipe, UIState } from '@app/shared';
 
 @Component({
     selector: 'sqx-contents-filters-page',
@@ -22,7 +22,6 @@ import { ContentsState, LayoutComponent, Queries, Query, QueryListComponent, Sav
 export class ContentsFiltersPageComponent {
     private readonly schemasState = inject(SchemasState);
     private readonly uiState = inject(UIState);
-
     protected readonly contentsState = inject(ContentsState);
 
     protected readonly schemaQueries = computed(() => {
@@ -31,7 +30,7 @@ export class ContentsFiltersPageComponent {
             return null;
         }
 
-        return new Queries(this.uiState, `schemas.${schema.name}`);
+        return savedQueries(this.uiState, `schemas.${schema.name}`);
     });
 
     protected search(query?: Query) {

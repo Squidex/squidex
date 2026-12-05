@@ -39,7 +39,6 @@ import { ContributorComponent } from './contributor.component';
 })
 export class ContributorsPageComponent {
     private readonly contributorsRoute = inject(Router2State);
-
     protected readonly contributorsState = inject(TeamContributorsState);
 
     constructor() {

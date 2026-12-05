@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { BooleanValue, BootstrapClasses, EMPTY_FILTER_MODEL, FieldComponent, FilterField, Input as FilterInput, FilterModel, FilterOptions, NumberValue, SelectValue, StringValue } from 'ngx-inline-filter';
 import { DateTimeEditorComponent, DropdownComponent, FocusOnInitDirective, FormErrorComponent, FormRowComponent, HighlightPipe, LocalizerService, ModalDialogComponent, ModalDirective, ShortcutComponent, TooltipDirective, TourStepDirective, TranslatePipe, Types } from '@app/framework';
-import { AppLanguageDto, ContributorsState, DialogModel, Queries, Query, QueryModel, sanitize, SaveQueryForm } from '@app/shared/internal';
+import { AppLanguageDto, ContributorsState, dialog, Queries, Query, QueryModel, sanitize, saveQueryForm } from '@app/shared/internal';
 import { UserDtoPicture } from '../pipes';
 import { ReferenceInputComponent } from '../references/reference-input.component';
 import { TourHintDirective } from '../tour-hint.directive';
@@ -42,55 +42,7 @@ import { TourHintDirective } from '../tour-hint.directive';
 })
 export class SearchFormComponent {
     private readonly localizer = inject(LocalizerService);
-
     protected readonly contributorsState = inject(ContributorsState);
-
-    /** Emits the query when the user starts a search. */
-    public readonly queryChange = output<Query>();
-
-    /** The placeholder of the search input. */
-    public readonly placeholder = input('');
-
-    /** The language for reference fields. */
-    public readonly language = input<AppLanguageDto>();
-
-    /** All languages of the app, for reference fields. */
-    public readonly languages = input<ReadonlyArray<AppLanguageDto>>([]);
-
-    /** The model with the fields and operators that can be used in filters. */
-    public readonly queryModel = input<QueryModel | null>();
-
-    /** The current query. */
-    public readonly query = input<Query | null>();
-
-    /** The saved queries, used to bookmark the current query. */
-    public readonly queries = input<Queries | null>();
-
-    /** The name of the type of the queries. */
-    public readonly queriesTypes = input('');
-
-    /** Focuses the search input when CTRL + I is pressed. */
-    public readonly enableShortcut = input(false, { transform: booleanAttribute });
-
-    protected readonly cleanedQuery = linkedSignal(() => sanitize(this.query()));
-
-    protected readonly filterModel = computed(() => {
-        return this.buildFilterModel(this.queryModel());
-    });
-
-    protected readonly saveKey = computed(() => {
-        const queries = this.queries();
-        const query = this.query();
-        if (!queries || !query) {
-            return undefined;
-        }
-
-        return queries.getSaveKey(query);
-    });
-
-    protected readonly saveQueryDialog = new DialogModel();
-
-    protected readonly saveQueryForm = new SaveQueryForm();
 
     protected readonly options: FilterOptions = {
         cssClasses: {
@@ -121,6 +73,53 @@ export class SearchFormComponent {
             sorting: this.localizer.getOrKey('search.sorting'),
         },
     };
+
+    /** Emits the query when the user starts a search. */
+    public readonly queryChange = output<Query>();
+
+    /** The placeholder of the search input. */
+    public readonly placeholder = input('');
+
+    /** The language for reference fields. */
+    public readonly language = input<AppLanguageDto>();
+
+    /** All languages of the app, for reference fields. */
+    public readonly languages = input<ReadonlyArray<AppLanguageDto>>([]);
+
+    /** The model with the fields and operators that can be used in filters. */
+    public readonly queryModel = input<QueryModel | null>();
+
+    /** The current query. */
+    public readonly query = input<Query | null>();
+
+    /** The saved queries, used to bookmark the current query. */
+    public readonly queries = input<Queries | null>();
+
+    /** The name of the type of the queries. */
+    public readonly queriesTypes = input('');
+
+    /** Focuses the search input when CTRL + I is pressed. */
+    public readonly enableShortcut = input(false, { transform: booleanAttribute });
+
+    protected readonly saveQueryForm = saveQueryForm();
+
+    protected readonly saveQueryDialog = dialog();
+
+    protected readonly cleanedQuery = linkedSignal(() => sanitize(this.query()));
+
+    protected readonly filterModel = computed(() => {
+        return this.buildFilterModel(this.queryModel());
+    });
+
+    protected readonly saveKey = computed(() => {
+        const queries = this.queries();
+        const query = this.query();
+        if (!queries || !query) {
+            return undefined;
+        }
+
+        return queries.getSaveKey(query);
+    });
 
     private buildFilterModel(model: QueryModel | null | undefined) {
         if (!model) {

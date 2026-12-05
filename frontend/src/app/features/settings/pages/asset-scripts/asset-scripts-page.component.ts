@@ -10,7 +10,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AppsState, AssetScriptsState, AssetsService, CodeEditorComponent, EditAssetScriptsForm, LayoutComponent, ShortcutDirective, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { AppsState, AssetScriptsState, AssetsService, CodeEditorComponent, editAssetScriptsForm, LayoutComponent, ShortcutDirective, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { ScriptNamePipe } from '@app/shared/components/pipes';
 
 @Component({
@@ -37,16 +37,15 @@ import { ScriptNamePipe } from '@app/shared/components/pipes';
 export class AssetScriptsPageComponent {
     private readonly appsState = inject(AppsState);
     private readonly assetsService = inject(AssetsService);
-
     protected readonly assetScriptsState = inject(AssetScriptsState);
+
+    protected readonly editForm = editAssetScriptsForm();
 
     protected readonly assetScript = signal('query');
 
     protected readonly assetCompletions = rxResource({
         stream: () => this.assetsService.getCompletions(this.appsState.appName),
     });
-
-    protected readonly editForm = new EditAssetScriptsForm();
 
     constructor() {
         effect(() => {

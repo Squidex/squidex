@@ -19,6 +19,10 @@ export type StepPropertyValue = string | number | boolean | null | StepBranchMod
 
 export type StepFormModel = Record<string, StepPropertyValue>;
 
+export function stepForm(definition: RuleElementDto, stepType: string, injector?: Injector) {
+    return new StepForm(definition, stepType, injector);
+}
+
 export class StepForm extends SignalForm<StepFormModel, Record<string, any>> {
     public readonly editableProperties: ReadonlyArray<RuleElementPropertyDto>;
 
@@ -158,10 +162,18 @@ export abstract class TriggerForm<TModel, TType extends string> extends SignalFo
     }
 }
 
+export function conditionTriggerForm(triggerType: ConditionTriggerType, injector?: Injector) {
+    return new ConditionTriggerForm(triggerType, injector);
+}
+
 export class ConditionTriggerForm extends TriggerForm<ConditionTriggerModel, ConditionTriggerType> {
     constructor(triggerType: ConditionTriggerType, injector?: Injector) {
         super(triggerType, { condition: '' }, undefined, injector);
     }
+}
+
+export function contentChangedTriggerForm(injector?: Injector) {
+    return new ContentChangedTriggerForm(injector);
 }
 
 export class ContentChangedTriggerForm extends TriggerForm<ContentChangedTriggerModel, 'ContentChanged'> {
@@ -201,12 +213,20 @@ export class ContentChangedTriggerForm extends TriggerForm<ContentChangedTrigger
     }
 }
 
+export function cronJobTriggerForm(injector?: Injector) {
+    return new CronJobTriggerForm(injector);
+}
+
 export class CronJobTriggerForm extends TriggerForm<CronJobTriggerModel, 'CronJob'> {
     constructor(injector?: Injector) {
         super('CronJob', { cronExpression: '', cronTimezone: '' }, path => {
             required(path.cronExpression);
         }, injector);
     }
+}
+
+export function usageTriggerForm(injector?: Injector) {
+    return new UsageTriggerForm(injector);
 }
 
 export class UsageTriggerForm extends TriggerForm<UsageTriggerModel, 'Usage'> {
@@ -225,13 +245,13 @@ export function createTriggerForm(triggerType: string, injector?: Injector): Any
         case 'AssetChanged':
         case 'Comment':
         case 'SchemaChanged':
-            return new ConditionTriggerForm(triggerType, injector);
+            return conditionTriggerForm(triggerType, injector);
         case 'ContentChanged':
-            return new ContentChangedTriggerForm(injector);
+            return contentChangedTriggerForm(injector);
         case 'CronJob':
-            return new CronJobTriggerForm(injector);
+            return cronJobTriggerForm(injector);
         case 'Usage':
-            return new UsageTriggerForm(injector);
+            return usageTriggerForm(injector);
         default:
             return undefined;
     }

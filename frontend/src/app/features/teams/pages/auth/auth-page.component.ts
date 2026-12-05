@@ -11,7 +11,7 @@ import { FormField } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { ApiUrlConfig, CopyDirective, FormErrorComponent, FormHintComponent, FormRowComponent, LayoutComponent, ListViewComponent, SidebarMenuDirective, TeamsState, ToggleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
-import { TeamAuthState, UpdateTeamAuthForm } from '../../internal';
+import { TeamAuthState, updateTeamAuthForm } from '../../internal';
 
 @Component({
     selector: 'sqx-auth-page',
@@ -40,18 +40,17 @@ export class AuthPageComponent {
     private readonly apiUrl = inject(ApiUrlConfig);
     private readonly authState = inject(TeamAuthState);
     private readonly teamsState = inject(TeamsState);
+    protected readonly canVerify = this.authState.canVerify;
+    protected readonly isVerified = this.authState.isVerified;
+    protected readonly verificationRecordName = this.authState.verificationRecordName;
+    protected readonly verificationRecordValue = this.authState.verificationRecordValue;
+    protected readonly urlToTest = this.apiUrl.buildUrl('/identity-server/test');
+
+    protected readonly updateForm = updateTeamAuthForm();
 
     protected readonly isEditable = signal(false);
 
     protected readonly isEditing = signal(false);
-
-    protected readonly canVerify = this.authState.canVerify;
-
-    protected readonly isVerified = this.authState.isVerified;
-
-    protected readonly verificationRecordName = this.authState.verificationRecordName;
-
-    protected readonly verificationRecordValue = this.authState.verificationRecordValue;
 
     protected readonly isSaved = computed(() => !!this.authState.scheme());
 
@@ -63,10 +62,6 @@ export class AuthPageComponent {
 
         return this.apiUrl.buildUrl(`/identity-server/signin-${team.id}`);
     });
-
-    protected readonly urlToTest = this.apiUrl.buildUrl('/identity-server/test');
-
-    protected readonly updateForm = new UpdateTeamAuthForm();
 
     constructor() {
         effect(() => {

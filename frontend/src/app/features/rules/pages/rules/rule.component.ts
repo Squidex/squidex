@@ -8,7 +8,7 @@
 
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConfirmClickDirective, DropdownMenuComponent, DynamicRuleDto, DynamicUpdateRuleDto, EditableTitleComponent, FlowView, ModalDirective, ModalModel, ModalPlacementDirective, RuleElementDto, RulesState, RuleTriggerMetadataDto, ToggleComponent, TranslatePipe } from '@app/shared';
+import { ConfirmClickDirective, dialog, DropdownMenuComponent, DynamicRuleDto, DynamicUpdateRuleDto, EditableTitleComponent, FlowView, ModalDirective, ModalPlacementDirective, RuleElementDto, RulesState, RuleTriggerMetadataDto, ToggleComponent, TranslatePipe } from '@app/shared';
 import { RuleElementComponent } from '../../shared/rule-element.component';
 
 @Component({
@@ -39,11 +39,11 @@ export class RuleComponent {
     /** The rule to show. */
     public readonly rule = input.required<DynamicRuleDto>();
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly flow = computed(() => {
         return new FlowView(this.rule().flow).getAllItems();
     });
-
-    protected readonly dropdown = new ModalModel();
 
     protected delete() {
         this.rulesState.delete(this.rule());

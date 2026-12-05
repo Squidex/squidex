@@ -6,7 +6,7 @@
  */
 
 import { booleanAttribute, Component, computed, ElementRef, input, linkedSignal, model, signal, viewChild } from '@angular/core';
-import { getTagValues, MathHelper, TagValue, TextMeasurer, Types } from '@app/framework/internal';
+import { getTagValues, MathHelper, TagValue, textMeasurer, Types } from '@app/framework/internal';
 import { ResizedDirective } from '../../resized.directive';
 import { FormValueControlBase } from '../form-value-control';
 
@@ -19,7 +19,8 @@ import { FormValueControlBase } from '../form-value-control';
     ],
 })
 export class CheckboxGroupComponent extends FormValueControlBase<ReadonlyArray<string> | null> {
-    private readonly textMeasurer = new TextMeasurer(() => this.containerElement());
+    private readonly textMeasurer = textMeasurer(() => this.containerElement());
+    protected readonly controlId = MathHelper.guid();
 
     /** The values of the checked options. */
     public readonly value = model<ReadonlyArray<string> | null>(null);
@@ -93,8 +94,6 @@ export class CheckboxGroupComponent extends FormValueControlBase<ReadonlyArray<s
 
         return width < this.containerWidth();
     });
-
-    protected readonly controlId = MathHelper.guid();
 
     protected updateContainerWidth(width: number) {
         this.containerWidth.set(width);

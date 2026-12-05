@@ -22,6 +22,8 @@ export const PAGE_SIZES: ReadonlyArray<number> = [10, 20, 30, 50];
     ],
 })
 export class PagerComponent {
+    protected readonly pageSizes = PAGE_SIZES;
+
     /** Emits when the total number of items should be loaded, because it is not known yet. */
     public readonly loadTotal = output();
 
@@ -81,8 +83,6 @@ export class PagerComponent {
             numberOfItems: this.paging()?.total,
         };
     });
-
-    protected readonly pageSizes = PAGE_SIZES;
 
     public goPrev() {
         const paging = this.paging();

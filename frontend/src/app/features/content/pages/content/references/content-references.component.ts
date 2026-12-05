@@ -29,7 +29,6 @@ export class ContentReferencesComponent {
     private readonly contentsRoute = inject(Router2State);
     private readonly destroyRef = inject(DestroyRef);
     private readonly toolbar = inject(ToolbarService);
-
     protected readonly contentsState = inject(ComponentContentsState);
 
     /** The content to show the references for. */

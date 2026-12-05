@@ -21,6 +21,8 @@ import { ChartHelpers, ChartOptions, StorageUsagePerDateDto } from '@app/shared/
     ],
 })
 export class AssetUploadsSizeCardComponent {
+    protected readonly chartOptions = ChartOptions.Default;
+
     /** The asset storage usage per day. */
     public readonly usage = input.required<ReadonlyArray<StorageUsagePerDateDto> | undefined>();
 
@@ -45,6 +47,4 @@ export class AssetUploadsSizeCardComponent {
             ],
         };
     });
-
-    protected readonly chartOptions = ChartOptions.Default;
 }

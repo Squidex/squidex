@@ -17,6 +17,10 @@ export type UserFormModel = {
     permissions: string;
 };
 
+export function userForm() {
+    return new UserForm();
+}
+
 export class UserForm extends SignalForm<UserFormModel, CreateUserDto, UserDto> {
     private readonly isPasswordRequired: WritableSignal<boolean>;
 

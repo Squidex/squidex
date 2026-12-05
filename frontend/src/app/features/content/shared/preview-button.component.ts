@@ -9,7 +9,7 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { AuthService, ContentDto, DropdownMenuComponent, interpolate, isSafeUrl, LocalStoreService, ModalDirective, ModalModel, ModalPlacementDirective, SchemaDto, Settings, TranslatePipe } from '@app/shared';
+import { AuthService, ContentDto, dialog, DropdownMenuComponent, interpolate, isSafeUrl, LocalStoreService, ModalDirective, ModalPlacementDirective, SchemaDto, Settings, TranslatePipe } from '@app/shared';
 
 @Component({
     selector: 'sqx-preview-button',
@@ -35,6 +35,8 @@ export class PreviewButtonComponent {
     /** The schema of the content, with the preview URLs. */
     public readonly schema = input.required<SchemaDto>();
 
+    protected readonly dropdown = dialog.modal();
+
     protected readonly previewName = linkedSignal(() => {
         return this.localStore.get(this.configKey());
     });
@@ -59,8 +61,6 @@ export class PreviewButtonComponent {
 
         return previewNames.removed(previewNameSelected).sorted();
     });
-
-    protected readonly dropdown = new ModalModel();
 
     protected follow(name?: string) {
         if (name) {
