@@ -92,12 +92,7 @@ public sealed class JobDto : Resource
 
         if (resources.CanDownloadJob && Status == JobStatus.Completed && job.File != null)
         {
-            var jobDownloadTokens = resources.Controller.HttpContext.RequestServices.GetRequiredService<JobDownloadTokenService>();
-
-            // The download endpoint is anonymous, therefore only callers with the download permission get the token.
-            var token = jobDownloadTokens.Create(resources.AppId, Id);
-
-            var values = new { appId = resources.AppId, id = Id, token };
+            var values = new { appId = resources.AppId, id = Id };
 
             AddGetLink("download",
                 resources.Url<JobsContentController>(x => nameof(x.GetJobContent), values));
