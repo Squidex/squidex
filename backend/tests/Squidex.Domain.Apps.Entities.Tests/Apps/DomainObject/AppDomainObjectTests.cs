@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Squidex.Domain.Apps.Core;
@@ -24,6 +25,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
 {
     private readonly IBillingPlans billingPlans = A.Fake<IBillingPlans>();
     private readonly IBillingManager billingManager = A.Fake<IBillingManager>();
+    private readonly ClaimsPrincipal owner = Mocks.ApiUser(permissions: "squidex.apps.*");
     private readonly IUser user;
     private readonly IUserResolver userResolver = A.Fake<IUserResolver>();
     private readonly IUsageGate usageGate = A.Fake<IUsageGate>();
@@ -289,7 +291,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task AssignContributor_should_create_events_and_add_contributor()
     {
-        var command = new AssignContributor { ContributorId = contributorId, Role = Role.Editor };
+        var command = new AssignContributor { ContributorId = contributorId, Role = Role.Editor, User = owner };
 
         await ExecuteCreateAsync();
 
@@ -301,7 +303,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task AssignContributor_should_create_update_events_and_update_contributor()
     {
-        var command = new AssignContributor { ContributorId = contributorId, Role = Role.Owner };
+        var command = new AssignContributor { ContributorId = contributorId, Role = Role.Owner, User = owner };
 
         await ExecuteCreateAsync();
         await ExecuteAssignContributorAsync();
@@ -314,7 +316,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task RemoveContributor_should_create_events_and_remove_contributor()
     {
-        var command = new RemoveContributor { ContributorId = contributorId };
+        var command = new RemoveContributor { ContributorId = contributorId, User = owner };
 
         await ExecuteCreateAsync();
         await ExecuteAssignContributorAsync();
@@ -558,7 +560,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
 
     private Task ExecuteAssignContributorAsync()
     {
-        return PublishAsync(sut, new AssignContributor { ContributorId = contributorId, Role = Role.Editor });
+        return PublishAsync(sut, new AssignContributor { ContributorId = contributorId, Role = Role.Editor, User = owner });
     }
 
     private Task ExecuteAttachClientAsync()
