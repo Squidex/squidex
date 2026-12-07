@@ -71,7 +71,7 @@ describe('CommentsState', () => {
 
         sharedArray.add({} as any);
 
-        commentsState.update(0, comment);
+        commentsState.update({ comment: commentsState.items()[0], index: 0 }, comment);
 
         const items = commentsState.items();
 
@@ -79,6 +79,68 @@ describe('CommentsState', () => {
         expect(items[0].text).toEqual(comment.text);
         expect(items[0].url).toEqual(comment.url);
         expect(items[0].user).toEqual(comment.user);
+    });
+
+    it('should update comment by id if index has changed', () => {
+        sharedArray.add({ id: '1', text: 'Text1' } as any);
+        sharedArray.add({ id: '2', text: 'Text2' } as any);
+
+        const rendered = { comment: commentsState.items()[1], index: 1 };
+
+        // Another user removes a comment before the update.
+        sharedArray.remove(0);
+
+        commentsState.update(rendered, { text: 'Updated' });
+
+        const items = commentsState.items();
+
+        expect(items.map(x => [x.id, x.text])).toEqual([['2', 'Updated']]);
+    });
+
+    it('should not update comment if it has been removed', () => {
+        sharedArray.add({ id: '1', text: 'Text1' } as any);
+        sharedArray.add({ id: '2', text: 'Text2' } as any);
+
+        const rendered = { comment: commentsState.items()[0], index: 0 };
+
+        sharedArray.remove(0);
+
+        commentsState.update(rendered, { text: 'Updated' });
+
+        const items = commentsState.items();
+
+        expect(items.map(x => [x.id, x.text])).toEqual([['2', 'Text2']]);
+    });
+
+    it('should remove comment by id if index has changed', () => {
+        sharedArray.add({ id: '1' } as any);
+        sharedArray.add({ id: '2' } as any);
+        sharedArray.add({ id: '3' } as any);
+
+        const rendered = { comment: commentsState.items()[2], index: 2 };
+
+        sharedArray.remove(0);
+
+        commentsState.remove(rendered);
+
+        const items = commentsState.items();
+
+        expect(items.map(x => x.id)).toEqual(['2']);
+    });
+
+    it('should not remove other comment if comment has been removed', () => {
+        sharedArray.add({ id: '1' } as any);
+        sharedArray.add({ id: '2' } as any);
+
+        const rendered = { comment: commentsState.items()[0], index: 0 };
+
+        sharedArray.remove(0);
+
+        commentsState.remove(rendered);
+
+        const items = commentsState.items();
+
+        expect(items.map(x => x.id)).toEqual(['2']);
     });
 
     it('should prune comments', () => {

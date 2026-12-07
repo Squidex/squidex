@@ -120,7 +120,7 @@ export class CommentComponent {
             return;
         }
 
-        this.comments().update(this.commentItem().index, { isResolved });
+        this.comments().update(this.commentItem(), { isResolved });
     }
 
     protected delete() {
@@ -128,7 +128,7 @@ export class CommentComponent {
             return;
         }
 
-        this.comments().remove(this.commentItem().index);
+        this.comments().remove(this.commentItem());
     }
 
     protected reply() {
@@ -160,7 +160,7 @@ export class CommentComponent {
                         }
                     });
             } else {
-                this.comments().update(this.commentItem().index, { text });
+                this.comments().update(this.commentItem(), { text });
             }
         }, { resetAfterSubmit: true });
 

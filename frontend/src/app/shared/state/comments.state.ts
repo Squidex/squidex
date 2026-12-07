@@ -80,13 +80,14 @@ export class CommentsState {
         });
     }
 
-    public update(index: number, update: Partial<Comment>) {
+    public update(item: CommentRef, update: Partial<Comment>) {
         this.updateInternal(comments => {
-            const comment = comments.items()[index];
-
-            if (comment) {
-                comments.set(index, { ...comment, ...update });
+            const index = findComment(comments.items(), item);
+            if (index < 0) {
+                return;
             }
+
+            comments.set(index, { ...comments.items()[index], ...update });
         });
     }
 
@@ -100,8 +101,13 @@ export class CommentsState {
         });
     }
 
-    public remove(index: number) {
+    public remove(item: CommentRef) {
         this.updateInternal(comments => {
+            const index = findComment(comments.items(), item);
+            if (index < 0) {
+                return;
+            }
+
             comments.remove(index);
         });
     }
@@ -170,6 +176,26 @@ export class CommentsState {
     }
 }
 
+function findComment(comments: ReadonlyArray<Comment>, item: CommentRef) {
+    const { comment, index } = item;
+
+    // The array is shared with other users, so the rendered index can point to another comment by now.
+    if (comment.id) {
+        return comments.findIndex(x => x.id === comment.id);
+    }
+
+    const current = comments[index];
+    if (!current || current.id) {
+        return -1;
+    }
+
+    if (current.user !== comment.user || current.time !== comment.time) {
+        return -1;
+    }
+
+    return index;
+}
+
 function isAnnotation(comment: Comment, editorId: string) {
     if (comment.editorId !== editorId) {
         return false;
@@ -207,3 +233,5 @@ function groupComments(comments: ReadonlyArray<Comment>, unresolvedOnly = true) 
 }
 
 export type CommentItem = { comment: Comment; index: number; replies: CommentItem[] };
+
+export type CommentRef = Pick<CommentItem, 'comment' | 'index'>;
