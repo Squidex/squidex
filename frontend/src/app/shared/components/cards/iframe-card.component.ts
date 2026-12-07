@@ -7,7 +7,7 @@
 
 import { Component, computed, effect, ElementRef, inject, input, viewChild } from '@angular/core';
 import { ApiUrlConfig, ThemeService, Types } from '@app/framework';
-import { AppDto, AuthService, getSafeOrigin, TeamDto } from '@app/shared/internal';
+import { AppDto, AuthService, getSafeOrigin, isSafeUrl, TeamDto } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-iframe-card',
@@ -34,8 +34,15 @@ export class IFrameCardComponent {
 
     protected readonly iframe = viewChild<ElementRef<HTMLIFrameElement>>('iframe');
 
+    protected readonly src = computed(() => {
+        const src = this.options()?.src;
+
+        // The dashboard configuration can be changed by any contributor, so 'javascript:' URLs must never reach the iframe.
+        return isSafeUrl(src) ? src as string : 'about:blank';
+    });
+
     protected readonly origin = computed(() => {
-        return getSafeOrigin(this.options()?.src);
+        return getSafeOrigin(this.src());
     });
 
     protected readonly context = computed(() => {
@@ -56,7 +63,7 @@ export class IFrameCardComponent {
         effect(() => {
             const iframe = this.iframe();
             if (iframe) {
-                iframe.nativeElement.src = this.options()?.src;
+                iframe.nativeElement.src = this.src();
             }
         });
 
