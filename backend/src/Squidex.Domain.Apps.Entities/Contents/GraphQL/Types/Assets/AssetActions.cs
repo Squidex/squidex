@@ -65,6 +65,8 @@ internal static class AssetActions
 
         public static readonly IFieldResolver Resolver = Resolvers.Sync<object, object?>((_, fieldContext, context) =>
         {
+            MustReadAssets(context);
+
             var assetId = fieldContext.GetArgument<DomainId>("id");
 
             return context.GetAsset(assetId,
@@ -104,6 +106,8 @@ internal static class AssetActions
 
         public static readonly IFieldResolver Resolver = Resolvers.Async<object, object>(async (_, fieldContext, context) =>
         {
+            MustReadAssets(context);
+
             var query = fieldContext.BuildODataQuery();
 
             var q = Q.Empty.WithODataQuery(query).WithoutTotal();
@@ -114,6 +118,8 @@ internal static class AssetActions
 
         public static readonly IFieldResolver ResolverWithTotal = Resolvers.Async<object, object>(async (_, fieldContext, context) =>
         {
+            MustReadAssets(context);
+
             var query = fieldContext.BuildODataQuery();
 
             var q = Q.Empty.WithODataQuery(query);
@@ -159,5 +165,14 @@ internal static class AssetActions
 
             return observable.OfType<EnrichedAssetEvent>();
         });
+    }
+
+    private static void MustReadAssets(GraphQLExecutionContext context)
+    {
+        // Assets of referenced contents are still resolved, but asking for assets directly needs the same permission as the REST API.
+        if (!context.Context.Allows(PermissionIds.AppAssetsRead))
+        {
+            throw new DomainForbiddenException(T.Get("common.errorNoPermission"));
+        }
     }
 }

@@ -226,6 +226,117 @@ public class GraphQLQueriesTests : GraphQLTestBase
     }
 
     [Fact]
+    public async Task Should_return_error_if_user_has_no_permission_to_query_assets()
+    {
+        var actual = await ExecuteAsync(new TestQuery
+        {
+            Query = @"
+                query {
+                  queryAssets {
+                    id
+                  }
+                }",
+            Permissions = [PermissionIds.AppContentsRead],
+        });
+
+        var expected = new
+        {
+            errors = new[]
+            {
+                new
+                {
+                    message = "You do not have the necessary permission.",
+                    locations = new[]
+                    {
+                        new
+                        {
+                            line = 3,
+                            column = 19,
+                        },
+                    },
+                    path = new[]
+                    {
+                        "queryAssets",
+                    },
+                    extensions = new
+                    {
+                        code = "DOMAIN_FORBIDDEN",
+                        codes = new[]
+                        {
+                            "DOMAIN_FORBIDDEN",
+                        },
+                    },
+                },
+            },
+            data = (object?)null,
+        };
+
+        AssertResult(expected, actual);
+
+        A.CallTo(() => assetQuery.QueryAsync(A<Context>._, A<DomainId?>._, A<Q>._, A<CancellationToken>._))
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_return_error_if_user_has_no_permission_to_find_asset()
+    {
+        var actual = await ExecuteAsync(new TestQuery
+        {
+            Query = @"
+                query {
+                  findAsset(id: '{assetId}') {
+                    id
+                  }
+                }",
+            Args = new
+            {
+                assetId = DomainId.NewGuid(),
+            },
+            Permissions = [PermissionIds.AppContentsRead],
+        });
+
+        var expected = new
+        {
+            errors = new[]
+            {
+                new
+                {
+                    message = "You do not have the necessary permission.",
+                    locations = new[]
+                    {
+                        new
+                        {
+                            line = 3,
+                            column = 19,
+                        },
+                    },
+                    path = new[]
+                    {
+                        "findAsset",
+                    },
+                    extensions = new
+                    {
+                        code = "DOMAIN_FORBIDDEN",
+                        codes = new[]
+                        {
+                            "DOMAIN_FORBIDDEN",
+                        },
+                    },
+                },
+            },
+            data = new
+            {
+                findAsset = (object?)null,
+            },
+        };
+
+        AssertResult(expected, actual);
+
+        A.CallTo(() => assetQuery.QueryAsync(A<Context>._, A<DomainId?>._, A<Q>._, A<CancellationToken>._))
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
     public async Task Should_query_assets()
     {
         var asset = TestAsset.Create(DomainId.NewGuid());
@@ -247,6 +358,7 @@ public class GraphQLQueriesTests : GraphQLTestBase
             {
                 fields = TestAsset.AllFields,
             },
+            Permissions = [PermissionIds.AppAssetsRead],
         });
 
         var expected = new
@@ -288,6 +400,7 @@ public class GraphQLQueriesTests : GraphQLTestBase
             {
                 fields = TestAsset.AllFields,
             },
+            Permissions = [PermissionIds.AppAssetsRead],
         });
 
         var expected = new
@@ -331,6 +444,7 @@ public class GraphQLQueriesTests : GraphQLTestBase
             {
                 assetId,
             },
+            Permissions = [PermissionIds.AppAssetsRead],
         });
 
         var expected = new
@@ -368,6 +482,7 @@ public class GraphQLQueriesTests : GraphQLTestBase
                 assetId,
                 fields = TestAsset.AllFields,
             },
+            Permissions = [PermissionIds.AppAssetsRead],
         });
 
         var expected = new
@@ -2121,7 +2236,7 @@ public class GraphQLQueriesTests : GraphQLTestBase
             {
                 assetId,
             },
-            Permissions = [PermissionIds.AppPii],
+            Permissions = [PermissionIds.AppAssetsRead, PermissionIds.AppPii],
         });
 
         var expected = new
