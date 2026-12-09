@@ -90,7 +90,8 @@ export class AnnotateAssetForm extends SignalForm<AnnotateAssetFormModel, Annota
                 let converted = '';
 
                 if (Types.isString(raw)) {
-                    converted = raw;
+                    // Strings like '13' or 'true' are parsed as JSON when submitting and must be quoted to stay strings.
+                    converted = isJson(raw) ? JSON.stringify(raw) : raw;
                 } else if (!Types.isUndefined(raw) && !Types.isNull(raw)) {
                     converted = JSON.stringify(raw);
                 }
@@ -195,6 +196,15 @@ export class MoveAssetForm extends SignalForm<{ parentId: string }, MoveAssetDto
 
     protected transformSubmit(value: { parentId: string }) {
         return new MoveAssetDto(value);
+    }
+}
+
+function isJson(value: string) {
+    try {
+        JSON.parse(value);
+        return true;
+    } catch {
+        return false;
     }
 }
 
