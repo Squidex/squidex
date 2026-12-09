@@ -93,7 +93,7 @@ public class EventConsumerProcessor : IEventSubscriber<ParsedEvents>
         }, State.Position);
     }
 
-    public virtual ValueTask OnErrorAsync(IEventSubscription subscription, Exception exception)
+    public virtual ValueTask OnErrorAsync(IEventSubscription subscription, SubscriptionException exception)
     {
         return UpdateAsync(() =>
         {

@@ -58,7 +58,13 @@ internal sealed class BatchSubscription : IEventSubscriber<ParsedEvent>, IEventS
             {
                 switch (task)
                 {
-                    case Exception exception when exception is not OperationCanceledException:
+                    case SubscriptionStoppedException:
+                        {
+                            // The source has been stopped on purpose, which is not an error.
+                            break;
+                        }
+
+                    case SubscriptionException exception:
                         {
                             if (!completed.IsCancellationRequested)
                             {
@@ -91,7 +97,7 @@ internal sealed class BatchSubscription : IEventSubscriber<ParsedEvent>, IEventS
                 }
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (completed.IsCancellationRequested)
         {
             return;
         }
@@ -99,7 +105,7 @@ internal sealed class BatchSubscription : IEventSubscriber<ParsedEvent>, IEventS
         {
             if (!completed.IsCancellationRequested)
             {
-                await eventSink.OnErrorAsync(this, ex);
+                await eventSink.OnErrorAsync(this, new SubscriptionException(ex));
             }
         }
     }
@@ -132,7 +138,7 @@ internal sealed class BatchSubscription : IEventSubscriber<ParsedEvent>, IEventS
         eventSubscription.WakeUp();
     }
 
-    async ValueTask IEventSubscriber<ParsedEvent>.OnErrorAsync(IEventSubscription subscription, Exception exception)
+    async ValueTask IEventSubscriber<ParsedEvent>.OnErrorAsync(IEventSubscription subscription, SubscriptionException exception)
     {
         try
         {
