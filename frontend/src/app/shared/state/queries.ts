@@ -31,6 +31,7 @@ export class Queries {
     public readonly queries: Signal<ReadonlyArray<SavedQuery>>;
     public readonly queriesShared: Signal<ReadonlyArray<SavedQuery>>;
     public readonly queriesUser: Signal<ReadonlyArray<SavedQuery>>;
+    public readonly defaultQuery: Signal<Query | undefined>;
 
     public readonly defaultQueries: ReadonlyArray<SavedQuery> = [
         { name: 'i18n:search.queryAllNewestFirst' },
@@ -46,6 +47,10 @@ export class Queries {
         this.queries = parseQueriesFrom(this.uiState.get(path, {}));
         this.queriesShared = parseQueriesFrom(this.uiState.getAppShared(path, {}));
         this.queriesUser = parseQueriesFrom(this.uiState.getAppUser(path, {}));
+
+        const defaultQuery = this.uiState.get<string | undefined>(`${prefix}.defaultQuery`, undefined);
+
+        this.defaultQuery = computed(() => deserializeQuery(defaultQuery()));
     }
 
     public addUser(key: string, query: Query) {

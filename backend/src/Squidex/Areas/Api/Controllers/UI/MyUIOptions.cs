@@ -38,6 +38,9 @@ public sealed record MyUIOptions
     [JsonPropertyName("hideDateTimeModeButton")]
     public bool HideDateTimeModeButton { get; set; }
 
+    [JsonPropertyName("enableDefaultQueries")]
+    public bool EnableDefaultQueries { get; set; }
+
     [JsonPropertyName("disableScheduledChanges")]
     public bool DisableScheduledChanges { get; set; }
 
