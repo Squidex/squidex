@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Security.Claims;
 using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.TestHelpers;
@@ -185,6 +186,69 @@ public class GuardAppContributorsTests : GivenContext, IClassFixture<Translation
     }
 
     [Fact]
+    public async Task CanAssign_should_throw_exception_if_role_has_more_permissions_than_user()
+    {
+        var command = new AssignContributor { ContributorId = "1", Role = Role.Owner, User = ContributorsManager() };
+
+        await Assert.ThrowsAsync<DomainForbiddenException>(() => GuardAppContributors.CanAssign(command, App, users, planWithoutLimit));
+    }
+
+    [Fact]
+    public async Task CanAssign_should_throw_exception_if_existing_role_has_more_permissions_than_user()
+    {
+        var command = new AssignContributor { ContributorId = "1", Role = Role.Reader, User = ContributorsManager() };
+
+        App = App with
+        {
+            Contributors = Contributors.Empty.Assign("1", Role.Owner).Assign("2", Role.Owner),
+        };
+
+        await Assert.ThrowsAsync<DomainForbiddenException>(() => GuardAppContributors.CanAssign(command, App, users, planWithoutLimit));
+    }
+
+    [Fact]
+    public async Task CanAssign_should_not_throw_exception_if_role_has_not_more_permissions_than_user()
+    {
+        var command = new AssignContributor { ContributorId = "1", Role = Role.Reader, User = ContributorsManager() };
+
+        await GuardAppContributors.CanAssign(command, App, users, planWithoutLimit);
+    }
+
+    [Fact]
+    public async Task CanAssign_should_not_throw_exception_if_user_is_owner()
+    {
+        var command = new AssignContributor { ContributorId = "1", Role = Role.Owner, User = Mocks.FrontendUser(permissions: "squidex.apps.my-app.*") };
+
+        await GuardAppContributors.CanAssign(command, App, users, planWithoutLimit);
+    }
+
+    [Fact]
+    public void CanRemove_should_throw_exception_if_role_has_more_permissions_than_user()
+    {
+        var command = new RemoveContributor { ContributorId = "1", User = ContributorsManager() };
+
+        App = App with
+        {
+            Contributors = Contributors.Empty.Assign("1", Role.Owner).Assign("2", Role.Owner),
+        };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppContributors.CanRemove(command, App));
+    }
+
+    [Fact]
+    public void CanRemove_should_not_throw_exception_if_user_removes_itself()
+    {
+        var command = new RemoveContributor { ContributorId = "1", User = ContributorsManager(), Actor = RefToken.User("1") };
+
+        App = App with
+        {
+            Contributors = Contributors.Empty.Assign("1", Role.Owner).Assign("2", Role.Owner),
+        };
+
+        GuardAppContributors.CanRemove(command, App);
+    }
+
+    [Fact]
     public void CanRemove_should_throw_exception_if_contributor_id_is_null()
     {
         var command = new RemoveContributor();
@@ -226,5 +290,10 @@ public class GuardAppContributorsTests : GivenContext, IClassFixture<Translation
         };
 
         GuardAppContributors.CanRemove(command, App);
+    }
+
+    private static ClaimsPrincipal ContributorsManager()
+    {
+        return Mocks.FrontendUser(permissions: ["squidex.apps.my-app.contributors", "squidex.apps.my-app.contents.*.read", "squidex.apps.my-app.assets.read"]);
     }
 }

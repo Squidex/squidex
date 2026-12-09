@@ -16,8 +16,12 @@ describe('Queries', () => {
 
     let queries: Queries;
 
+    const defaultQuery = signal<string | undefined>(undefined);
+
     beforeEach(() => {
         uiState = Mock.ofType<UIState>();
+
+        defaultQuery.set(undefined);
 
         const shared = signal({
             key1: '{ "fullText": "shared1" }',
@@ -42,7 +46,20 @@ describe('Queries', () => {
         uiState.setup(x => x.getAppUser('schemas.my-schema.queries', {}))
             .returns(() => user);
 
+        uiState.setup(x => x.get<string | undefined>('schemas.my-schema.defaultQuery', undefined))
+            .returns(() => defaultQuery);
+
         queries = new Queries(uiState.object, prefix);
+    });
+
+    it('should load default query', () => {
+        defaultQuery.set('{ "sort": [{ "path": "data.version.iv", "order": "descending" }] }');
+
+        expect(queries.defaultQuery()).toEqual({ sort: [{ path: 'data.version.iv', order: 'descending' }] });
+    });
+
+    it('should not load default query if not set', () => {
+        expect(queries.defaultQuery()).toBeUndefined();
     });
 
     it('should load merged queries', () => {
@@ -103,5 +120,39 @@ describe('Queries', () => {
 
         expect(true).toBeTruthy();
         uiState.verify(x => x.removeAppUser('schemas.my-schema.queries.key3'), Times.once());
+    });
+
+    it('should encode dots, slashes and percent signs in key when adding query', () => {
+        queries.addUser('v1.0/50%', { fullText: 'text3' });
+
+        expect(true).toBeTruthy();
+        uiState.verify(x => x.setAppUser('schemas.my-schema.queries.v1%2E0%2F50%25', '{"fullText":"text3"}'), Times.once());
+    });
+
+    it('should encode dots, slashes and percent signs in key when removing query', () => {
+        queries.removeShared({ name: 'v1.0/50%' });
+
+        expect(true).toBeTruthy();
+        uiState.verify(x => x.removeAppShared('schemas.my-schema.queries.v1%2E0%2F50%25'), Times.once());
+    });
+
+    it('should decode name of encoded keys', () => {
+        const encoded = signal({
+            'v1%2E0%2F50%25': '{ "fullText": "encoded" }',
+            'Legacy 50% name': 'legacy',
+        });
+
+        uiState.setup(x => x.getAppUser('schemas.other.queries', {}))
+            .returns(() => encoded);
+
+        const otherQueries = new Queries(uiState.object, 'schemas.other');
+
+        expect(otherQueries.queriesUser()).toEqual([
+            {
+                name: 'Legacy 50% name', query: { fullText: 'legacy' },
+            }, {
+                name: 'v1.0/50%', query: { fullText: 'encoded' },
+            },
+        ]);
     });
 });

@@ -98,6 +98,42 @@ describe('AnnotateAssetForm', () => {
         expect(isDisabled).toBeTruthy();
     });
 
+    it('should quote strings that look like JSON if loading', () => {
+        form.load({ metadata: { key1: '13', key2: 'true', key3: 'null', key4: '"Quoted"' } } as any);
+
+        const metadata = form.model().metadata.map(({ name, value }) => ({ name, value }));
+
+        expect(metadata).toEqual([
+            { name: 'key1', value: '"13"' },
+            { name: 'key2', value: '"true"' },
+            { name: 'key3', value: '"null"' },
+            { name: 'key4', value: '"\\"Quoted\\""' },
+        ]);
+    });
+
+    it('should keep strings that look like JSON if submitting', async () => {
+        const assetWithStrings: any = {
+            ...asset,
+            metadata: {
+                key1: '13',
+                key2: 'true',
+                key3: 'null',
+                key4: '"Quoted"',
+                key5: 'String',
+            },
+        };
+
+        form.load(assetWithStrings);
+
+        let request = undefined as AnnotateAssetDto | null | undefined;
+
+        await form.submitChanges(assetWithStrings, async x => {
+            request = x;
+        });
+
+        expect(request).toBeNull();
+    });
+
     it('should return null if nothing changed before submit', async () => {
         form.load(asset);
 
