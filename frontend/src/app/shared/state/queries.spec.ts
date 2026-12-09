@@ -16,8 +16,12 @@ describe('Queries', () => {
 
     let queries: Queries;
 
+    const defaultQuery = signal<string | undefined>(undefined);
+
     beforeEach(() => {
         uiState = Mock.ofType<UIState>();
+
+        defaultQuery.set(undefined);
 
         const shared = signal({
             key1: '{ "fullText": "shared1" }',
@@ -42,7 +46,20 @@ describe('Queries', () => {
         uiState.setup(x => x.getAppUser('schemas.my-schema.queries', {}))
             .returns(() => user);
 
+        uiState.setup(x => x.get<string | undefined>('schemas.my-schema.defaultQuery', undefined))
+            .returns(() => defaultQuery);
+
         queries = new Queries(uiState.object, prefix);
+    });
+
+    it('should load default query', () => {
+        defaultQuery.set('{ "sort": [{ "path": "data.version.iv", "order": "descending" }] }');
+
+        expect(queries.defaultQuery()).toEqual({ sort: [{ path: 'data.version.iv', order: 'descending' }] });
+    });
+
+    it('should not load default query if not set', () => {
+        expect(queries.defaultQuery()).toBeUndefined();
     });
 
     it('should load merged queries', () => {
