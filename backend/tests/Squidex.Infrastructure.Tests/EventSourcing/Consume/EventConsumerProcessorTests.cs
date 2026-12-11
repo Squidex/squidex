@@ -378,7 +378,7 @@ public class EventConsumerProcessorTests
     [Fact]
     public async Task Should_stop_if_consumer_failed()
     {
-        var ex = new InvalidOperationException();
+        var ex = new SubscriptionException("Error");
 
         await sut.InitializeAsync(default);
         await sut.ActivateAsync();
@@ -398,7 +398,7 @@ public class EventConsumerProcessorTests
     [Fact]
     public async Task Should_not_make_error_handling_if_exception_is_from_another_subscription()
     {
-        var ex = new InvalidOperationException();
+        var ex = new SubscriptionException("Error");
 
         await sut.InitializeAsync(default);
         await sut.ActivateAsync();
@@ -501,6 +501,44 @@ public class EventConsumerProcessorTests
     }
 
     [Fact]
+    public async Task Should_stop_if_filtering_was_canceled_unexpectedly()
+    {
+        var ex = new TaskCanceledException();
+
+        A.CallTo(() => eventConsumer.HandlesAsync(storedEvent))
+            .Throws(ex);
+
+        await sut.InitializeAsync(default);
+        await sut.ActivateAsync();
+
+        await OnNextAsync(eventSubscription, storedEvent);
+        await sut.CompleteAsync();
+
+        AssertGrainState(isStopped: true, position: initialPosition, error: ex.Message);
+
+        A.CallTo(() => eventConsumer.On(envelope))
+            .MustNotHaveHappened();
+
+        A.CallTo(() => eventSubscription.Dispose())
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task Should_not_stop_if_source_subscription_was_stopped()
+    {
+        await sut.InitializeAsync(default);
+        await sut.ActivateAsync();
+
+        await OnErrorAsync(eventSubscription, new SubscriptionStoppedException());
+        await sut.CompleteAsync();
+
+        AssertGrainState(isStopped: false, position: initialPosition);
+
+        A.CallTo(() => state.Persistence.WriteSnapshotAsync(A<EventConsumerState>._, A<CancellationToken>._))
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
     public async Task Should_start_after_stop_if_handling_failed()
     {
         var ex = new InvalidOperationException();
@@ -550,7 +588,7 @@ public class EventConsumerProcessorTests
         AssertGrainState(isStopped: true, position: storedEvent.EventPosition, error: ex.Message, 1);
     }
 
-    private ValueTask OnErrorAsync(IEventSubscription subscription, Exception exception)
+    private ValueTask OnErrorAsync(IEventSubscription subscription, SubscriptionException exception)
     {
         return sut.Subscriber?.OnErrorAsync(subscription, exception) ?? default;
     }

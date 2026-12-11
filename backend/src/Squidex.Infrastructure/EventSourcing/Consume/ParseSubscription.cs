@@ -41,7 +41,7 @@ internal sealed class ParseSubscription : IEventSubscriber<StoredEvent>, IEventS
                 {
                     switch (input)
                     {
-                        case Exception exception:
+                        case SubscriptionException exception:
                             {
                                 // Not very likely that the task is cancelled.
                                 await eventSubscriber.OnErrorAsync(this, exception);
@@ -76,16 +76,19 @@ internal sealed class ParseSubscription : IEventSubscriber<StoredEvent>, IEventS
                     }
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (completed.IsCancellationRequested)
             {
                 return;
             }
             catch (Exception ex)
             {
-                if (!completed.IsCancellationRequested)
+                if (completed.IsCancellationRequested)
                 {
-                    await eventSubscriber.OnErrorAsync(this, ex);
+                    return;
                 }
+
+                // Cancellations that do not come from our own token (e.g. timeouts) are real errors.
+                await eventSubscriber.OnErrorAsync(this, new SubscriptionException(ex));
             }
         }).ContinueWith(x => deserializeQueue.Writer.TryComplete(x.Exception));
 
@@ -121,7 +124,7 @@ internal sealed class ParseSubscription : IEventSubscriber<StoredEvent>, IEventS
         eventSubscription.WakeUp();
     }
 
-    async ValueTask IEventSubscriber<StoredEvent>.OnErrorAsync(IEventSubscription subscription, Exception exception)
+    async ValueTask IEventSubscriber<StoredEvent>.OnErrorAsync(IEventSubscription subscription, SubscriptionException exception)
     {
         try
         {
