@@ -35,6 +35,9 @@ internal static partial class LogMessages
     [LoggerMessage(Level = LogLevel.Critical, Message = "Failed to update consumer {consumer} at position {position} from {caller}.")]
     public static partial void LogFailedToUpdateConsumer(ILogger logger, string consumer, string? position, string? caller, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Event consumer {consumer} is still handling events, the command runs when the current batch is completed.")]
+    public static partial void LogEventConsumerBusy(ILogger logger, string consumer);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Event consumer {consumer} reset started")]
     public static partial void LogEventConsumerResetStarted(ILogger logger, string consumer);
 

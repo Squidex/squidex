@@ -5,29 +5,24 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Microsoft.Extensions.Logging;
 using Squidex.Hosting;
 using Squidex.Infrastructure.Timers;
 using Squidex.Messaging;
 
 namespace Squidex.Infrastructure.EventSourcing.Consume;
 
-public sealed class EventConsumerWorker :
-    IMessageHandler<EventConsumerStart>,
-    IMessageHandler<EventConsumerStop>,
-    IMessageHandler<EventConsumerReset>,
-    IBackgroundProcess
+public sealed class EventConsumerWorker(
+    IEnumerable<IEventConsumer> eventConsumers,
+    Func<IEventConsumer, EventConsumerProcessor> factory,
+    ILogger<EventConsumerWorker> log)
+    : IMessageHandler<EventConsumerStart>, IMessageHandler<EventConsumerStop>, IMessageHandler<EventConsumerReset>, IBackgroundProcess
 {
-    private readonly Dictionary<string, EventConsumerProcessor> processors = [];
+    private readonly Dictionary<string, Task> activations = [];
+    private readonly Dictionary<string, EventConsumerProcessor> processors = eventConsumers.ToDictionary(x => x.Name, factory);
     private CompletionTimer? timer;
 
-    public EventConsumerWorker(IEnumerable<IEventConsumer> eventConsumers,
-        Func<IEventConsumer, EventConsumerProcessor> factory)
-    {
-        foreach (var consumer in eventConsumers)
-        {
-            processors[consumer.Name] = factory(consumer);
-        }
-    }
+    public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
     public async Task StartAsync(
         CancellationToken ct)
@@ -35,15 +30,14 @@ public sealed class EventConsumerWorker :
         foreach (var (_, processor) in processors)
         {
             await processor.InitializeAsync(ct);
-            await processor.ActivateAsync();
         }
 
-        timer = new CompletionTimer(TimeSpan.FromSeconds(30), async ct =>
+        ActivateAll();
+
+        timer = new CompletionTimer(TimeSpan.FromSeconds(30), _ =>
         {
-            foreach (var (_, processor) in processors)
-            {
-                await processor.ActivateAsync();
-            }
+            ActivateAll();
+            return Task.CompletedTask;
         });
     }
 
@@ -53,30 +47,55 @@ public sealed class EventConsumerWorker :
         return timer?.StopAsync() ?? Task.CompletedTask;
     }
 
-    public async Task HandleAsync(EventConsumerStart message,
+    public Task HandleAsync(EventConsumerStart message,
         CancellationToken ct)
     {
-        if (processors.TryGetValue(message.Name, out var processor))
+        return RunAsync(message.Name, x => x.StartAsync().AsTask(), ct);
+    }
+
+    public Task HandleAsync(EventConsumerStop message,
+        CancellationToken ct)
+    {
+        return RunAsync(message.Name, x => x.StopAsync().AsTask(), ct);
+    }
+
+    public Task HandleAsync(EventConsumerReset message,
+        CancellationToken ct)
+    {
+        return RunAsync(message.Name, x => x.ResetAsync(), ct);
+    }
+
+    private void ActivateAll()
+    {
+        // The timer runs one callback at a time, therefore we do not need to synchronize the activations.
+        foreach (var (name, processor) in processors)
         {
-            await processor.StartAsync();
+            // A processor is locked while it handles a batch. Do not queue another activation behind a hanging consumer.
+            if (activations.TryGetValue(name, out var previous) && !previous.IsCompleted)
+            {
+                continue;
+            }
+
+            activations[name] = processor.ActivateAsync().AsTask();
         }
     }
 
-    public async Task HandleAsync(EventConsumerStop message,
+    private async Task RunAsync(string name, Func<EventConsumerProcessor, Task> command,
         CancellationToken ct)
     {
-        if (processors.TryGetValue(message.Name, out var processor))
+        if (!processors.TryGetValue(name, out var processor))
         {
-            await processor.StopAsync();
+            return;
         }
-    }
 
-    public async Task HandleAsync(EventConsumerReset message,
-        CancellationToken ct)
-    {
-        if (processors.TryGetValue(message.Name, out var processor))
+        try
         {
-            await processor.ResetAsync();
+            // Messages are handled one by one, therefore a hanging consumer must not block the commands for other consumers.
+            await command(processor).WaitAsync(CommandTimeout, ct);
+        }
+        catch (TimeoutException)
+        {
+            LogMessages.LogEventConsumerBusy(log, name);
         }
     }
 }

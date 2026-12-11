@@ -588,6 +588,39 @@ public class EventConsumerProcessorTests
         AssertGrainState(isStopped: true, position: storedEvent.EventPosition, error: ex.Message, 1);
     }
 
+    [Fact]
+    public async Task Should_stop_after_consumer_completed_hanging_batch()
+    {
+        var handlingStarted = new TaskCompletionSource();
+        var handlingReleased = new TaskCompletionSource();
+
+        A.CallTo(() => eventConsumer.On(A<IEnumerable<Envelope<IEvent>>>._))
+            .ReturnsLazily(async () =>
+            {
+                handlingStarted.TrySetResult();
+
+                await handlingReleased.Task;
+            });
+
+        await sut.InitializeAsync(default);
+        await sut.ActivateAsync();
+
+        await OnNextAsync(eventSubscription, storedEvent);
+        await handlingStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var stopTask = sut.StopAsync().AsTask();
+
+        await Task.Delay(100);
+        Assert.False(stopTask.IsCompleted);
+
+        handlingReleased.SetResult();
+
+        await stopTask.WaitAsync(TimeSpan.FromSeconds(5));
+        await sut.CompleteAsync();
+
+        AssertGrainState(isStopped: true, position: storedEvent.EventPosition, count: 1);
+    }
+
     private ValueTask OnErrorAsync(IEventSubscription subscription, SubscriptionException exception)
     {
         return sut.Subscriber?.OnErrorAsync(subscription, exception) ?? default;
