@@ -5,6 +5,8 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Microsoft.Extensions.Logging;
+
 namespace Squidex.Infrastructure.EventSourcing.Consume;
 
 public class EventConsumerWorkerTests
@@ -25,7 +27,7 @@ public class EventConsumerWorkerTests
         A.CallTo(() => consumer1.Name).Returns("1");
         A.CallTo(() => consumer2.Name).Returns("2");
 
-        sut = new EventConsumerWorker([consumer1, consumer2], factory);
+        sut = new EventConsumerWorker([consumer1, consumer2], factory, A.Fake<ILogger<EventConsumerWorker>>());
     }
 
     [Fact]
@@ -92,5 +94,32 @@ public class EventConsumerWorkerTests
 
         A.CallTo(() => processor2.ResetAsync())
             .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_handle_commands_for_other_processors_if_processor_hangs()
+    {
+        sut.CommandTimeout = TimeSpan.FromMilliseconds(100);
+
+        A.CallTo(() => processor1.StopAsync())
+            .Returns(new ValueTask(new TaskCompletionSource().Task));
+
+        await sut.HandleAsync(new EventConsumerStop(consumer1.Name), default).WaitAsync(TimeSpan.FromSeconds(5));
+        await sut.HandleAsync(new EventConsumerStart(consumer2.Name), default).WaitAsync(TimeSpan.FromSeconds(5));
+
+        A.CallTo(() => processor2.StartAsync())
+            .MustHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_activate_other_processors_if_processor_hangs()
+    {
+        A.CallTo(() => processor1.ActivateAsync())
+            .Returns(new ValueTask(new TaskCompletionSource().Task));
+
+        await sut.StartAsync(default).WaitAsync(TimeSpan.FromSeconds(5));
+
+        A.CallTo(() => processor2.ActivateAsync())
+            .MustHaveHappened();
     }
 }
