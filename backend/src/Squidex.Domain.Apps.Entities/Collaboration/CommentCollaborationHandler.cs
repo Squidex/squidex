@@ -24,6 +24,7 @@ using YDotNet.Server;
 namespace Squidex.Domain.Apps.Entities.Collaboration;
 
 public sealed partial class CommentCollaborationHandler(
+    IAppProvider appProvider,
     IJsonSerializer jsonSerializer,
     IEventStore eventStore,
     IEventFormatter eventFormatter,
@@ -197,13 +198,20 @@ public sealed partial class CommentCollaborationHandler(
             return;
         }
 
+        // Only contributors can be mentioned, otherwise every user of the installation could be notified.
+        var contributorIds = await GetContributorIdsAsync(comment.AppId);
+        if (contributorIds.Count == 0)
+        {
+            return;
+        }
+
         var mentions = new List<string>();
 
         foreach (var email in emails)
         {
             var user = await userResolver.FindByIdOrEmailAsync(email);
 
-            if (user != null)
+            if (user != null && contributorIds.Contains(user.Id))
             {
                 mentions.Add(user.Id);
             }
@@ -213,6 +221,29 @@ public sealed partial class CommentCollaborationHandler(
         {
             comment.Mentions = mentions.ToArray();
         }
+    }
+
+    private async Task<HashSet<string>> GetContributorIdsAsync(NamedId<DomainId> appId)
+    {
+        var contributorIds = new HashSet<string>();
+
+        // Notifications of users do not belong to an app, therefore nobody can be mentioned there.
+        var app = await appProvider.GetAppAsync(appId.Id, true);
+        if (app == null)
+        {
+            return contributorIds;
+        }
+
+        contributorIds.UnionWith(app.Contributors.Keys);
+
+        if (app.TeamId is DomainId teamId)
+        {
+            var team = await appProvider.GetTeamAsync(teamId);
+
+            contributorIds.UnionWith(team?.Contributors.Keys ?? []);
+        }
+
+        return contributorIds;
     }
 
     public string UserDocument(string userId)
