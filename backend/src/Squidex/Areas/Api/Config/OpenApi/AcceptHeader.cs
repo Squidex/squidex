@@ -51,6 +51,14 @@ public class AcceptHeader
         }
     }
 
+    public sealed class PartitionsAttribute : BaseAttribute
+    {
+        public PartitionsAttribute()
+            : base(ContentHeaders.KeyPartitions, "The values of the dimensions to resolve custom partitions (comma-separated), e.g. market=ch,product=pro.")
+        {
+        }
+    }
+
     public sealed class NoTotalAttribute : BaseAttribute
     {
         public NoTotalAttribute()

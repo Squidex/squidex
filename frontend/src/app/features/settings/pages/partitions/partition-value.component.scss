@@ -1,0 +1,32 @@
+@import 'mixins';
+@import 'vars';
+
+.fallback {
+    &-values {
+        background: $color-border;
+        border-bottom: 1px solid $color-border;
+        border-radius: $border-radius;
+        border-top: .5rem solid $color-border;
+        padding: 0 .5rem;
+    }
+
+    &-value {
+        background: $color-surface;
+        border: 0;
+        border-radius: $border-radius;
+        line-height: 2rem;
+        margin: 0;
+        margin-bottom: .5rem;
+        padding: .5rem;
+    }
+
+    &-form {
+        margin-top: .5rem;
+    }
+}
+
+.table-items-row-details {
+    &::before {
+        right: 4.55rem;
+    }
+}

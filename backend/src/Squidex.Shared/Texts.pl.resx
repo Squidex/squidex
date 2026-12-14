@@ -142,6 +142,21 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>Plik nie jest obrazem</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>Klucz '{key}' został dodany dwukrotnie.</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>Wymiar nie ma wartości zastępczej '{fallback}'.</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>Wartość nie może odwoływać się do samej siebie.</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>Tylko jeden wymiar może być językiem.</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>Klucz '{key}' jest zarezerwowany.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Planem zarządza zespół.</value>
   </data>
@@ -771,6 +786,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>zaktualizował(a) język {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>dodał(a) partycję {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>usunął(ęła) partycję {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>zaktualizował(a) partycję {[Key]}</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>zmienił(a) plan na {[Plan]}</value>

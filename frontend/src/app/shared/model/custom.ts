@@ -344,7 +344,11 @@ export class FieldDto extends generated.FieldDto {
     }
 
     public get isLocalizable() {
-        return this.compute('isLocalizable', () => this.partitioning === 'language');
+        return this.compute('isLocalizable', () => this.partitioning !== 'invariant');
+    }
+
+    public get isCustomPartitioned() {
+        return this.compute('isCustomPartitioned', () => this.partitioning !== 'invariant' && this.partitioning !== 'language');
     }
 
     public get displayName() {

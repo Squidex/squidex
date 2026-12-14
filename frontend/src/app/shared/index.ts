@@ -71,6 +71,7 @@ export * from './guards/app-must-exist.guard';
 export * from './guards/content-must-exist.guard';
 export * from './guards/load-apps.guard';
 export * from './guards/load-languages.guard';
+export * from './guards/load-partitions.guard';
 export * from './guards/load-schemas.guard';
 export * from './guards/load-settings.guard';
 export * from './guards/load-teams.guard';

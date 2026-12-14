@@ -75,6 +75,15 @@ public sealed class AppHistoryEventsCreator : HistoryEventsCreatorBase
         AddEventMessage<AppRoleUpdated>(
             "history.apps.roleUpdated");
 
+        AddEventMessage<AppPartitionAdded>(
+            "history.apps.partitionAdded");
+
+        AddEventMessage<AppPartitionDeleted>(
+            "history.apps.partitionDeleted");
+
+        AddEventMessage<AppPartitionUpdated>(
+            "history.apps.partitionUpdated");
+
         AddEventMessage<AppSettingsUpdated>(
             "history.apps.settingsUpdated");
 
@@ -130,6 +139,12 @@ public sealed class AppHistoryEventsCreator : HistoryEventsCreatorBase
                 return CreatePlansEvent(e, e.PlanId);
             case AppPlanReset e:
                 return CreatePlansEvent(e);
+            case AppPartitionAdded e:
+                return CreatePartitionsEvent(e, e.PartitionKey);
+            case AppPartitionUpdated e:
+                return CreatePartitionsEvent(e, e.PartitionKey);
+            case AppPartitionDeleted e:
+                return CreatePartitionsEvent(e, e.PartitionKey);
             case AppSettingsUpdated e:
                 return CreateUIEvent(e);
             case AppAssetsScriptsConfigured e:
@@ -186,6 +201,11 @@ public sealed class AppHistoryEventsCreator : HistoryEventsCreatorBase
     private HistoryEvent CreateAssetScriptsEvent(IEvent e)
     {
         return ForEvent(e, "settings.assetScripts");
+    }
+
+    private HistoryEvent CreatePartitionsEvent(IEvent e, string key)
+    {
+        return ForEvent(e, "settings.partitions").Param("Key", key);
     }
 
     private HistoryEvent CreateWorkflowEvent(IEvent e, string? name = null)

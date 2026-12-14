@@ -19,6 +19,10 @@
                     @if ($any(field)["isLocalizable"]) {
                         <span class="field-partitioning ms-2">{{ "schemas.field.localizableMarker" | sqxTranslate }}</span>
                     }
+
+                    @if ($any(field)["isCustomPartitioned"]) {
+                        <span class="field-partitioning ms-1">({{ $any(field)["partitioning"] }})</span>
+                    }
                 </span>
             </div>
 

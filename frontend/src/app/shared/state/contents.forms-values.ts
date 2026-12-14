@@ -29,6 +29,15 @@ export class ContentValues {
                 fieldValue[key] = this.createValue(field, value?.[field.name]?.[key], key, useDefaults);
             }
 
+            // Custom partitions also contain keys for other dimension values, which must be kept.
+            if (field.isCustomPartitioned && Types.isObject(value?.[field.name])) {
+                for (const [key, partitionValue] of Object.entries(value[field.name])) {
+                    if (!Object.prototype.hasOwnProperty.call(fieldValue, key)) {
+                        fieldValue[key] = this.createValue(field, partitionValue, key, false);
+                    }
+                }
+            }
+
             result[field.name] = fieldValue;
         }
 

@@ -24,7 +24,21 @@ public sealed class NotChangedValidator(IRootField field, ContentData previousDa
 
         var partitions = context.Root.App.PartitionResolver()(field.Partitioning);
 
-        foreach (var partition in partitions.AllKeys)
+        var keys = partitions.AllKeys.ToHashSet();
+
+        // Custom partitions have additional keys for the dimension values.
+        var keysPrevious = previousFieldData?.Keys ?? Enumerable.Empty<string>();
+        var keysNew = newFieldData?.Keys ?? Enumerable.Empty<string>();
+
+        foreach (var key in keysPrevious.Concat(keysNew))
+        {
+            if (partitions.Contains(key))
+            {
+                keys.Add(key);
+            }
+        }
+
+        foreach (var partition in keys)
         {
             var previousLanguageValue =
                 previousFieldData?.GetValueOrDefault(partition);

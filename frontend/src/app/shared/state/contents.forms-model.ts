@@ -12,6 +12,7 @@ import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, 
 import { AbstractContentForm, AnyFieldDto, ControlArgs, FieldSection, fieldTranslationStatus, groupFields } from './contents.forms-helpers';
 
 export class FieldForm extends AbstractContentForm<FieldDto> {
+    private readonly baseKeys = new Set<string>();
     private readonly partitions: { [partition: string]: FieldItemForm } = {};
     private readonly initialValue = signal<{ value: any } | null>(null);
     private cachedInitial: any;
@@ -21,13 +22,28 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
         return fieldTranslationStatus(this.value() || {});
     });
 
+    public readonly customPartitionKeys = computed(() => {
+        if (!this.field.isCustomPartitioned) {
+            return [];
+        }
+
+        const value = this.value();
+
+        // The base values are edited by the main editor, e.g. the wildcard if the partition has no language.
+        return Types.isObject(value) ? Object.keys(value).filter(x => isCustomPartitionKey(x) && !this.baseKeys.has(x)) : [];
+    });
+
+    public get isLocalizable() {
+        return this.globals.partitions.isLocalizable(this.field);
+    }
+
     public readonly hasChanges = computed(() => {
         const initial = this.initialValue();
         if (!initial) {
             return false;
         }
 
-        return !Types.equals(initial.value, this.value());
+        return !Types.equals(withoutEmptyPartitions(this.field, initial.value), withoutEmptyPartitions(this.field, this.value()));
     });
 
     public get initialHash() {
@@ -46,6 +62,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
         super(args, form);
 
         for (const { key: partition, isOptional } of args.globals.partitions.getAll(args.field)) {
+            this.baseKeys.add(partition);
             this.partitions[partition] = buildForm({
                 ...args,
                 isOptional,
@@ -56,11 +73,52 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
     }
 
     public get(language: string | LanguageDto | AppLanguageDto) {
-        if (this.field.isLocalizable) {
+        if (this.globals.partitions.hasNoLanguage(this.field)) {
+            return this.partitions['*'];
+        } else if (this.field.isLocalizable) {
             return this.partitions[(language as any)['iso2Code'] || language];
         } else {
             return this.partitions[fieldInvariant];
         }
+    }
+
+    public getPartition(key: string): FieldItemForm {
+        let result = this.partitions[key];
+        if (result) {
+            return result;
+        }
+
+        result = buildForm({
+            ...this.args,
+            isOptional: true,
+            partition: key,
+            path: this.relativePath(key),
+        }, (this.form as any)[key]);
+
+        this.partitions[key] = result;
+        return result;
+    }
+
+    public addPartition(key: string) {
+        if (!isCustomPartitionKey(key) || this.baseKeys.has(key) || this.customPartitionKeys().includes(key)) {
+            return;
+        }
+
+        this.formValue.update(x => ({ ...(x || {}), [key]: null }));
+    }
+
+    public removePartition(key: string) {
+        if (!isCustomPartitionKey(key) || this.baseKeys.has(key)) {
+            return;
+        }
+
+        delete this.partitions[key];
+
+        this.formValue.update(x => {
+            const { [key]: _, ...rest } = x || {};
+
+            return rest;
+        });
     }
 
     public updateInitial(data: any) {
@@ -228,4 +286,29 @@ export function buildForm(args: ControlArgs, form: FieldTree<any>): FieldItemFor
         default:
             return new FieldValueForm(args, form);
     }
+}
+
+export function withoutEmptyPartitions(field: FieldDto, value: any) {
+    if (!field.isCustomPartitioned || !Types.isObject(value)) {
+        return value;
+    }
+
+    const result: Record<string, any> = {};
+
+    for (const [key, partitionValue] of Object.entries(value)) {
+        // Empty custom partitions have no effect, therefore they are neither a change nor saved.
+        if (isCustomPartitionKey(key)) {
+            if (partitionValue === null || Types.isUndefined(partitionValue)) {
+                continue;
+            }
+        }
+
+        result[key] = partitionValue;
+    }
+
+    return result;
+}
+
+export function isCustomPartitionKey(key: string) {
+    return key === '*' || key.includes('=');
 }

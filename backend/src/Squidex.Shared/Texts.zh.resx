@@ -142,6 +142,21 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>文件不是图像</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>键 '{key}' 已添加两次。</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>维度没有回退值 '{fallback}'。</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>值不能回退到自身。</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>只有一个维度可以是语言。</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>键 '{key}' 是保留的。</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Plan is managed by the team.</value>
   </data>
@@ -771,6 +786,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>更新的语言 {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>添加了分区 {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>删除了分区 {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>更新了分区 {[Key]}</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>已将计划更改为 {[Plan]}</value>

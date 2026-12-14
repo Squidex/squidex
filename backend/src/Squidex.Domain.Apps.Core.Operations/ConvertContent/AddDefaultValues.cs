@@ -51,6 +51,12 @@ public sealed class AddDefaultValues(PartitionResolver partitionResolver, IClock
     {
         var partitioning = partitionResolver(field.Partitioning);
 
+        // A value for all dimensions must not be hidden by default values for the languages.
+        if (partitioning is CustomPartitioning && source.TryGetNonNull(PartitionKey.Wildcard, out _))
+        {
+            return source;
+        }
+
         foreach (var partitionKey in partitioning.AllKeys)
         {
             // If the fields are set, we only enrich the given matching field names.

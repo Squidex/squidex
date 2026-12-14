@@ -93,7 +93,7 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
         foreach (var field in schema.Fields.Where(x => !x.IsUI()))
         {
             var keys =
-                field.Partitioning.Equals(Partitioning.Language) ?
+                !field.Partitioning.Equals(Partitioning.Invariant) ?
                 app.Languages.AllKeys :
                 [InvariantPartitioning.Key];
 

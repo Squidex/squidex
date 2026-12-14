@@ -87,6 +87,13 @@ public sealed class Resources(ApiController controller)
 
     public bool CanDeleteLanguage => Can(PermissionIds.AppLanguagesDelete);
 
+    // Partitions
+    public bool CanCreatePartition => Can(PermissionIds.AppPartitionsCreate);
+
+    public bool CanUpdatePartitions => Can(PermissionIds.AppPartitionsUpdate);
+
+    public bool CanDeletePartition => Can(PermissionIds.AppPartitionsDelete);
+
     // Clients
     public bool CanCreateClient => Can(PermissionIds.AppClientsCreate);
 

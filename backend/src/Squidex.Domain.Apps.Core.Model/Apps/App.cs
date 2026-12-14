@@ -9,6 +9,7 @@ using System.Diagnostics.Contracts;
 using Squidex.Domain.Apps.Core.Assets;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Collections;
 using Squidex.Infrastructure.Commands;
 
 namespace Squidex.Domain.Apps.Core.Apps;
@@ -38,6 +39,8 @@ public record App : Entity
     public AssetScripts AssetScripts { get; init; } = new AssetScripts();
 
     public LanguagesConfig Languages { get; init; } = LanguagesConfig.English;
+
+    public AppPartitions Partitions { get; init; } = AppPartitions.Empty;
 
     public Workflows Workflows { get; init; } = Workflows.Empty;
 
@@ -153,6 +156,19 @@ public record App : Entity
         }
 
         return this with { Languages = newLanguages };
+    }
+
+    [Pure]
+    public App UpdatePartitions<T>(T state, Func<T, AppPartitions, AppPartitions> update)
+    {
+        var newPartitions = update(state, Partitions);
+
+        if (ReferenceEquals(Partitions, newPartitions))
+        {
+            return this;
+        }
+
+        return this with { Partitions = newPartitions };
     }
 
     [Pure]

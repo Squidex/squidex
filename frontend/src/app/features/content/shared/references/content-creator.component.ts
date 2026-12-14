@@ -9,7 +9,7 @@ import { Component, computed, effect, forwardRef, inject, Injector, input, linke
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { tap } from 'rxjs';
-import { AppLanguageDto, ComponentContentsState, ContentDto, EditContentForm, editContentForm, FormErrorComponent, LanguageSelectorComponent, ModalDialogComponent, ResolveAssets, ResolveContents, SchemaDto, SchemasState, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
+import { AppLanguageDto, ComponentContentsState, ContentDto, EditContentForm, editContentForm, FormErrorComponent, LanguageSelectorComponent, ModalDialogComponent, PartitionsState, ResolveAssets, ResolveContents, SchemaDto, SchemasState, SignalSelectDirective, TooltipDirective, TranslatePipe } from '@app/shared';
 import { ContentSectionComponent } from '../forms/content-section.component';
 
 @Component({
@@ -36,6 +36,7 @@ import { ContentSectionComponent } from '../forms/content-section.component';
 export class ContentCreatorComponent {
     private readonly contentsState = inject(ComponentContentsState);
     private readonly injector = inject(Injector);
+    private readonly partitionsState = inject(PartitionsState);
     private readonly schemasState = inject(SchemasState);
     private isInitialDataLoaded = false;
 
@@ -102,7 +103,7 @@ export class ContentCreatorComponent {
 
         this.contentsState.schema = schema;
 
-        const contentForm = editContentForm(languages, schema, this.schemasState.schemaMap, { user: formContext.user }, this.injector);
+        const contentForm = editContentForm(languages, schema, this.schemasState.schemaMap, { user: formContext.user }, this.injector, this.partitionsState.partitions());
 
         formContext['languages'] = languages;
         formContext['schema'] = schema;

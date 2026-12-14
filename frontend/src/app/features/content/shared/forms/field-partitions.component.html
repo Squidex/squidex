@@ -1,0 +1,38 @@
+@for (item of partitions(); track item.key) {
+    <div class="form-group partition" attr.data-testid="partition_{{ item.key }}">
+        <sqx-field-editor
+            [comments]="comments()"
+            [displaySuffix]="item.label"
+            [form]="form()"
+            [formContext]="formContext()"
+            [formLevel]="formLevel()"
+            [formModel]="item.form"
+            [hasChatBot]="hasChatBot()"
+            [isCollapsed]="isCollapsed()"
+            [isComparing]="false"
+            [language]="language()"
+            [languages]="languages()">
+            <ng-container>
+                <button
+                    class="btn btn-sm btn-text-danger"
+                    attr.aria-label="{{ 'contents.partitionRemoveValue' | sqxTranslate }}"
+                    [disabled]="formModel().disabled()"
+                    (click)="remove(item.key)"
+                    title="i18n:contents.partitionRemoveValue"
+                    type="button">
+                    <i class="icon-bin3"></i>
+                </button>
+            </ng-container>
+        </sqx-field-editor>
+    </div>
+}
+
+@if (!formModel().disabled() && !isCollapsed()) {
+    <div class="partition-add d-flex gap-1 align-items-center">
+        <sqx-field-dimensions [partition]="partition()" [(selection)]="selection" />
+
+        <button class="btn btn-sm btn-outline-success" [disabled]="!canAdd()" (click)="add()" type="button">
+            <i class="icon-add"></i> {{ "contents.partitionAddValue" | sqxTranslate }}
+        </button>
+    </div>
+}

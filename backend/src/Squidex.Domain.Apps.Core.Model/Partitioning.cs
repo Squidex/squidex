@@ -34,8 +34,17 @@ public sealed record Partitioning
 
     public static Partitioning FromString(string? value)
     {
-        var isLanguage = string.Equals(value, Language.Key, StringComparison.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(value) || string.Equals(value, Invariant.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            return Invariant;
+        }
 
-        return isLanguage ? Language : Invariant;
+        if (string.Equals(value, Language.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            return Language;
+        }
+
+        // Any other value is the name of a custom partition of the app.
+        return new Partitioning(value);
     }
 }

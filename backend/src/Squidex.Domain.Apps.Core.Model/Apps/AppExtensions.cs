@@ -19,7 +19,25 @@ public static class AppExtensions
 
     public static PartitionResolver PartitionResolver(this App app)
     {
-        return app.Languages.ToResolver();
+        var languages = app.Languages;
+
+        if (app.Partitions.Count == 0)
+        {
+            return languages.ToResolver();
+        }
+
+        var custom = app.Partitions.ToDictionary(x => x.Key, x => new CustomPartitioning(x.Key, x.Value, languages), StringComparer.OrdinalIgnoreCase);
+
+        return partitioning =>
+        {
+            if (partitioning.Equals(Partitioning.Invariant))
+            {
+                return InvariantPartitioning.Instance;
+            }
+
+            // Unknown partitions, e.g. after a partition has been deleted, fall back to the languages.
+            return custom.GetValueOrDefault(partitioning.Key) ?? (IFieldPartitioning)languages;
+        };
     }
 
     public static string DisplayName(this App app)

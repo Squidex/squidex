@@ -1,0 +1,36 @@
+<div class="card card-body card-create mb-4">
+    <h5 class="card-title">{{ "appPartitions.add.title" | sqxTranslate }}</h5>
+
+    <form (ngSubmit)="add()">
+        <div class="row gx-2">
+            <div class="col-4">
+                <sqx-control-errors [for]="addForm.form.key" />
+                <input
+                    class="form-control"
+                    autocomplete="off"
+                    [formField]="addForm.form.key"
+                    placeholder="{{ 'appPartitions.keyPlaceholder' | sqxTranslate }}" />
+            </div>
+
+            <div class="col">
+                <sqx-control-errors [for]="addForm.form.name" />
+                <input
+                    class="form-control"
+                    autocomplete="off"
+                    [formField]="addForm.form.name"
+                    placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-success" [disabled]="addForm.hasNoKey()" type="submit">
+                    {{ "appPartitions.add" | sqxTranslate }}
+                </button>
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-text-secondary" (click)="cancel()" type="reset">{{ "common.cancel" | sqxTranslate }}</button>
+            </div>
+        </div>
+    </form>
+    <sqx-form-hint>{{ "appPartitions.add.description" | sqxTranslate }}</sqx-form-hint>
+</div>

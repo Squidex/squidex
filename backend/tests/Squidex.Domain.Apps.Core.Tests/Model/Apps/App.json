@@ -47,6 +47,36 @@
     "lastModified": "2022-12-05T11:00:23Z",
     "lastModifiedBy": "subject:63761585e06d5466c71521b3",
     "name": "My Team",
+    "partitions": {
+        "regional": {
+            "name": "Regional",
+            "dimensions": [
+                {
+                    "key": "language",
+                    "isLanguage": true,
+                    "values": []
+                },
+                {
+                    "key": "market",
+                    "name": "Market",
+                    "isLanguage": false,
+                    "values": [
+                        {
+                            "fallback": [],
+                            "key": "ch",
+                            "name": "Switzerland"
+                        },
+                        {
+                            "fallback": [
+                                "ch"
+                            ],
+                            "key": "de"
+                        }
+                    ]
+                }
+            ]
+        }
+    },
     "plan": {
         "owner": "subject:63761585e06d5466c71521b3",
         "planId": "Premium"

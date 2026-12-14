@@ -9,7 +9,7 @@ import { afterNextRender, Component, computed, ElementRef, inject, Injector, inp
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import { addFieldForm, AnyFieldDto, AppSettingsDto, createProperties, dialog, DropdownMenuComponent, EditFieldForm, editFieldForm, FieldDto, fieldTypes, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, LanguagesState, ModalDialogComponent, ModalDirective, ModalPlacementDirective, SchemaDto, SchemasState, TooltipDirective, TranslatePipe, Types, UpdateFieldDto } from '@app/shared';
+import { addFieldForm, AnyFieldDto, AppSettingsDto, createProperties, dialog, DropdownMenuComponent, EditFieldForm, editFieldForm, FieldDto, fieldTypes, FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormRowComponent, LanguagesState, ModalDialogComponent, ModalDirective, ModalPlacementDirective, PartitionsState, SchemaDto, SchemasState, TooltipDirective, TranslatePipe, Types, UpdateFieldDto } from '@app/shared';
 import { FieldFormComponent } from './forms/field-form.component';
 
 
@@ -39,6 +39,7 @@ export class FieldWizardComponent {
     private readonly injector = inject(Injector);
     private readonly schemasState = inject(SchemasState);
     protected readonly languagesState = inject(LanguagesState);
+    protected readonly partitionsState = inject(PartitionsState);
 
     /** The schema to add the field to. */
     public readonly schema = input.required<SchemaDto>();

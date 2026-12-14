@@ -212,6 +212,12 @@ public sealed class AppDto : Resource
                 resources.Url<AppLanguagesController>(x => nameof(x.GetLanguages), values));
         }
 
+        if (resources.IsAllowed(PermissionIds.AppPartitionsRead, Name, additional: permissions))
+        {
+            AddGetLink("partitions",
+                resources.Url<AppPartitionsController>(x => nameof(x.GetPartitions), values));
+        }
+
         if (resources.IsAllowed(PermissionIds.AppPlansRead, Name, additional: permissions))
         {
             AddGetLink("plans",

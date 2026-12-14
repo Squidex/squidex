@@ -169,9 +169,9 @@ public class RolesTests
         Assert.Equal(permissionCount, actual!.Permissions.Count);
     }
 
-    [InlineData("Developer", 16)]
-    [InlineData("Editor", 13)]
-    [InlineData("Reader", 12)]
+    [InlineData("Developer", 17)]
+    [InlineData("Editor", 14)]
+    [InlineData("Reader", 13)]
     [InlineData("Owner", 1)]
     [Theory]
     public void Should_add_extra_permissions_for_frontend_client(string name, int permissionCount)

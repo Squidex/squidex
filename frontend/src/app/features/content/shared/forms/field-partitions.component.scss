@@ -1,0 +1,12 @@
+@import 'mixins';
+@import 'vars';
+
+.partition {
+    border-left: 2px solid $color-border;
+    margin-top: 1rem;
+    padding-left: 1rem;
+}
+
+.partition-add {
+    margin-top: .75rem;
+}

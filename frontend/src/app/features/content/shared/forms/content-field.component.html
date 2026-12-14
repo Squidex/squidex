@@ -12,7 +12,7 @@
                         </div>
                     }
 
-                    @if (showAllControls()) {
+                    @if (showAllControls() && isLocalizable()) {
                         @for (languageItem of languages(); track languageItem; let i = $index) {
                             <div class="form-group">
                                 <sqx-field-editor
@@ -52,6 +52,21 @@
                             </ng-container>
                         </sqx-field-editor>
                     }
+
+                    @if (partition(); as partition) {
+                        <sqx-field-partitions
+                            [comments]="commentsState"
+                            [form]="form()"
+                            [formContext]="formContext()"
+                            [formLevel]="formLevel()"
+                            [formModel]="formModel()"
+                            [hasChatBot]="hasChatBot"
+                            [isCollapsed]="isCollapsed()"
+                            [language]="language()"
+                            [languages]="languages()"
+                            [partition]="partition"
+                            [showAllLanguages]="showAllControls()" />
+                    }
                 </div>
             }
         </sqx-focus-marker>
@@ -71,7 +86,7 @@
 
             @if (!compareModel.hidden()) {
                 <div class="table-items-row table-items-row-summary">
-                    @if (showAllControls()) {
+                    @if (showAllControls() && isLocalizable()) {
                         @for (languageItem of languages(); track languageItem) {
                             <div class="form-group">
                                 <sqx-field-editor

@@ -237,7 +237,7 @@ export class EditSchemaForm extends SignalForm<EditSchemaFormModel, UpdateSchema
     }
 }
 
-type AddFieldFormModel = { type: FieldType; name: string; isLocalizable: boolean };
+type AddFieldFormModel = { type: FieldType; name: string; isLocalizable: boolean; partition: string };
 
 export function addFieldForm() {
     return new AddFieldForm();
@@ -249,7 +249,7 @@ export class AddFieldForm extends SignalForm<AddFieldFormModel, AddFieldDto, Par
     });
 
     constructor() {
-        super({ type: 'String', name: '', isLocalizable: false }, path => {
+        super({ type: 'String', name: '', isLocalizable: false, partition: 'invariant' }, path => {
             maxLength(path.name, 40);
             SignalValidators.patternWithMessage(path.name, '[a-zA-Z0-9]+(\\-[a-zA-Z0-9]+)*', 'i18n:schemas.field.nameValidationMessage');
             required(path.type);
@@ -260,21 +260,24 @@ export class AddFieldForm extends SignalForm<AddFieldFormModel, AddFieldDto, Par
     protected transformLoad(value: Partial<AddFieldDto>): AddFieldFormModel {
         const { name, properties, partitioning } = value;
 
-        const isLocalizable = partitioning === 'language';
+        const isLocalizable = !!partitioning && partitioning !== 'invariant';
 
         const type =
             properties ?
             properties.fieldType :
             'String';
 
-        return { name: name ?? '', isLocalizable, type: type as FieldType };
+        const partition = partitioning || 'invariant';
+
+        return { name: name ?? '', isLocalizable, partition, type: type as FieldType };
     }
 
     protected transformSubmit(value: AddFieldFormModel) {
-        const { name, type, isLocalizable } = value;
+        const { name, type, isLocalizable, partition } = value;
 
         const properties = createProperties(type);
-        const partitioning = isLocalizable ? 'language' : 'invariant';
+        // The partition is selected if the app has custom partitions, otherwise only the checkbox is shown.
+        const partitioning = partition !== 'invariant' ? partition : (isLocalizable ? 'language' : 'invariant');
 
         return new AddFieldDto({ name, partitioning, properties });
     }

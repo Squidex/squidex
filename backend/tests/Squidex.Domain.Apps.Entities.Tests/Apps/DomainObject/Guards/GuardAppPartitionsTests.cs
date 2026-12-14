@@ -1,0 +1,208 @@
+﻿// ==========================================================================
+//  Squidex Headless CMS
+// ==========================================================================
+//  Copyright (c) Squidex UG (haftungsbeschraenkt)
+//  All rights reserved. Licensed under the MIT license.
+// ==========================================================================
+
+using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.TestHelpers;
+using Squidex.Domain.Apps.Entities.Apps.Commands;
+using Squidex.Domain.Apps.Entities.TestHelpers;
+using Squidex.Infrastructure;
+using Squidex.Infrastructure.Collections;
+using Squidex.Infrastructure.Validation;
+
+namespace Squidex.Domain.Apps.Entities.Apps.DomainObject.Guards;
+
+public class GuardAppPartitionsTests : IClassFixture<TranslationsFixture>
+{
+    private readonly App app = new App { Partitions = AppPartitions.Empty.Add("regional") };
+
+    [Fact]
+    public void CanAdd_should_throw_exception_if_key_is_null()
+    {
+        var command = new AddAppPartition();
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanAdd(command, app),
+            new ValidationError("PartitionKey is required.", "PartitionKey"));
+    }
+
+    [Fact]
+    public void CanAdd_should_throw_exception_if_key_is_not_valid()
+    {
+        var command = new AddAppPartition { PartitionKey = "invalid key" };
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanAdd(command, app),
+            new ValidationError("PartitionKey is not a valid value.", "PartitionKey"));
+    }
+
+    [Fact]
+    public void CanAdd_should_throw_exception_if_key_is_reserved()
+    {
+        var command = new AddAppPartition { PartitionKey = "language" };
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanAdd(command, app),
+            new ValidationError("Key 'language' is reserved.", "PartitionKey"));
+    }
+
+    [Fact]
+    public void CanAdd_should_throw_exception_if_key_already_exists()
+    {
+        var command = new AddAppPartition { PartitionKey = "Regional" };
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanAdd(command, app),
+            new ValidationError("Key 'Regional' has been added twice.", "PartitionKey"));
+    }
+
+    [Fact]
+    public void CanAdd_should_not_throw_exception_if_command_is_valid()
+    {
+        var command = new AddAppPartition { PartitionKey = "product", Name = "Product" };
+
+        GuardAppPartitions.CanAdd(command, app);
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_partition_not_found()
+    {
+        var command = CreateUpdate("unknown", Language(), Market());
+
+        Assert.Throws<DomainObjectNotFoundException>(() => GuardAppPartitions.CanUpdate(command, app));
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_no_dimension_is_language()
+    {
+        var command = CreateUpdate("regional", Market());
+
+        GuardAppPartitions.CanUpdate(command, app);
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_dimensions_are_not_defined()
+    {
+        var command = new UpdateAppPartition { PartitionKey = "regional", Name = "Regional" };
+
+        GuardAppPartitions.CanUpdate(command, app);
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_fallback_is_value_itself()
+    {
+        var command = CreateUpdate("regional", Language(), MarketWithFallback("ch", "ch"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Value cannot fall back to itself.", "Dimensions[1].Values[0].Fallback"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_fallback_not_found()
+    {
+        var command = CreateUpdate("regional", Language(), MarketWithFallback("ch", "us"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Dimension does not have fallback value 'us'.", "Dimensions[1].Values[0].Fallback"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_fallback_is_valid()
+    {
+        var command = CreateUpdate("regional", Language(), MarketWithFallback("ch", "de"));
+
+        GuardAppPartitions.CanUpdate(command, app);
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_two_dimensions_are_language()
+    {
+        var command = CreateUpdate("regional", Language(), Language("locale"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Only one dimension can be the language.", "Dimensions"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_dimension_key_is_used_twice()
+    {
+        var command = CreateUpdate("regional", Language(), Market(), Market());
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Key 'market' has been added twice.", "Dimensions[2].Key"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_dimension_has_no_values()
+    {
+        var command = CreateUpdate("regional", Language(), new AppPartitionDimension("market"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Values is required.", "Dimensions[1].Values"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_value_key_is_not_valid()
+    {
+        var command = CreateUpdate("regional", Language(), Market("ch", "invalid value"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Key is not a valid value.", "Dimensions[1].Values[1].Key"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_value_key_is_used_twice()
+    {
+        var command = CreateUpdate("regional", Language(), Market("ch", "CH"));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("Key 'CH' has been added twice.", "Dimensions[1].Values[1].Key"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_partition_is_valid()
+    {
+        var command = CreateUpdate("regional", Language(), Market());
+
+        GuardAppPartitions.CanUpdate(command, app);
+    }
+
+    [Fact]
+    public void CanDelete_should_throw_exception_if_partition_not_found()
+    {
+        var command = new DeleteAppPartition { PartitionKey = "unknown" };
+
+        Assert.Throws<DomainObjectNotFoundException>(() => GuardAppPartitions.CanDelete(command, app));
+    }
+
+    [Fact]
+    public void CanDelete_should_not_throw_exception_if_partition_exists()
+    {
+        var command = new DeleteAppPartition { PartitionKey = "regional" };
+
+        GuardAppPartitions.CanDelete(command, app);
+    }
+
+    private static UpdateAppPartition CreateUpdate(string key, params AppPartitionDimension[] dimensions)
+    {
+        return new UpdateAppPartition { PartitionKey = key, Dimensions = ReadonlyList.Create(dimensions) };
+    }
+
+    private static AppPartitionDimension Language(string key = "language")
+    {
+        return new AppPartitionDimension(key, IsLanguage: true);
+    }
+
+    private static AppPartitionDimension MarketWithFallback(string value, string fallback)
+    {
+        var values = ReadonlyList.Create(new AppPartitionValue(value, Fallback: ReadonlyList.Create(fallback)), new AppPartitionValue("de"));
+
+        return new AppPartitionDimension("market", Values: values);
+    }
+
+    private static AppPartitionDimension Market(params string[] values)
+    {
+        var keys = values.Length > 0 ? values : ["ch", "de"];
+
+        return new AppPartitionDimension("market", "Market", Values: keys.Select(x => new AppPartitionValue(x)).ToReadonlyList());
+    }
+}

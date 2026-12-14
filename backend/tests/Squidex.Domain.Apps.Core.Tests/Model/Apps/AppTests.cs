@@ -9,6 +9,7 @@ using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Assets;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Collections;
 
 namespace Squidex.Domain.Apps.Core.Model.Apps;
 
@@ -209,6 +210,9 @@ public class AppTests
     public void Should_deserialize_old_state()
     {
         var original = TestUtils.DefaultSerializer.Deserialize<App>(File.ReadAllText("Model/Apps/App.json"));
+
+        // Partitions have been introduced after the old state was written.
+        original = original with { Partitions = AppPartitions.Empty };
 
         var deserialized = TestUtils.DefaultSerializer.Deserialize<App>(File.ReadAllText("Model/Apps/App_Old.json"));
 

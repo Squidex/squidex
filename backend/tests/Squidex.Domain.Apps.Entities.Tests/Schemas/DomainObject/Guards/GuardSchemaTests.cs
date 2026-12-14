@@ -115,7 +115,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
                 {
                     Name = "field1",
                     Properties = new StringFieldProperties(),
-                    Partitioning = "INVALID",
+                    Partitioning = "IN VALID",
                 },
             ],
             Name = "new-schema",

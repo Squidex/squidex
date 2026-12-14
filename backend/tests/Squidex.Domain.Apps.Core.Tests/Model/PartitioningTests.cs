@@ -44,9 +44,17 @@ public class PartitioningTests
     [Fact]
     public void Should_not_consider_other_string_as_valid_partitioning()
     {
-        var partitioning = "invalid";
+        var partitioning = "invalid name";
 
         Assert.False(partitioning.IsValidPartitioning());
+    }
+
+    [Fact]
+    public void Should_consider_custom_partition_name_as_valid_partitioning()
+    {
+        var partitioning = "regional";
+
+        Assert.True(partitioning.IsValidPartitioning());
     }
 
     [Fact]

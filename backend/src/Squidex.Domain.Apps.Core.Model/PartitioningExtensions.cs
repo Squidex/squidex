@@ -5,6 +5,8 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Infrastructure;
+
 namespace Squidex.Domain.Apps.Core;
 
 public static class PartitioningExtensions
@@ -17,6 +19,6 @@ public static class PartitioningExtensions
 
     public static bool IsValidPartitioning(this string? value)
     {
-        return value == null || AllowedPartitions.Contains(value);
+        return value == null || AllowedPartitions.Contains(value) || value.IsPropertyName();
     }
 }
