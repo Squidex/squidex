@@ -28,6 +28,8 @@
   "appPartitions.keyValidationMessage": "Key can contain letters (a-z), numbers and dashes (not at the end).",
   "appPartitions.languageDimension": "Uses the languages of the app.",
   "appPartitions.loadFailed": "Failed to load partitions. Please reload.",
+  "appPartitions.master": "Is Master",
+  "appPartitions.masterHint": "Other values fall back to the master after their own fallback values.",
   "appPartitions.namePlaceholder": "Display name (optional)",
   "appPartitions.refreshTooltip": "Refresh partitions (CTRL + B)",
   "appPartitions.reloaded": "Partitions reloaded.",

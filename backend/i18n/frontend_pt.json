@@ -28,6 +28,8 @@
   "appPartitions.keyValidationMessage": "A chave pode conter letras (a-z), números e hífens (não no final).",
   "appPartitions.languageDimension": "Usa os idiomas do app.",
   "appPartitions.loadFailed": "Falha ao carregar as partições. Recarregue.",
+  "appPartitions.master": "É principal",
+  "appPartitions.masterHint": "Os outros valores recorrem ao valor principal depois dos seus próprios valores alternativos.",
   "appPartitions.namePlaceholder": "Nome de exibição (opcional)",
   "appPartitions.refreshTooltip": "Atualizar partições (CTRL + B)",
   "appPartitions.reloaded": "Partições recarregadas.",

@@ -151,8 +151,14 @@
   <data name="apps.partitions.fallbackSelf" xml:space="preserve">
     <value>Une valeur ne peut pas se replier sur elle-même.</value>
   </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>La valeur principale ne peut pas avoir de valeurs de repli.</value>
+  </data>
   <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
     <value>Une seule dimension peut être la langue.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>Une dimension ne peut avoir qu'une seule valeur principale.</value>
   </data>
   <data name="apps.partitions.reservedKey" xml:space="preserve">
     <value>La clé '{key}' est réservée.</value>

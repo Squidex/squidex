@@ -149,6 +149,7 @@ public static class GuardAppPartitions
         }
 
         var valueKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var valueMaster = false;
 
         dimension.Values.Foreach((value, index) =>
         {
@@ -172,6 +173,21 @@ public static class GuardAppPartitions
             }
 
             var fallbackPath = $"{valuePath}.{nameof(value.Fallback)}";
+
+            if (value.IsMaster)
+            {
+                if (valueMaster)
+                {
+                    e(T.Get("apps.partitions.multipleMasterValues"), $"{valuePath}.{nameof(value.IsMaster)}");
+                }
+
+                if (value.Fallback.Count > 0)
+                {
+                    e(T.Get("apps.partitions.masterValueNoFallbacks"), fallbackPath);
+                }
+
+                valueMaster = true;
+            }
 
             foreach (var fallback in value.Fallback)
             {

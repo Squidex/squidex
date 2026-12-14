@@ -151,8 +151,14 @@
   <data name="apps.partitions.fallbackSelf" xml:space="preserve">
     <value>值不能回退到自身。</value>
   </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>主值不能有回退值。</value>
+  </data>
   <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
     <value>只有一个维度可以是语言。</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>一个维度只能有一个主值。</value>
   </data>
   <data name="apps.partitions.reservedKey" xml:space="preserve">
     <value>键 '{key}' 是保留的。</value>

@@ -28,6 +28,8 @@
   "appPartitions.keyValidationMessage": "La chiave può contenere lettere (a-z), numeri e trattini (non alla fine).",
   "appPartitions.languageDimension": "Usa le lingue dell'app.",
   "appPartitions.loadFailed": "Impossibile caricare le partizioni. Ricarica.",
+  "appPartitions.master": "È principale",
+  "appPartitions.masterHint": "Gli altri valori ricadono sul valore principale dopo i propri valori di fallback.",
   "appPartitions.namePlaceholder": "Nome visualizzato (facoltativo)",
   "appPartitions.refreshTooltip": "Aggiorna partizioni (CTRL + B)",
   "appPartitions.reloaded": "Partizioni ricaricate.",

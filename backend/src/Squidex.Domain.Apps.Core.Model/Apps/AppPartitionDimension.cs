@@ -24,6 +24,7 @@ public sealed record AppPartitionDimension(string Key, string? Name = null, bool
     public IEnumerable<string> GetPriorities(string key)
     {
         var value = FindValue(key);
+        var master = Values.FirstOrDefault(x => x.IsMaster);
 
         if (value == null)
         {
@@ -35,10 +36,16 @@ public sealed record AppPartitionDimension(string Key, string? Name = null, bool
         // Like for languages, only the direct fallbacks are used.
         foreach (var fallback in value.Fallback)
         {
-            if (fallback != value.Key && HasValue(fallback))
+            if (fallback != value.Key && fallback != master?.Key && HasValue(fallback))
             {
                 yield return fallback;
             }
+        }
+
+        // The master value is used after the fallbacks, but before the wildcard.
+        if (master != null && master != value)
+        {
+            yield return master.Key;
         }
     }
 

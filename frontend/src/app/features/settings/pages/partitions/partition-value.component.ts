@@ -36,17 +36,17 @@ export class PartitionValueComponent {
     protected readonly isEditing = signal(false);
 
     protected readonly value = computed(() => {
-        return this.dimensionForm().form.values[this.index()];
-    });
-
-    protected readonly model = computed(() => {
         return this.dimensionForm().model().values[this.index()];
     });
 
-    protected readonly fallbacksNew = computed(() => {
-        const model = this.model();
+    protected readonly valueForm = computed(() => {
+        return this.dimensionForm().form.values[this.index()];
+    });
 
-        return this.dimensionForm().model().values.map(x => x.key).filter(x => x !== model?.key && !model?.fallback.includes(x));
+    protected readonly fallbacksNew = computed(() => {
+        const value = this.value();
+
+        return this.dimensionForm().model().values.filter(x => x.key !== value?.key && !x.isMaster && !value?.fallback.includes(x.key)).map(x => x.key);
     });
 
     protected readonly fallbackSelected = form(linkedSignal(() => this.fallbacksNew()[0] || ''));
@@ -57,6 +57,10 @@ export class PartitionValueComponent {
 
     protected remove() {
         this.dimensionForm().removeValue(this.index());
+    }
+
+    protected setMaster(isMaster: boolean) {
+        this.dimensionForm().setMaster(this.index(), isMaster);
     }
 
     protected addFallback() {

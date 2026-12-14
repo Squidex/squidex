@@ -114,6 +114,38 @@ public class GuardAppPartitionsTests : IClassFixture<TranslationsFixture>
     }
 
     [Fact]
+    public void CanUpdate_should_throw_exception_if_dimension_has_two_master_values()
+    {
+        var values = ReadonlyList.Create(new AppPartitionValue("ch", IsMaster: true), new AppPartitionValue("de", IsMaster: true));
+
+        var command = CreateUpdate("regional", Language(), new AppPartitionDimension("market", Values: values));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("A dimension can only have one master value.", "Dimensions[1].Values[1].IsMaster"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_master_value_has_fallbacks()
+    {
+        var values = ReadonlyList.Create(new AppPartitionValue("ch", Fallback: ReadonlyList.Create("de"), IsMaster: true), new AppPartitionValue("de"));
+
+        var command = CreateUpdate("regional", Language(), new AppPartitionDimension("market", Values: values));
+
+        ValidationAssert.Throws(() => GuardAppPartitions.CanUpdate(command, app),
+            new ValidationError("The master value cannot have fallback values.", "Dimensions[1].Values[0].Fallback"));
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_dimension_has_master_value()
+    {
+        var values = ReadonlyList.Create(new AppPartitionValue("ch", IsMaster: true), new AppPartitionValue("de", Fallback: ReadonlyList.Create("ch")));
+
+        var command = CreateUpdate("regional", Language(), new AppPartitionDimension("market", Values: values));
+
+        GuardAppPartitions.CanUpdate(command, app);
+    }
+
+    [Fact]
     public void CanUpdate_should_throw_exception_if_two_dimensions_are_language()
     {
         var command = CreateUpdate("regional", Language(), Language("locale"));

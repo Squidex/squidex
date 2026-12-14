@@ -195,6 +195,19 @@ public class CustomPartitioningTests
         Assert.Equal(["market=ch", "*"], actual.ToArray());
     }
 
+    [Fact]
+    public void Should_add_master_value_after_fallbacks()
+    {
+        var dimension = new AppPartitionDimension("market", Values: ReadonlyList.Create(
+            new AppPartitionValue("ch", IsMaster: true),
+            new AppPartitionValue("de"),
+            new AppPartitionValue("at", Fallback: ReadonlyList.Create("ch", "de"))));
+
+        Assert.Equal(["at", "de", "ch"], dimension.GetPriorities("at").ToArray());
+        Assert.Equal(["de", "ch"], dimension.GetPriorities("de").ToArray());
+        Assert.Equal(["ch"], dimension.GetPriorities("ch").ToArray());
+    }
+
     private CustomPartitioning CreatePartitioning(params string[] order)
     {
         var dimensions = new List<AppPartitionDimension>

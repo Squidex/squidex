@@ -63,6 +63,7 @@
                     "values": [
                         {
                             "fallback": [],
+                            "isMaster": true,
                             "key": "ch",
                             "name": "Switzerland"
                         },
@@ -70,6 +71,7 @@
                             "fallback": [
                                 "ch"
                             ],
+                            "isMaster": false,
                             "key": "de"
                         }
                     ]

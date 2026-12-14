@@ -28,6 +28,8 @@
   "appPartitions.keyValidationMessage": "Klucz może zawierać litery (a-z), cyfry i myślniki (nie na końcu).",
   "appPartitions.languageDimension": "Używa języków aplikacji.",
   "appPartitions.loadFailed": "Nie udało się załadować partycji. Odśwież.",
+  "appPartitions.master": "Jest główna",
+  "appPartitions.masterHint": "Inne wartości korzystają z wartości głównej po własnych wartościach zastępczych.",
   "appPartitions.namePlaceholder": "Nazwa wyświetlana (opcjonalnie)",
   "appPartitions.refreshTooltip": "Odśwież partycje (CTRL + B)",
   "appPartitions.reloaded": "Partycje przeładowane.",

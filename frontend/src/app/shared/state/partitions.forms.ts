@@ -6,7 +6,7 @@
  */
 
 import { computed } from '@angular/core';
-import { applyEach, maxLength, required } from '@angular/forms/signals';
+import { applyEach, maxLength, required, validate } from '@angular/forms/signals';
 import { SignalForm, SignalValidators } from '@app/framework';
 import { AddAppPartitionDto, AppPartitionDimensionDto, AppPartitionDto, AppPartitionValueDto, UpdateAppPartitionDto } from '../model';
 
@@ -14,8 +14,8 @@ const KEY_PATTERN = '[a-zA-Z0-9]+(\-[a-zA-Z0-9]+)*';
 
 export type AddAppPartitionFormModel = { key: string; name: string };
 
-export function addAppPartitionForm() {
-    return new AddAppPartitionForm();
+export function addAppPartitionForm(existingKeys?: () => ReadonlyArray<string>) {
+    return new AddAppPartitionForm(existingKeys);
 }
 
 export class AddAppPartitionForm extends SignalForm<AddAppPartitionFormModel, AddAppPartitionDto> {
@@ -23,12 +23,20 @@ export class AddAppPartitionForm extends SignalForm<AddAppPartitionFormModel, Ad
         return !this.model().key;
     });
 
-    constructor() {
+    constructor(existingKeys?: () => ReadonlyArray<string>) {
         super({ key: '', name: '' }, path => {
             maxLength(path.key, 40);
             maxLength(path.name, 100);
             SignalValidators.patternWithMessage(path.key, KEY_PATTERN, 'i18n:appPartitions.keyValidationMessage');
             required(path.key);
+
+            validate(path.key, ({ value }) => {
+                if (!existingKeys?.().includes(value())) {
+                    return undefined;
+                }
+
+                return { kind: 'duplicate', message: 'i18n:appPartitions.duplicateValue' };
+            });
         });
     }
 
@@ -37,7 +45,7 @@ export class AddAppPartitionForm extends SignalForm<AddAppPartitionFormModel, Ad
     }
 }
 
-export type EditAppPartitionValueFormModel = { key: string; name: string; fallback: string[] };
+export type EditAppPartitionValueFormModel = { key: string; name: string; fallback: string[]; isMaster: boolean };
 
 export type EditAppPartitionDimensionFormModel = { key: string; name: string; isLanguage: boolean; values: EditAppPartitionValueFormModel[] };
 
@@ -90,7 +98,7 @@ export class EditAppPartitionForm extends SignalForm<EditAppPartitionFormModel, 
                 key: d.key,
                 name: d.name || '',
                 isLanguage: d.isLanguage,
-                values: (d.values || []).map(v => ({ key: v.key, name: v.name || '', fallback: [...(v.fallback || [])] })),
+                values: (d.values || []).map(v => ({ key: v.key, name: v.name || '', fallback: [...(v.fallback || [])], isMaster: v.isMaster })),
             })),
         };
     }
@@ -103,7 +111,7 @@ export class EditAppPartitionForm extends SignalForm<EditAppPartitionFormModel, 
                     key: d.key,
                     name: d.name || undefined,
                     isLanguage: d.isLanguage,
-                    values: d.isLanguage ? [] : d.values.map(v => new AppPartitionValueDto({ key: v.key, name: v.name || undefined, fallback: v.fallback })),
+                    values: d.isLanguage ? [] : d.values.map(v => new AppPartitionValueDto({ key: v.key, name: v.name || undefined, fallback: v.fallback, isMaster: v.isMaster })),
                 })),
         });
     }
@@ -145,7 +153,7 @@ export class EditAppPartitionDimensionForm extends SignalForm<EditAppPartitionDi
             return false;
         }
 
-        this.model.update(x => ({ ...x, values: [...x.values, { key, name, fallback: [] }] }));
+        this.model.update(x => ({ ...x, values: [...x.values, { key, name, fallback: [], isMaster: false }] }));
         return true;
     }
 
@@ -161,9 +169,27 @@ export class EditAppPartitionDimensionForm extends SignalForm<EditAppPartitionDi
         });
     }
 
+    public setMaster(index: number, isMaster: boolean) {
+        // Like for languages, there is only one master value and it does not have fallbacks.
+        this.model.update(x => {
+            const master = x.values[index]?.key;
+
+            const values = x.values.map((v, i) => {
+                if (i === index) {
+                    return { ...v, isMaster, fallback: isMaster ? [] : v.fallback };
+                }
+
+                // The master is used after the fallbacks anyway.
+                return isMaster ? { ...v, isMaster: false, fallback: v.fallback.filter(f => f !== master) } : v;
+            });
+
+            return { ...x, values };
+        });
+    }
+
     public addFallback(valueIndex: number, fallback: string) {
         this.updateValue(valueIndex, v => {
-            if (!fallback || fallback === v.key || v.fallback.includes(fallback)) {
+            if (!fallback || fallback === v.key || v.isMaster || v.fallback.includes(fallback)) {
                 return v;
             }
 
@@ -197,7 +223,7 @@ export class EditAppPartitionDimensionForm extends SignalForm<EditAppPartitionDi
         // Fallbacks to values that have been renamed or removed in the dialog are not valid anymore.
         const keys = new Set(value.values.map(x => x.key));
 
-        const values = value.isLanguage ? [] : value.values.map(v => ({ ...v, fallback: v.fallback.filter(f => f !== v.key && keys.has(f)) }));
+        const values = value.isLanguage ? [] : value.values.map(v => ({ ...v, fallback: v.isMaster ? [] : v.fallback.filter(f => f !== v.key && keys.has(f)) }));
 
         return { ...value, values };
     }

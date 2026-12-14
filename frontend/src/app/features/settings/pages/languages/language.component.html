@@ -53,7 +53,7 @@
 
                 <div class="table-items-row-details-tab">
                     @if (isEditable() || fallbackLanguagesValue.length > 0) {
-                        <sqx-form-row for="fallback" hideError label="common.fallback" [prefix]="languageValue.iso2Code">
+                        <sqx-form-row [class]="fallbackLanguagesValue.length > 0 ? 'fallback-row-list' : ''" for="fallback" hideError label="common.fallback" [prefix]="languageValue.iso2Code">
                             @if (fallbackLanguagesValue.length > 0) {
                                 <div
                                     class="fallback-languages"

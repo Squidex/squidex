@@ -31,11 +31,7 @@
         padding: .5rem;
     }
 
-    &-label {
-        margin-top: .4rem;
-    }
-
-    &-form {
+    &-languages + &-form {
         margin-top: .5rem;
     }
 }
@@ -44,4 +40,7 @@
     &::before {
         right: 4.55rem;
     }
+}
+:host ::ng-deep .fallback-row-list > .col-form-label {
+    padding-top: 1.3rem;
 }

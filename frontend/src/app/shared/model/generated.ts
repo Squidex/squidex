@@ -16644,6 +16644,8 @@ export class AppPartitionValueDto implements IAppPartitionValueDto {
     readonly name?: string | undefined;
     /** The keys of other values of the same dimension, which are used when the value has no content. */
     readonly fallback?: string[] | undefined;
+    /** Indicates whether the value is the master value, which is used after the fallbacks of the other values. */
+    readonly isMaster!: boolean;
 
     constructor(data?: IAppPartitionValueDto) {
         if (data) {
@@ -16662,6 +16664,7 @@ export class AppPartitionValueDto implements IAppPartitionValueDto {
             for (let item of _data["fallback"])
                 (<any>this).fallback!.push(item);
         }
+        (<any>this).isMaster = _data["isMaster"];
         this.cleanup(this);
         return this;
     }
@@ -16681,6 +16684,7 @@ export class AppPartitionValueDto implements IAppPartitionValueDto {
             for (let item of this.fallback)
                 data["fallback"].push(item);
         }
+        data["isMaster"] = this.isMaster;
         this.cleanup(data);
         return data;
     }
@@ -16714,6 +16718,8 @@ export interface IAppPartitionValueDto {
     readonly name?: string | undefined;
     /** The keys of other values of the same dimension, which are used when the value has no content. */
     readonly fallback?: string[] | undefined;
+    /** Indicates whether the value is the master value, which is used after the fallbacks of the other values. */
+    readonly isMaster: boolean;
 }
 
 export class AddAppPartitionDto implements IAddAppPartitionDto {

@@ -151,8 +151,14 @@
   <data name="apps.partitions.fallbackSelf" xml:space="preserve">
     <value>Een waarde kan niet op zichzelf terugvallen.</value>
   </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>De hoofdwaarde kan geen terugvalwaarden hebben.</value>
+  </data>
   <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
     <value>Slechts één dimensie kan de taal zijn.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>Een dimensie kan maar één hoofdwaarde hebben.</value>
   </data>
   <data name="apps.partitions.reservedKey" xml:space="preserve">
     <value>De sleutel '{key}' is gereserveerd.</value>

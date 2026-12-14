@@ -1,12 +1,12 @@
-@let valueModel = model();
+@let valueModel = value();
 @if (valueModel) {
     <div class="table-items-row table-items-row-expandable">
         <div class="table-items-row-summary row gx-2 align-items-center">
-            <div class="col-3">
+            <div class="col-3" [class.value-master]="valueModel.isMaster">
                 <span class="truncate">{{ valueModel.key }}</span>
             </div>
 
-            <div class="col">
+            <div class="col" [class.value-master]="valueModel.isMaster">
                 <span class="truncate">{{ valueModel.name }}</span>
             </div>
 
@@ -35,12 +35,12 @@
         @if (isEditing()) {
             <div class="table-items-row-details">
                 <div class="table-items-row-details-tab">
-                    <sqx-form-row [for]="value().name" label="common.name" [prefix]="valueModel.key">
-                        <input class="form-control" id="{{ valueModel.key }}_name" [formField]="value().name" placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
+                    <sqx-form-row [for]="valueForm().name" label="common.name" [prefix]="valueModel.key">
+                        <input class="form-control" id="{{ valueModel.key }}_name" [formField]="valueForm().name" placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
                     </sqx-form-row>
 
-                    @if (isEditable() || valueModel.fallback.length > 0) {
-                        <sqx-form-row for="fallback" hideError label="common.fallback" [prefix]="valueModel.key">
+                    @if (!valueModel.isMaster && (isEditable() || valueModel.fallback.length > 0)) {
+                        <sqx-form-row [class]="valueModel.fallback.length > 0 ? 'fallback-row-list' : ''" for="fallback" hideError label="common.fallback" [prefix]="valueModel.key">
                             @if (valueModel.fallback.length > 0) {
                                 <div
                                     class="fallback-values"
@@ -94,6 +94,16 @@
                             }
                         </sqx-form-row>
                     }
+
+                    <sqx-form-row check for="isMaster" hint="appPartitions.masterHint" label="appPartitions.master" [prefix]="valueModel.key">
+                        <input
+                            class="form-check-input"
+                            id="{{ valueModel.key }}_isMaster"
+                            [checked]="valueModel.isMaster"
+                            [disabled]="!isEditable()"
+                            (change)="setMaster($any($event.target).checked)"
+                            type="checkbox" />
+                    </sqx-form-row>
                 </div>
             </div>
         }

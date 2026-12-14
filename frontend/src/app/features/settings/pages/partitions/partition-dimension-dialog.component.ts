@@ -5,10 +5,10 @@
  * Copyright (c) Squidex UG (haftungsbeschränkt). All rights reserved.
  */
 
-import { Component, computed, effect, input, output, untracked } from '@angular/core';
+import { Component, computed, effect, ElementRef, input, output, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { addAppPartitionForm, ControlErrorsComponent, editAppPartitionDimensionForm, EditAppPartitionDimensionFormModel, FormErrorComponent, FormHintComponent, FormRowComponent, ModalDialogComponent, TranslatePipe } from '@app/shared';
+import { addAppPartitionForm, ControlErrorsComponent, editAppPartitionDimensionForm, EditAppPartitionDimensionFormModel, FormHintComponent, FormRowComponent, ModalDialogComponent, TranslatePipe } from '@app/shared';
 import { PartitionValueComponent } from './partition-value.component';
 
 @Component({
@@ -17,7 +17,6 @@ import { PartitionValueComponent } from './partition-value.component';
     templateUrl: './partition-dimension-dialog.component.html',
     imports: [
         ControlErrorsComponent,
-        FormErrorComponent,
         FormField,
         FormHintComponent,
         FormRowComponent,
@@ -40,9 +39,11 @@ export class PartitionDimensionDialogComponent {
     /** Emits when the dialog is closed. */
     public readonly dialogClose = output();
 
-    protected readonly addValueForm = addAppPartitionForm();
+    protected readonly keyInput = viewChild<ElementRef<HTMLInputElement>>('keyInput');
 
     protected readonly dimensionForm = editAppPartitionDimensionForm();
+
+    protected readonly addValueForm = addAppPartitionForm(() => this.dimensionForm.model().values.map(x => x.key));
 
     protected readonly isNew = computed(() => {
         return !this.dimension();
@@ -60,18 +61,15 @@ export class PartitionDimensionDialogComponent {
     }
 
     protected addValue() {
-        const { key, name } = this.addValueForm.model();
+        this.addValueForm.submit(value => {
+            this.dimensionForm.addValue(value.key, value.name);
+            this.keyInput()?.nativeElement.focus();
 
-        if (this.addValueForm.form().invalid()) {
-            return;
-        }
+            return Promise.resolve(true);
+        }, { resetAfterSubmit: true });
+    }
 
-        // The key is validated by the form, but must also be unique within the dimension.
-        if (!this.dimensionForm.addValue(key, name)) {
-            this.addValueForm.setError('i18n:appPartitions.duplicateValue');
-            return;
-        }
-
+    protected cancelValue() {
         this.addValueForm.reset();
     }
 

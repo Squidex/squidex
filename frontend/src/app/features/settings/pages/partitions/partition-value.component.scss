@@ -1,6 +1,10 @@
 @import 'mixins';
 @import 'vars';
 
+.value-master {
+    font-weight: bold;
+}
+
 .fallback {
     &-values {
         background: $color-border;
@@ -20,13 +24,21 @@
         padding: .5rem;
     }
 
-    &-form {
+    &-values + &-form {
         margin-top: .5rem;
     }
 }
 
 .table-items-row-details {
-    &::before {
-        right: 4.55rem;
-    }
+    border-top: 2px solid $color-border;
+}
+
+.btn-expand.expanded::before {
+    border-bottom-color: $color-border;
+    border-width: 8px;
+    bottom: -14px;
+}
+
+:host ::ng-deep .fallback-row-list > .col-form-label {
+    padding-top: 1.3rem;
 }

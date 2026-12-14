@@ -24,6 +24,8 @@
   "appPartitions.keyValidationMessage": "De sleutel mag letters (a-z), cijfers en streepjes (niet aan het einde) bevatten.",
   "appPartitions.languageDimension": "Gebruikt de talen van de app.",
   "appPartitions.loadFailed": "Laden van partities mislukt. Herlaad de pagina.",
+  "appPartitions.master": "Is hoofdwaarde",
+  "appPartitions.masterHint": "Andere waarden vallen na hun eigen terugvalwaarden terug op de hoofdwaarde.",
   "appPartitions.namePlaceholder": "Weergavenaam (optioneel)",
   "appPartitions.refreshTooltip": "Partities vernieuwen (CTRL + B)",
   "appPartitions.reloaded": "Partities opnieuw geladen.",

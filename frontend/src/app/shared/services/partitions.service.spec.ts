@@ -212,6 +212,7 @@ describe('PartitionsService', () => {
                 isLanguage: false,
                 values: [{
                     key: `value_${key}`,
+                    isMaster: false,
                     name: `Value ${key}`,
                 }],
             }],
@@ -246,7 +247,7 @@ export function createPartition(key: string) {
                 name: `Dimension ${key}`,
                 isLanguage: false,
                 values: [
-                    new AppPartitionValueDto({ key: `value_${key}`, name: `Value ${key}` }),
+                    new AppPartitionValueDto({ key: `value_${key}`, name: `Value ${key}`, isMaster: false }),
                 ],
             }),
         ],

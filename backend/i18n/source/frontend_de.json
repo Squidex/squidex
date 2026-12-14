@@ -27,6 +27,8 @@
   "appPartitions.keyValidationMessage": "Der Schlüssel darf Buchstaben (a-z), Zahlen und Bindestriche (nicht am Ende) enthalten.",
   "appPartitions.languageDimension": "Verwendet die Sprachen der App.",
   "appPartitions.loadFailed": "Partitionen konnten nicht geladen werden. Bitte neu laden.",
+  "appPartitions.master": "Ist Hauptwert",
+  "appPartitions.masterHint": "Andere Werte fallen nach ihren eigenen Fallback-Werten auf den Hauptwert zurück.",
   "appPartitions.namePlaceholder": "Anzeigename (optional)",
   "appPartitions.refreshTooltip": "Partitionen aktualisieren (STRG + B)",
   "appPartitions.reloaded": "Partitionen neu geladen.",

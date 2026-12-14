@@ -11,7 +11,7 @@ using Squidex.Infrastructure.Collections;
 
 namespace Squidex.Domain.Apps.Core.Apps;
 
-public sealed record AppPartitionValue(string Key, string? Name = null, ReadonlyList<string>? Fallback = null)
+public sealed record AppPartitionValue(string Key, string? Name = null, ReadonlyList<string>? Fallback = null, bool IsMaster = false)
 {
     public ReadonlyList<string> Fallback { get; } = Fallback ?? [];
 }

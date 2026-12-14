@@ -24,12 +24,11 @@
 
                 @if (isEditable()) {
                     <div class="card card-body card-create mb-2">
-                        <sqx-form-error [error]="addValueForm.error()" />
-
                         <div class="row gx-2">
                             <div class="col-4">
                                 <sqx-control-errors [for]="addValueForm.form.key" />
                                 <input
+                                    #keyInput
                                     class="form-control"
                                     attr.aria-label="{{ 'appPartitions.keyPlaceholder' | sqxTranslate }}"
                                     autocomplete="off"
@@ -53,6 +52,10 @@
                                 <button class="btn btn-success" [disabled]="addValueForm.hasNoKey()" (click)="addValue()" type="button">
                                     {{ "appPartitions.addValue" | sqxTranslate }}
                                 </button>
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-text-secondary" (click)="cancelValue()" type="button">{{ "common.cancel" | sqxTranslate }}</button>
                             </div>
                         </div>
                     </div>

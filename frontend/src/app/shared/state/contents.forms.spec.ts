@@ -605,7 +605,7 @@ describe('ContentForm', () => {
             const partitions = [
                 new AppPartitionDto({
                     key: 'markets',
-                    dimensions: [new AppPartitionDimensionDto({ key: 'market', isLanguage: false, values: [new AppPartitionValueDto({ key: 'ch' })] })],
+                    dimensions: [new AppPartitionDimensionDto({ key: 'market', isLanguage: false, values: [new AppPartitionValueDto({ key: 'ch', isMaster: false })] })],
                     _links: {},
                 }),
             ];

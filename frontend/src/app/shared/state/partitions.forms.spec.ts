@@ -150,6 +150,29 @@ describe('EditAppPartitionDimensionForm', () => {
         expect(form.model().values[1].fallback).toEqual(['ch']);
     });
 
+    it('should set master and remove it from other fallbacks', () => {
+        const form = TestBed.runInInjectionContext(() => new EditAppPartitionDimensionForm());
+
+        form.load(createDimension());
+        form.setMaster(0, true);
+
+        expect(form.model().values.map(x => [x.key, x.isMaster, x.fallback])).toEqual([['ch', true, []], ['de', false, []], ['at', false, []]]);
+
+        form.setMaster(2, true);
+
+        expect(form.model().values.map(x => x.isMaster)).toEqual([false, false, true]);
+    });
+
+    it('should not add fallbacks to master', () => {
+        const form = TestBed.runInInjectionContext(() => new EditAppPartitionDimensionForm());
+
+        form.load(createDimension());
+        form.setMaster(0, true);
+        form.addFallback(0, 'de');
+
+        expect(form.model().values[0].fallback).toEqual([]);
+    });
+
     it('should remove fallback if value is removed', () => {
         const form = TestBed.runInInjectionContext(() => new EditAppPartitionDimensionForm());
 
@@ -242,8 +265,8 @@ function createPartition() {
                 name: 'Market',
                 isLanguage: false,
                 values: [
-                    new AppPartitionValueDto({ key: 'ch', name: 'Switzerland' }),
-                    new AppPartitionValueDto({ key: 'de', fallback: ['ch'] }),
+                    new AppPartitionValueDto({ key: 'ch', name: 'Switzerland', isMaster: false }),
+                    new AppPartitionValueDto({ key: 'de', fallback: ['ch'], isMaster: false }),
                 ],
             }),
         ],
@@ -257,9 +280,9 @@ function createDimension(): EditAppPartitionDimensionFormModel {
         name: 'Market',
         isLanguage: false,
         values: [
-            { key: 'ch', name: 'Switzerland', fallback: [] },
-            { key: 'de', name: '', fallback: ['ch'] },
-            { key: 'at', name: '', fallback: [] },
+            { key: 'ch', name: 'Switzerland', fallback: [], isMaster: false },
+            { key: 'de', name: '', fallback: ['ch'], isMaster: false },
+            { key: 'at', name: '', fallback: [], isMaster: false },
         ],
     };
 }

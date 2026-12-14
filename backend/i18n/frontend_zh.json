@@ -28,6 +28,8 @@
   "appPartitions.keyValidationMessage": "键可以包含字母 (a-z)、数字和连字符（不能在末尾）。",
   "appPartitions.languageDimension": "使用应用的语言。",
   "appPartitions.loadFailed": "加载分区失败，请重新加载。",
+  "appPartitions.master": "是主值",
+  "appPartitions.masterHint": "其他值在其自身回退值之后回退到主值。",
   "appPartitions.namePlaceholder": "显示名称（可选）",
   "appPartitions.refreshTooltip": "刷新分区 (CTRL + B)",
   "appPartitions.reloaded": "分区已重新加载。",

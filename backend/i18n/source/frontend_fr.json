@@ -24,6 +24,8 @@
   "appPartitions.keyValidationMessage": "La clé peut contenir des lettres (a-z), des chiffres et des tirets (pas à la fin).",
   "appPartitions.languageDimension": "Utilise les langues de l'application.",
   "appPartitions.loadFailed": "Échec du chargement des partitions. Veuillez recharger.",
+  "appPartitions.master": "Est principal",
+  "appPartitions.masterHint": "Les autres valeurs se replient sur la valeur principale après leurs propres valeurs de repli.",
   "appPartitions.namePlaceholder": "Nom d'affichage (facultatif)",
   "appPartitions.refreshTooltip": "Actualiser les partitions (CTRL + B)",
   "appPartitions.reloaded": "Partitions rechargées.",

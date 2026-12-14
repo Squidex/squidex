@@ -29,13 +29,18 @@ public sealed class AppPartitionValueDto
     /// </summary>
     public string[]? Fallback { get; set; }
 
+    /// <summary>
+    /// Indicates whether the value is the master value, which is used after the fallbacks of the other values.
+    /// </summary>
+    public bool IsMaster { get; set; }
+
     public static AppPartitionValueDto FromDomain(AppPartitionValue value)
     {
-        return new AppPartitionValueDto { Key = value.Key, Name = value.Name, Fallback = value.Fallback.ToArray() };
+        return new AppPartitionValueDto { Key = value.Key, Name = value.Name, Fallback = value.Fallback.ToArray(), IsMaster = value.IsMaster };
     }
 
     public AppPartitionValue ToDomain()
     {
-        return new AppPartitionValue(Key, Name, Fallback?.ToReadonlyList());
+        return new AppPartitionValue(Key, Name, Fallback?.ToReadonlyList(), IsMaster);
     }
 }

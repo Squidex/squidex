@@ -113,10 +113,12 @@
               Values: [
                 {
                   Key: ch,
-                  Name: Switzerland
+                  Name: Switzerland,
+                  IsMaster: false
                 },
                 {
                   Key: de,
+                  IsMaster: false,
                   Fallback: [
                     ch
                   ]
@@ -157,10 +159,12 @@
             Values: [
               {
                 Key: ch,
-                Name: Switzerland
+                Name: Switzerland,
+                IsMaster: false
               },
               {
                 Key: de,
+                IsMaster: false,
                 Fallback: [
                   ch
                 ]
