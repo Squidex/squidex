@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc;
 using NSwag.Annotations;
 using Squidex.AI;
 using Squidex.Areas.Api.Controllers.Translations.Models;
-using Squidex.Assets;
 using Squidex.Domain.Apps.Entities;
 using Squidex.Infrastructure.Commands;
 using Squidex.Shared;
@@ -25,7 +24,7 @@ namespace Squidex.Areas.Api.Controllers.Translations;
 /// </summary>
 [ApiModelValidation(true)]
 [ApiExplorerSettings(GroupName = nameof(Translations))]
-public sealed class TranslationsController(ICommandBus commandBus, IAssetStore assetStore, ITranslator translator, IChatAgent chatAgent) : ApiController(commandBus)
+public sealed class TranslationsController(ICommandBus commandBus, ITranslator translator, IChatAgent chatAgent) : ApiController(commandBus)
 {
     private static readonly byte[] LineStart = Encoding.UTF8.GetBytes("data: ");
     private static readonly byte[] LineEnd = Encoding.UTF8.GetBytes("\r\r");
@@ -34,9 +33,16 @@ public sealed class TranslationsController(ICommandBus commandBus, IAssetStore a
     [HttpGet("/ai-images/{*path}")]
     public IActionResult GetImage(string path)
     {
+        // The store is only registered when an image tool is configured.
+        var aiAssetStore = HttpContext.RequestServices.GetService<IAIAssetStore>();
+        if (aiAssetStore == null)
+        {
+            return NotFound();
+        }
+
         return new FileCallbackResult("image/webp", async (body, range, ct) =>
         {
-            await assetStore.DownloadAsync(path, body, range, ct);
+            await aiAssetStore.DownloadAsync(path, body, range, ct);
         })
         {
             ErrorAs404 = true,
