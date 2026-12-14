@@ -8,8 +8,10 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using NSwag.Annotations;
 using Squidex.AI;
+using Squidex.AI.Implementation.OpenAI;
 using Squidex.Areas.Api.Controllers.Translations.Models;
 using Squidex.Assets;
 using Squidex.Domain.Apps.Entities;
@@ -17,6 +19,7 @@ using Squidex.Infrastructure.Commands;
 using Squidex.Shared;
 using Squidex.Text.Translations;
 using Squidex.Web;
+using Squidex.Web.Services;
 
 namespace Squidex.Areas.Api.Controllers.Translations;
 
@@ -25,7 +28,8 @@ namespace Squidex.Areas.Api.Controllers.Translations;
 /// </summary>
 [ApiModelValidation(true)]
 [ApiExplorerSettings(GroupName = nameof(Translations))]
-public sealed class TranslationsController(ICommandBus commandBus, IAssetStore assetStore, ITranslator translator, IChatAgent chatAgent) : ApiController(commandBus)
+public sealed class TranslationsController(ICommandBus commandBus, IAssetStore assetStore, ITranslator translator, IChatAgent chatAgent,
+    IOptions<DallEOptions> imageOptions) : ApiController(commandBus)
 {
     private static readonly byte[] LineStart = Encoding.UTF8.GetBytes("data: ");
     private static readonly byte[] LineEnd = Encoding.UTF8.GetBytes("\r\r");
@@ -34,6 +38,12 @@ public sealed class TranslationsController(ICommandBus commandBus, IAssetStore a
     [HttpGet("/ai-images/{*path}")]
     public IActionResult GetImage(string path)
     {
+        // The asset store also contains assets, backups and diagnostics, therefore only serve generated images.
+        if (!AIImagePath.IsGeneratedImage(path, imageOptions.Value.ImagePathPattern))
+        {
+            return NotFound();
+        }
+
         return new FileCallbackResult("image/webp", async (body, range, ct) =>
         {
             await assetStore.DownloadAsync(path, body, range, ct);
