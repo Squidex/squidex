@@ -45,8 +45,8 @@ public sealed class ContentTextWalker(
             foreach (var (fieldLanguage, value) in fieldData)
             {
                 // When the text is later appended we need the current language.
-                // Keys of custom partitions also contain the other dimensions, e.g. "de;market=ch".
-                language = PartitionKey.GetLanguage(fieldLanguage);
+                // Keys of custom partitions are not languages, e.g. "language=de;market=ch".
+                language = PartitionKey.TryParse(fieldLanguage, out _) ? InvariantPartitioning.Key : fieldLanguage;
 
                 AppendField(field, value);
             }

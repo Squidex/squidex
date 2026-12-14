@@ -47,6 +47,6 @@ export class NumberValidationComponent {
     protected readonly showUnique = computed(() => {
         const field = this.field();
 
-        return Types.is(field, FieldDto) && !field.isLocalizable && this.schema().type !== 'Component';
+        return Types.is(field, FieldDto) && field.isInvariant && this.schema().type !== 'Component';
     });
 }

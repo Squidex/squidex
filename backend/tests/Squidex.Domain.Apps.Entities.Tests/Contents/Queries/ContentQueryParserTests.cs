@@ -8,13 +8,11 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Squidex.Domain.Apps.Core;
-using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.Contents.Text;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
-using Squidex.Infrastructure.Collections;
 using Squidex.Infrastructure.Json.Objects;
 using Squidex.Infrastructure.Queries;
 using Squidex.Infrastructure.Validation;
@@ -81,45 +79,6 @@ public class ContentQueryParserTests : GivenContext
         var q = await sut.ParseAsync(ApiContext, query, ct: CancellationToken);
 
         Assert.Equal("Filter: status == 'Draft'; Take: 30; Sort: lastModified Descending, id Ascending", q!.Query.ToString());
-    }
-
-    [Fact]
-    public async Task Should_resolve_custom_partitions_in_filter_if_partitions_are_requested()
-    {
-        App = App with
-        {
-            Languages = LanguagesConfig.English.Set(Language.DE),
-            Partitions = AppPartitions.Empty.Add("regional").Update("regional", null, ReadonlyList.Create(
-                    new AppPartitionDimension("language", IsLanguage: true),
-                    new AppPartitionDimension("market", Values: ReadonlyList.Create(new AppPartitionValue("ch"), new AppPartitionValue("at"))))),
-        };
-
-        Schema = Schema.AddString(3, "title", new Partitioning("regional"));
-
-        var query = Q.Empty.WithODataQuery("$filter=data/title/de eq 'Hello'");
-
-        var q = await sut.ParseAsync(ApiContext.Clone(b => b.WithPartitions(["market=ch"])), query, Schema, CancellationToken);
-
-        Assert.Equal("Filter: ((exists(data.title.de;market=ch) && data.title.de;market=ch == 'Hello') || (exists(data.title.de) && data.title.de == 'Hello' && !(exists(data.title.de;market=ch))) || (exists(data.title.market=ch) && data.title.market=ch == 'Hello' && !(exists(data.title.de;market=ch)) && !(exists(data.title.de))) || (exists(data.title.*) && data.title.* == 'Hello' && !(exists(data.title.de;market=ch)) && !(exists(data.title.de)) && !(exists(data.title.market=ch)))); Take: 30; Sort: lastModified Descending, id Ascending", q!.Query.ToString());
-    }
-
-    [Fact]
-    public async Task Should_not_resolve_custom_partitions_in_filter_if_partitions_are_not_requested()
-    {
-        App = App with
-        {
-            Partitions = AppPartitions.Empty.Add("regional").Update("regional", null, ReadonlyList.Create(
-                    new AppPartitionDimension("language", IsLanguage: true),
-                    new AppPartitionDimension("market", Values: ReadonlyList.Create(new AppPartitionValue("ch"), new AppPartitionValue("at"))))),
-        };
-
-        Schema = Schema.AddString(3, "title", new Partitioning("regional"));
-
-        var query = Q.Empty.WithODataQuery("$filter=data/title/en eq 'Hello'");
-
-        var q = await sut.ParseAsync(ApiContext, query, Schema, CancellationToken);
-
-        Assert.Equal("Filter: data.title.en == 'Hello'; Take: 30; Sort: lastModified Descending, id Ascending", q!.Query.ToString());
     }
 
     [Fact]

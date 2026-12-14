@@ -148,7 +148,7 @@ public static class JsonSchemaExtensions
 
                 if (partitioning is CustomPartitioning)
                 {
-                    // Custom partitions have additional keys for the dimension values, e.g. "de;market=ch".
+                    // Custom partitions have additional keys for the dimension values, e.g. "language=de;market=ch".
                     actual.AdditionalPropertiesSchema =
                         JsonTypeVisitor.BuildProperty(
                             field, components, schema,

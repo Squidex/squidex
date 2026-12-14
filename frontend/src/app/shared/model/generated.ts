@@ -3340,7 +3340,7 @@ export class FieldDto extends ResourceDto implements IFieldDto {
     }
 
     public get isLocalizable() {
-        return this.compute('isLocalizable', () => this.partitioning !== 'invariant');
+        return this.compute('isLocalizable', () => this.partitioning === 'language');
     }
 
     public get isCustomPartitioned() {

@@ -132,43 +132,33 @@ export class PartitionsState extends State<Snapshot> {
 
 export const PARTITION_WILDCARD = '*';
 
-export function formatPartitionKey(language: string | null, dimensions: Record<string, string | null | undefined>) {
-    const parts: string[] = [];
-
-    if (language) {
-        parts.push(language);
-    }
-
-    // The other dimensions are sorted by key and wildcards are omitted, like in the backend.
+export function formatPartitionKey(dimensions: Record<string, string | null | undefined>) {
+    // The dimensions are sorted by key and wildcards are omitted, like in the backend.
     const keys = Object.keys(dimensions).filter(x => !!dimensions[x]).sort(compareOrdinalIgnoreCase);
 
-    for (const key of keys) {
-        parts.push(`${key}=${dimensions[key]}`);
+    if (keys.length === 0) {
+        return PARTITION_WILDCARD;
     }
 
-    return parts.length > 0 ? parts.join(';') : PARTITION_WILDCARD;
+    return keys.map(key => `${key}=${dimensions[key]}`).join(';');
 }
 
 export function parsePartitionKey(key: string) {
     const dimensions: Record<string, string> = {};
 
-    let language: string | null = null;
-
     if (key === PARTITION_WILDCARD) {
-        return { language, dimensions };
+        return dimensions;
     }
 
     for (const part of key.split(';')) {
         const separator = part.indexOf('=');
 
-        if (separator < 0) {
-            language = part;
-        } else {
+        if (separator > 0) {
             dimensions[part.substring(0, separator)] = part.substring(separator + 1);
         }
     }
 
-    return { language, dimensions };
+    return dimensions;
 }
 
 function compareOrdinalIgnoreCase(lhs: string, rhs: string) {

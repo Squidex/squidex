@@ -11,7 +11,7 @@ import { SignalForm, Types } from '@app/framework';
 import { AppLanguageDto, FieldDto, SchemaDto, TableField } from '../model';
 import { ContentRules } from './contents.form-rules';
 import { contentTranslationStatus, FieldSection, FormGlobals, groupFields, PartitionConfig } from './contents.forms-helpers';
-import { FieldForm, withNullPartitions } from './contents.forms-model';
+import { FieldForm } from './contents.forms-model';
 import { ContentSchemaBuilder, toErrors } from './contents.forms-schema';
 import { ContentValues, sanitizeValue } from './contents.forms-values';
 import { FieldsValidators } from './contents.forms.visitors';
@@ -69,7 +69,7 @@ export class PatchContentForm extends SignalForm<Record<string, any>, any> {
         for (const field of this.editableFields) {
             const fieldValue = sanitizeValue(value[field.name]);
 
-            if (field.isLocalizable) {
+            if (!field.isInvariant) {
                 request[field.name] = { [this.language.iso2Code]: fieldValue };
             } else {
                 request[field.name] = { iv: fieldValue };
@@ -162,11 +162,11 @@ export class EditContentForm extends SignalForm<any, any> {
     }
 
     public hasChanged() {
-        return !Types.equals(this.cleanup(this.initialData), this.cleanup(this.model()), true);
+        return !Types.equals(this.initialData, this.model(), true);
     }
 
     public hasChanges(changes: any) {
-        return !Types.equals(this.cleanup(this.initialData), this.cleanup(changes), true);
+        return !Types.equals(this.initialData, changes, true);
     }
 
     public load(value: any, isInitial?: boolean) {
@@ -186,23 +186,7 @@ export class EditContentForm extends SignalForm<any, any> {
     }
 
     protected transformSubmit(value: any) {
-        return sanitizeValue(this.cleanup(value));
-    }
-
-    private cleanup(data: any) {
-        if (!Types.isObject(data)) {
-            return data;
-        }
-
-        const result: Record<string, any> = { ...data };
-
-        for (const field of this.schema.fields) {
-            if (field.isCustomPartitioned && result[field.name]) {
-                result[field.name] = withNullPartitions(field, result[field.name]);
-            }
-        }
-
-        return result;
+        return sanitizeValue(value);
     }
 
     protected onSubmitted() {

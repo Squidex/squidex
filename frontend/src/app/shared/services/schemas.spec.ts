@@ -145,6 +145,12 @@ describe('FieldDto', () => {
         expect(field.isLocalizable).toBeTruthy();
     });
 
+    it('should not return localizable if partitioning is custom', () => {
+        const field = createField({ properties: createProperties('Assets'), partitioning: 'regional' });
+
+        expect(field.isLocalizable).toBeFalsy();
+    });
+
     it('should not return localizable if partitioning is invariant', () => {
         const field = createField({ properties: createProperties('Assets'), partitioning: 'invariant' });
 

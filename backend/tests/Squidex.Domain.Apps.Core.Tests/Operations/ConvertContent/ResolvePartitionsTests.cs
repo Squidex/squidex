@@ -44,47 +44,87 @@ public class ResolvePartitionsTests
     }
 
     [Fact]
-    public void Should_resolve_most_specific_value_per_language()
+    public void Should_resolve_most_specific_value()
     {
         var source =
             new ContentData()
                 .AddField("regional",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "de")
-                        .AddLocalized("de;market=ch", "de-ch")
-                        .AddLocalized("market=at", "at"));
+                        .AddLocalized("*", "all")
+                        .AddLocalized("language=de", "de")
+                        .AddLocalized("language=de;market=ch", "de-ch")
+                        .AddLocalized("market=ch", "ch"));
 
-        var actual = Convert(source, "ch");
+        var actual = Convert(source, ("language", "de"), ("market", "ch"));
 
         var expected =
             new ContentData()
                 .AddField("regional",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "de-ch"));
+                        .AddInvariant("de-ch"));
 
         Assert.Equal(expected, actual);
     }
 
     [Fact]
-    public void Should_prefer_language_over_other_dimensions()
+    public void Should_prefer_first_dimension()
     {
         var source =
             new ContentData()
                 .AddField("regional",
                     new ContentFieldData()
-                        .AddLocalized("de", "de")
+                        .AddLocalized("language=de", "de")
                         .AddLocalized("market=at", "at"));
 
-        var actual = Convert(source, "at");
+        var actual = Convert(source, ("language", "de"), ("market", "at"));
 
         var expected =
             new ContentData()
                 .AddField("regional",
                     new ContentFieldData()
-                        .AddLocalized("en", "at")
-                        .AddLocalized("de", "de"));
+                        .AddInvariant("de"));
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Should_use_master_language_as_fallback()
+    {
+        var source =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData()
+                        .AddLocalized("*", "all")
+                        .AddLocalized("language=en", "en"));
+
+        var actual = Convert(source, ("language", "de"));
+
+        var expected =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData()
+                        .AddInvariant("en"));
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Should_use_fallback_of_dimension_value()
+    {
+        var source =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData()
+                        .AddLocalized("language=de", "de")
+                        .AddLocalized("language=de;market=ch", "de-ch"));
+
+        var actual = Convert(source, ("language", "de"), ("market", "at"));
+
+        var expected =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData()
+                        .AddInvariant("de-ch"));
 
         Assert.Equal(expected, actual);
     }
@@ -97,45 +137,21 @@ public class ResolvePartitionsTests
                 .AddField("regional",
                     new ContentFieldData()
                         .AddLocalized("*", "all")
-                        .AddLocalized("en", "en"));
+                        .AddLocalized("language=de", "de"));
 
-        var actual = Convert(source, null);
-
-        var expected =
-            new ContentData()
-                .AddField("regional",
-                    new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "all"));
-
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
-    public void Should_use_fallback_of_dimension_value()
-    {
-        var source =
-            new ContentData()
-                .AddField("regional",
-                    new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "de")
-                        .AddLocalized("de;market=ch", "de-ch"));
-
-        var actual = Convert(source, "at");
+        var actual = Convert(source);
 
         var expected =
             new ContentData()
                 .AddField("regional",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "de-ch"));
+                        .AddInvariant("all"));
 
         Assert.Equal(expected, actual);
     }
 
     [Fact]
-    public void Should_resolve_to_invariant_value_if_partition_has_no_language()
+    public void Should_resolve_value_if_partition_has_no_language()
     {
         var source =
             new ContentData()
@@ -144,7 +160,7 @@ public class ResolvePartitionsTests
                         .AddLocalized("*", "all")
                         .AddLocalized("market=ch", "ch"));
 
-        var actual = Convert(source, "ch");
+        var actual = Convert(source, ("market", "ch"));
 
         var expected =
             new ContentData()
@@ -165,22 +181,15 @@ public class ResolvePartitionsTests
                         .AddLocalized("en", "en")
                         .AddLocalized("de", "de"));
 
-        var actual = Convert(source, "ch");
+        var actual = Convert(source, ("market", "ch"));
 
         Assert.Equal(source, actual);
     }
 
-    private ContentData Convert(ContentData source, string? market)
+    private ContentData Convert(ContentData source, params (string Key, string Value)[] coordinate)
     {
-        var coordinate = new Dictionary<string, string>();
-
-        if (market != null)
-        {
-            coordinate["market"] = market;
-        }
-
         return new ContentConverter(ResolvedComponents.Empty, schema)
-            .Add(new ResolvePartitions(partitionResolver, coordinate))
+            .Add(new ResolvePartitions(partitionResolver, coordinate.ToDictionary(x => x.Key, x => x.Value)))
             .Convert(source);
     }
 }

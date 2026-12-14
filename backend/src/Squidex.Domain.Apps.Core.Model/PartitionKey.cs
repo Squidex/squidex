@@ -6,26 +6,99 @@
 // ==========================================================================
 
 using System.Text;
+using Squidex.Infrastructure.Collections;
 
 namespace Squidex.Domain.Apps.Core;
 
-public static class PartitionKey
+public readonly record struct PartitionKey
 {
-    public const string Wildcard = "*";
     private const char PartSeparator = ';';
     private const char ValueSeparator = '=';
+    private const string WildcardText = "*";
 
-    // The language is written first without a name, the other dimensions are sorted by name, wildcards are omitted.
-    public static string Format(string? language, IEnumerable<KeyValuePair<string, string>> dimensions)
+    // The default value has no dimensions and is therefore the wildcard.
+    public static readonly PartitionKey Wildcard;
+
+    private readonly ReadonlyList<KeyValuePair<string, string>>? dimensions;
+    private readonly string? text;
+
+    public IReadOnlyList<KeyValuePair<string, string>> Dimensions
+    {
+        get => dimensions ?? ReadonlyList.Empty<KeyValuePair<string, string>>();
+    }
+
+    public bool IsWildcard
+    {
+        get => dimensions == null;
+    }
+
+    public PartitionKey(IEnumerable<KeyValuePair<string, string>> dimensions)
+    {
+        // The dimensions are sorted by name and wildcards are omitted, so that each combination has exactly one key.
+        var sorted =
+            dimensions
+                .Where(x => !string.IsNullOrEmpty(x.Value))
+                .OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                .ToReadonlyList();
+
+        if (sorted.Count == 0)
+        {
+            this.dimensions = null;
+            text = null;
+            return;
+        }
+
+        this.dimensions = sorted;
+        text = Format(sorted);
+    }
+
+    public static bool TryParse(string? value, out PartitionKey result)
+    {
+        result = Wildcard;
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        if (value == WildcardText)
+        {
+            return true;
+        }
+
+        var parsed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var part in value.Split(PartSeparator))
+        {
+            var separator = part.IndexOf(ValueSeparator, StringComparison.Ordinal);
+            if (separator <= 0)
+            {
+                return false;
+            }
+
+            var name = part[..separator];
+            var dimensionValue = part[(separator + 1)..];
+
+            if (dimensionValue.Length == 0 || !parsed.TryAdd(name, dimensionValue))
+            {
+                return false;
+            }
+        }
+
+        result = new PartitionKey(parsed);
+        return true;
+    }
+
+    public override string ToString()
+    {
+        return text ?? WildcardText;
+    }
+
+    private static string Format(IEnumerable<KeyValuePair<string, string>> dimensions)
     {
         var sb = new StringBuilder();
 
-        if (!string.IsNullOrEmpty(language))
-        {
-            sb.Append(language);
-        }
-
-        foreach (var (name, value) in dimensions.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase))
+        foreach (var (name, value) in dimensions)
         {
             if (sb.Length > 0)
             {
@@ -37,76 +110,6 @@ public static class PartitionKey
             sb.Append(value);
         }
 
-        if (sb.Length == 0)
-        {
-            return Wildcard;
-        }
-
         return sb.ToString();
-    }
-
-    public static bool TryParse(string? key, out string? language, out Dictionary<string, string> dimensions)
-    {
-        language = null;
-        dimensions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        if (string.IsNullOrWhiteSpace(key))
-        {
-            return false;
-        }
-
-        if (key == Wildcard)
-        {
-            return true;
-        }
-
-        var parts = key.Split(PartSeparator);
-
-        for (var i = 0; i < parts.Length; i++)
-        {
-            var part = parts[i];
-
-            if (part.Length == 0)
-            {
-                return false;
-            }
-
-            var separator = part.IndexOf(ValueSeparator, StringComparison.Ordinal);
-            if (separator < 0)
-            {
-                // Only the first part can be the language.
-                if (i > 0)
-                {
-                    return false;
-                }
-
-                language = part;
-                continue;
-            }
-
-            var name = part[..separator];
-            var value = part[(separator + 1)..];
-
-            if (name.Length == 0 || value.Length == 0 || !dimensions.TryAdd(name, value))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    public static string GetLanguage(string key)
-    {
-        var separator = key.IndexOf(PartSeparator, StringComparison.Ordinal);
-
-        var first = separator < 0 ? key : key[..separator];
-
-        if (first == Wildcard || first.Contains(ValueSeparator, StringComparison.Ordinal))
-        {
-            return InvariantPartitioning.Key;
-        }
-
-        return first;
     }
 }

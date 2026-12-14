@@ -1,5 +1,5 @@
 <div class="d-flex gap-1">
-    @if (formModel().isLocalizable && languages().length > 1) {
+    @if (formModel().field.isLocalizable && languages().length > 1) {
         @if (!formModel().field.properties.isComplexUI) {
             <button class="btn btn-sm btn-outline-secondary no-focus-shadow" (click)="toggleShowAllControls()" type="button">
                 @if (showAllControls()) {

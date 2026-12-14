@@ -549,12 +549,12 @@ describe('ContentForm', () => {
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
             ]);
 
-            contentForm.load({ field5: { en: 'EN', 'de;market=ch': 'DE-CH', 'market=at': 'AT' } }, true);
+            contentForm.load({ field5: { 'language=en': 'EN', 'language=de;market=ch': 'DE-CH', 'market=at': 'AT' } }, true);
 
             const field = contentForm.get('field5')! as FieldForm;
 
-            expect(field.isLocalizable).toBe(false);
-            expect(field.customPartitionKeys()).toEqual(['en', 'de;market=ch', 'market=at']);
+            expect(field.field.isLocalizable).toBe(false);
+            expect(field.customPartitionKeys()).toEqual(['language=en', 'language=de;market=ch', 'market=at']);
             expect(field.getPartition('market=at').value()).toEqual('AT');
         });
 
@@ -586,15 +586,15 @@ describe('ContentForm', () => {
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
             ]);
 
-            contentForm.load({ field5: { de: 'DE' } }, true);
+            contentForm.load({ field5: { 'language=de': 'DE' } }, true);
 
             const field = contentForm.get('field5')! as FieldForm;
 
             field.addPartition('market=ch');
 
-            expect(field.customPartitionKeys()).toEqual(['de', 'market=ch']);
+            expect(field.customPartitionKeys()).toEqual(['language=de', 'market=ch']);
             expect(contentForm.hasChanged()).toBeTruthy();
-            expect(contentForm.getValue().field5).toEqual({ de: 'DE', 'market=ch': null });
+            expect(contentForm.getValue().field5).toEqual({ 'language=de': 'DE', 'market=ch': null });
         });
 
         it('should load null custom partition', () => {
@@ -602,16 +602,16 @@ describe('ContentForm', () => {
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
             ]);
 
-            contentForm.load({ field5: { de: 'DE', 'market=ch': null } }, true);
+            contentForm.load({ field5: { 'language=de': 'DE', 'market=ch': null } }, true);
 
             const field = contentForm.get('field5')! as FieldForm;
 
-            expect(field.customPartitionKeys()).toEqual(['de', 'market=ch']);
+            expect(field.customPartitionKeys()).toEqual(['language=de', 'market=ch']);
             expect(contentForm.hasChanged()).toBeFalsy();
-            expect(contentForm.getValue().field5).toEqual({ de: 'DE', 'market=ch': null });
+            expect(contentForm.getValue().field5).toEqual({ 'language=de': 'DE', 'market=ch': null });
         });
 
-        it('should add language key as custom partition', () => {
+        it('should add language dimension as custom partition', () => {
             const contentForm = createForm([
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
             ]);
@@ -620,9 +620,9 @@ describe('ContentForm', () => {
 
             const field = contentForm.get('field5')! as FieldForm;
 
-            field.addPartition('de');
+            field.addPartition('language=de');
 
-            expect(field.customPartitionKeys()).toEqual(['de']);
+            expect(field.customPartitionKeys()).toEqual(['language=de']);
         });
 
         it('should remove custom partition', () => {
@@ -630,15 +630,15 @@ describe('ContentForm', () => {
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
             ]);
 
-            contentForm.load({ field5: { 'de': 'DE', 'market=ch': 'CH' } }, true);
+            contentForm.load({ field5: { 'language=de': 'DE', 'market=ch': 'CH' } }, true);
 
             const field = contentForm.get('field5')! as FieldForm;
 
             field.removePartition('market=ch');
 
-            expect(field.customPartitionKeys()).toEqual(['de']);
+            expect(field.customPartitionKeys()).toEqual(['language=de']);
             expect(contentForm.hasChanged()).toBeTruthy();
-            expect(contentForm.getValue().field5).toEqual({ de: 'DE' });
+            expect(contentForm.getValue().field5).toEqual({ 'language=de': 'DE' });
         });
 
         it('should remove and add wildcard', () => {

@@ -10,6 +10,7 @@ import { FieldTree } from '@angular/forms/signals';
 import { Types } from '@app/framework';
 import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, LanguageDto } from '../model';
 import { AbstractContentForm, AnyFieldDto, ControlArgs, FieldSection, fieldTranslationStatus, groupFields } from './contents.forms-helpers';
+import { PARTITION_WILDCARD } from './partitions.state';
 
 export class FieldForm extends AbstractContentForm<FieldDto> {
     private readonly partitions: { [partition: string]: FieldItemForm } = {};
@@ -29,20 +30,15 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
         const value = this.value();
 
         return Types.isObject(value) ? Object.keys(value) : [];
-    });
+    }, { equal: (lhs, rhs) => lhs.length === rhs.length && lhs.every((x, i) => x === rhs[i]) });
 
     private readonly currentPartitions = computed(() => {
         if (!this.field.isCustomPartitioned) {
             return Object.values(this.partitions);
         }
 
-        // Building the forms does not change the model, but creates signals.
-        return this.customPartitionKeys().map(key => untracked(() => this.getPartition(key)));
+        return this.customPartitionKeys().map(key => this.getCustomPartition(key));
     });
-
-    public get isLocalizable() {
-        return this.globals.partitions.isLocalizable(this.field);
-    }
 
     public readonly hasChanges = computed(() => {
         const initial = this.initialValue();
@@ -50,7 +46,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
             return false;
         }
 
-        return !Types.equals(withNullPartitions(this.field, initial.value), withNullPartitions(this.field, this.value()));
+        return !Types.equals(initial.value, this.value());
     });
 
     public get initialHash() {
@@ -93,7 +89,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
 
     public get(language: string | LanguageDto | AppLanguageDto) {
         if (this.field.isCustomPartitioned) {
-            return this.customPartitionKeys().includes('*') ? untracked(() => this.getPartition('*')) : undefined;
+            return this.customPartitionKeys().includes(PARTITION_WILDCARD) ? this.getCustomPartition(PARTITION_WILDCARD) : undefined;
         } else if (this.field.isLocalizable) {
             return this.partitions[(language as any)['iso2Code'] || language];
         } else {
@@ -116,6 +112,11 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
 
         this.partitions[key] = result;
         return result;
+    }
+
+    private getCustomPartition(key: string) {
+        // Building the form does not change the model, but creates signals.
+        return untracked(() => this.getPartition(key));
     }
 
     public addPartition(key: string) {
@@ -305,19 +306,4 @@ export function buildForm(args: ControlArgs, form: FieldTree<any>): FieldItemFor
         default:
             return new FieldValueForm(args, form);
     }
-}
-
-export function withNullPartitions(field: FieldDto, value: any) {
-    if (!field.isCustomPartitioned || !Types.isObject(value)) {
-        return value;
-    }
-
-    const result: Record<string, any> = {};
-
-    for (const [key, partitionValue] of Object.entries(value)) {
-        // Empty custom partitions are saved as null, because undefined values would be dropped.
-        result[key] = Types.isUndefined(partitionValue) ? null : partitionValue;
-    }
-
-    return result;
 }

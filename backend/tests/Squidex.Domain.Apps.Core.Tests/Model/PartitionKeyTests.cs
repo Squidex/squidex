@@ -1,4 +1,4 @@
-﻿// ==========================================================================
+// ==========================================================================
 //  Squidex Headless CMS
 // ==========================================================================
 //  Copyright (c) Squidex UG (haftungsbeschraenkt)
@@ -10,86 +10,115 @@ namespace Squidex.Domain.Apps.Core.Model;
 public class PartitionKeyTests
 {
     [Fact]
-    public void Should_format_language_first_and_sort_dimensions_by_name()
+    public void Should_format_dimensions_sorted_by_name()
     {
-        var actual = PartitionKey.Format("de", new Dictionary<string, string>
+        var sut = new PartitionKey(new Dictionary<string, string>
         {
             ["product"] = "pro",
             ["market"] = "ch",
+            ["language"] = "de",
         });
 
-        Assert.Equal("de;market=ch;product=pro", actual);
+        Assert.Equal("language=de;market=ch;product=pro", sut.ToString());
+        Assert.False(sut.IsWildcard);
     }
 
     [Fact]
-    public void Should_format_wildcard_if_nothing_is_set()
+    public void Should_omit_dimensions_without_value()
     {
-        var actual = PartitionKey.Format(null, []);
+        var sut = new PartitionKey(new Dictionary<string, string>
+        {
+            ["market"] = string.Empty,
+            ["product"] = "pro",
+        });
 
-        Assert.Equal(PartitionKey.Wildcard, actual);
+        Assert.Equal("product=pro", sut.ToString());
     }
 
     [Fact]
-    public void Should_format_language_only()
+    public void Should_be_wildcard_if_nothing_is_set()
     {
-        var actual = PartitionKey.Format("de", []);
+        var sut = new PartitionKey([]);
 
-        Assert.Equal("de", actual);
+        Assert.Equal("*", sut.ToString());
+        Assert.True(sut.IsWildcard);
+        Assert.Equal(PartitionKey.Wildcard, sut);
     }
 
     [Fact]
-    public void Should_format_dimensions_without_language()
+    public void Should_be_wildcard_by_default()
     {
-        var actual = PartitionKey.Format(null, new Dictionary<string, string> { ["market"] = "ch" });
+        var sut = default(PartitionKey);
 
-        Assert.Equal("market=ch", actual);
+        Assert.Equal("*", sut.ToString());
+        Assert.True(sut.IsWildcard);
+        Assert.Empty(sut.Dimensions);
     }
 
     [Fact]
-    public void Should_parse_key_with_language_and_dimensions()
+    public void Should_parse_key_with_dimensions()
     {
-        var isValid = PartitionKey.TryParse("de;market=ch;product=pro", out var language, out var dimensions);
+        var isValid = PartitionKey.TryParse("language=de;market=ch;product=pro", out var sut);
 
         Assert.True(isValid);
-        Assert.Equal("de", language);
-        Assert.Equal("ch", dimensions["market"]);
-        Assert.Equal("pro", dimensions["product"]);
+        Assert.Equal("language=de;market=ch;product=pro", sut.ToString());
+        Assert.Equal(["language", "market", "product"], sut.Dimensions.Select(x => x.Key).ToArray());
+        Assert.Equal(["de", "ch", "pro"], sut.Dimensions.Select(x => x.Value).ToArray());
+    }
+
+    [Fact]
+    public void Should_sort_dimensions_when_parsing()
+    {
+        var isValid = PartitionKey.TryParse("market=ch;language=de", out var sut);
+
+        Assert.True(isValid);
+        Assert.Equal("language=de;market=ch", sut.ToString());
     }
 
     [Fact]
     public void Should_parse_wildcard()
     {
-        var isValid = PartitionKey.TryParse("*", out var language, out var dimensions);
+        var isValid = PartitionKey.TryParse("*", out var sut);
 
         Assert.True(isValid);
-        Assert.Null(language);
-        Assert.Empty(dimensions);
+        Assert.True(sut.IsWildcard);
     }
 
     [Theory]
     [InlineData("")]
-    [InlineData("market=ch;de")]
-    [InlineData("de;;market=ch")]
-    [InlineData("de;market=")]
-    [InlineData("de;=ch")]
-    [InlineData("de;market=ch;market=de")]
+    [InlineData("de")]
+    [InlineData("iv")]
+    [InlineData("de;market=ch")]
+    [InlineData("language=de;;market=ch")]
+    [InlineData("market=")]
+    [InlineData("=ch")]
+    [InlineData("market=ch;market=de")]
+    [InlineData("market=ch;Market=de")]
     public void Should_not_parse_invalid_key(string key)
     {
-        var isValid = PartitionKey.TryParse(key, out _, out _);
+        var isValid = PartitionKey.TryParse(key, out _);
 
         Assert.False(isValid);
     }
 
-    [Theory]
-    [InlineData("de", "de")]
-    [InlineData("de;market=ch", "de")]
-    [InlineData("market=ch", "iv")]
-    [InlineData("*", "iv")]
-    [InlineData("iv", "iv")]
-    public void Should_get_language_from_key(string key, string expected)
+    [Fact]
+    public void Should_be_equal_if_dimensions_are_equal()
     {
-        var actual = PartitionKey.GetLanguage(key);
+        var lhs = new PartitionKey(new Dictionary<string, string> { ["market"] = "ch", ["language"] = "de" });
+        var rhs = new PartitionKey(new Dictionary<string, string> { ["language"] = "de", ["market"] = "ch" });
 
-        Assert.Equal(expected, actual);
+        Assert.Equal(lhs, rhs);
+        Assert.True(lhs == rhs);
+        Assert.Equal(lhs.GetHashCode(), rhs.GetHashCode());
+    }
+
+    [Fact]
+    public void Should_not_be_equal_if_dimensions_are_different()
+    {
+        var lhs = new PartitionKey(new Dictionary<string, string> { ["market"] = "ch" });
+        var rhs = new PartitionKey(new Dictionary<string, string> { ["market"] = "de" });
+
+        Assert.NotEqual(lhs, rhs);
+        Assert.True(lhs != rhs);
     }
 }

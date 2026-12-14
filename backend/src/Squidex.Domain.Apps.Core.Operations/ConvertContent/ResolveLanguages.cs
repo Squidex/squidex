@@ -18,8 +18,6 @@ public sealed class ResolveLanguages : IContentFieldConverter
 
     public bool ResolveFallback { get; init; }
 
-    public PartitionResolver? CustomPartitions { get; init; }
-
     public HashSet<string>? FieldNames { get; init; }
 
     public ResolveLanguages(LanguagesConfig languages, params Language[] filteredLanguages)
@@ -56,13 +54,7 @@ public sealed class ResolveLanguages : IContentFieldConverter
 
         if (!field.Partitioning.Equals(Partitioning.Language))
         {
-            var partitioning = CustomPartitions?.Invoke(field.Partitioning);
-
-            // Resolved custom partitions only have the shape of a localized field, if they contain the language.
-            if (partitioning is null or InvariantPartitioning or CustomPartitioning { HasLanguage: false })
-            {
-                return source;
-            }
+            return source;
         }
 
         if (ResolveFallback)

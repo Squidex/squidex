@@ -5,10 +5,12 @@
  * Copyright (c) Squidex UG (haftungsbeschränkt). All rights reserved.
  */
 
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { AppLanguageDto, AppPartitionDto } from '@app/shared';
 
-export type PartitionSelection = Readonly<{ language: string; dimensions: Readonly<Record<string, string>> }>;
+export type PartitionSelection = Readonly<Record<string, string>>;
+
+type DimensionOption = Readonly<{ key: string; name: string; values: ReadonlyArray<{ key: string; name: string }> }>;
 
 @Component({
     selector: 'sqx-field-dimensions',
@@ -25,21 +27,41 @@ export class FieldDimensionsComponent {
     /** The selected dimension values. Dimensions without a value are wildcards. */
     public readonly selection = model.required<PartitionSelection>();
 
-    protected changeLanguage(language: string) {
-        this.selection.update(x => ({ ...x, language }));
-    }
+    protected readonly dimensions = computed<ReadonlyArray<DimensionOption>>(() => {
+        const languages = this.languages();
 
-    protected changeDimension(key: string, value: string) {
-        this.selection.update(x => {
-            const dimensions = { ...x.dimensions };
+        return this.partition().dimensions.map(dimension => {
+            const { key, name, isLanguage, values } = dimension;
 
-            if (value) {
-                dimensions[key] = value;
-            } else {
-                delete dimensions[key];
+            return {
+                key: key,
+                name: name || key,
+                values: isLanguage ?
+                    mapLanguages() :
+                    mapValues(),
+            };
+
+            function mapValues(): { key: string; name: string; }[] {
+                return values?.map(x => ({ key: x.key, name: x.name || x.key })) || [];
             }
 
-            return { ...x, dimensions };
+            function mapLanguages(): { key: string; name: string; }[] {
+                return languages.map(x => ({ key: x.iso2Code, name: x.iso2Code }));
+            }
+        });
+    });
+
+    protected change(dimension: DimensionOption, value: string) {
+        this.selection.update(x => {
+            const result = { ...x };
+
+            if (value) {
+                result[dimension.key] = value;
+            } else {
+                delete result[dimension.key];
+            }
+
+            return result;
         });
     }
 }

@@ -10,6 +10,7 @@ import { FieldDto, SchemaDto } from './../model';
 import { AnyFieldDto, PartitionConfig } from './contents.forms-helpers';
 import { contentFields } from './contents.forms-schema';
 import { FieldDefaultValue } from './contents.forms.visitors';
+import { PARTITION_WILDCARD } from './partitions.state';
 
 export class ContentValues {
     constructor(
@@ -23,29 +24,35 @@ export class ContentValues {
         const result: Record<string, any> = {};
 
         for (const field of contentFields(schema.fields)) {
+            if (field.isCustomPartitioned) {
+                result[field.name] = this.createPartitions(field, value?.[field.name], useDefaults);
+                continue;
+            }
+
             const fieldValue: Record<string, any> = {};
 
             for (const { key } of this.partitions.getAll(field)) {
-                const source = value?.[field.name];
-
-                // The wildcard of custom partitions only exists for new contents or if it has been saved before.
-                if (field.isCustomPartitioned && !useDefaults && !(Types.isObject(source) && Object.prototype.hasOwnProperty.call(source, key))) {
-                    continue;
-                }
-
-                fieldValue[key] = this.createValue(field, source?.[key], key, useDefaults);
-            }
-
-            // Custom partitions also contain keys for other dimension values, which must be kept.
-            if (field.isCustomPartitioned && Types.isObject(value?.[field.name])) {
-                for (const [key, partitionValue] of Object.entries(value[field.name])) {
-                    if (!Object.prototype.hasOwnProperty.call(fieldValue, key)) {
-                        fieldValue[key] = this.createValue(field, partitionValue, key, false);
-                    }
-                }
+                fieldValue[key] = this.createValue(field, value?.[field.name]?.[key], key, useDefaults);
             }
 
             result[field.name] = fieldValue;
+        }
+
+        return result;
+    }
+
+    private createPartitions(field: FieldDto, source: any, useDefaults: boolean) {
+        // New contents start with a value for all dimensions, other values are added explicitly.
+        if (useDefaults) {
+            return { [PARTITION_WILDCARD]: this.createValue(field, undefined, PARTITION_WILDCARD, true) };
+        }
+
+        const result: Record<string, any> = {};
+
+        if (Types.isObject(source)) {
+            for (const [key, partitionValue] of Object.entries(source)) {
+                result[key] = this.createValue(field, partitionValue, key, false);
+            }
         }
 
         return result;

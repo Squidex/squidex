@@ -44,7 +44,7 @@ export function getContentValue(content: ContentDto, language: AppLanguageDto, f
 
         let partitionValue: ContentReferencesValue;
 
-        if (field.isLocalizable) {
+        if (!field.isInvariant) {
             partitionValue = fieldValue[language.iso2Code];
         } else {
             partitionValue = fieldValue[fieldInvariant];

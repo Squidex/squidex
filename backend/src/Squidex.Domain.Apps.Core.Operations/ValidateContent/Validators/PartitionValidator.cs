@@ -15,14 +15,11 @@ public sealed class PartitionValidator(CustomPartitioning partitioning, IValidat
     {
         var values = value as IReadOnlyDictionary<string, JsonValue>;
 
-        // A value for all dimensions also covers the required languages.
-        var hasWildcard = values != null && values.TryGetValue(PartitionKey.Wildcard, out var wildcard) && wildcard != default;
-
         var partitions = new Dictionary<string, (bool IsOptional, IValidator Validator)>();
 
         foreach (var key in partitioning.AllKeys)
         {
-            partitions[key] = (hasWildcard || partitioning.IsOptional(key), valueValidator);
+            partitions[key] = (partitioning.IsOptional(key), valueValidator);
         }
 
         if (values != null)

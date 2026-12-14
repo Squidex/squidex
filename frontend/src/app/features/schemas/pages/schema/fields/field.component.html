@@ -16,13 +16,12 @@
                         <span title="i18n:schemas.field.visibleMarker">{{ field.displayName }}</span>
                     }
 
-                    @if ($any(field)["isLocalizable"]) {
+                    @if ($any(field)["isCustomPartitioned"]) {
+                        <span class="field-partitioning ms-1">{{ $any(field)["partitioning"] }}</span>
+                    } @else if ($any(field)["isLocalizable"]) {
                         <span class="field-partitioning ms-2">{{ "schemas.field.localizableMarker" | sqxTranslate }}</span>
                     }
 
-                    @if ($any(field)["isCustomPartitioned"]) {
-                        <span class="field-partitioning ms-1">({{ $any(field)["partitioning"] }})</span>
-                    }
                 </span>
             </div>
 

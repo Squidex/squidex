@@ -225,42 +225,36 @@ describe('EditAppPartitionDimensionForm', () => {
 });
 
 describe('formatPartitionKey', () => {
-    it('should put language first and sort dimensions by key', () => {
-        const key = formatPartitionKey('de', { product: 'pro', market: 'ch' });
+    it('should sort dimensions by key', () => {
+        const key = formatPartitionKey({ product: 'pro', market: 'ch', language: 'de' });
 
-        expect(key).toEqual('de;market=ch;product=pro');
+        expect(key).toEqual('language=de;market=ch;product=pro');
     });
 
     it('should omit wildcards', () => {
-        const key = formatPartitionKey(null, { market: null, product: 'pro' });
+        const key = formatPartitionKey({ market: null, product: 'pro' });
 
         expect(key).toEqual('product=pro');
     });
 
     it('should return wildcard if nothing is set', () => {
-        const key = formatPartitionKey(null, {});
+        const key = formatPartitionKey({});
 
         expect(key).toEqual('*');
     });
 });
 
 describe('parsePartitionKey', () => {
-    it('should parse language and dimensions', () => {
-        const result = parsePartitionKey('de;market=ch;product=pro');
+    it('should parse dimensions', () => {
+        const result = parsePartitionKey('language=de;market=ch;product=pro');
 
-        expect(result).toEqual({ language: 'de', dimensions: { market: 'ch', product: 'pro' } });
-    });
-
-    it('should parse dimensions without language', () => {
-        const result = parsePartitionKey('market=ch');
-
-        expect(result).toEqual({ language: null, dimensions: { market: 'ch' } });
+        expect(result).toEqual({ language: 'de', market: 'ch', product: 'pro' });
     });
 
     it('should parse wildcard', () => {
         const result = parsePartitionKey('*');
 
-        expect(result).toEqual({ language: null, dimensions: {} });
+        expect(result).toEqual({});
     });
 });
 

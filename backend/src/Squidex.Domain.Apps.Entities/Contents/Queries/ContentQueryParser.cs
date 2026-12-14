@@ -77,11 +77,6 @@ public class ContentQueryParser(
             query.Filter = await GeoQueryVisitor.VisitAsync(query.Filter, context, schema, textIndex, ct);
         }
 
-        if (query.Filter != null && schema != null)
-        {
-            query.Filter = PartitionQueryVisitor.Visit(query.Filter, context, schema);
-        }
-
         if (string.IsNullOrWhiteSpace(query.FullText))
         {
             return false;

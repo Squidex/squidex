@@ -46,9 +46,9 @@ public class CustomPartitionValidationTests : IClassFixture<TranslationsFixture>
             new ContentData()
                 .AddField("myField",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de", "de")
-                        .AddLocalized("de;market=ch", "de-ch")
+                        .AddLocalized("*", "all")
+                        .AddLocalized("language=de", "de")
+                        .AddLocalized("language=de;market=ch", "de-ch")
                         .AddLocalized("market=at", "at"));
 
         await data.ValidateAsync(partitionResolver, errors, schema);
@@ -63,38 +63,39 @@ public class CustomPartitionValidationTests : IClassFixture<TranslationsFixture>
             new ContentData()
                 .AddField("myField",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
+                        .AddLocalized("*", "all")
                         .AddLocalized("de", "de")
-                        .AddLocalized("de;market=us", "de-us"));
+                        .AddLocalized("language=de;market=us", "de-us"));
 
         await data.ValidateAsync(partitionResolver, errors, schema);
 
         errors.Should().BeEquivalentTo(
             [
-                new ValidationError("Not a known regional.", "myField.de;market=us"),
+                new ValidationError("Not a known regional.", "myField.de"),
+                new ValidationError("Not a known regional.", "myField.language=de;market=us"),
             ]);
     }
 
     [Fact]
-    public async Task Should_add_error_if_required_language_is_missing()
+    public async Task Should_add_error_if_required_wildcard_is_missing()
     {
         var data =
             new ContentData()
                 .AddField("myField",
                     new ContentFieldData()
-                        .AddLocalized("en", "en")
-                        .AddLocalized("de;market=ch", "de-ch"));
+                        .AddLocalized("language=en", "en")
+                        .AddLocalized("language=de;market=ch", "de-ch"));
 
         await data.ValidateAsync(partitionResolver, errors, schema);
 
         errors.Should().BeEquivalentTo(
             [
-                new ValidationError("Field is required.", "myField.de"),
+                new ValidationError("Field is required.", "myField.*"),
             ]);
     }
 
     [Fact]
-    public async Task Should_not_add_error_if_required_languages_are_covered_by_wildcard()
+    public async Task Should_not_add_error_if_only_wildcard_is_set()
     {
         var data =
             new ContentData()
@@ -115,13 +116,13 @@ public class CustomPartitionValidationTests : IClassFixture<TranslationsFixture>
                 .AddField("myField",
                     new ContentFieldData()
                         .AddLocalized("*", "all")
-                        .AddLocalized("de;market=ch", "too long"));
+                        .AddLocalized("language=de;market=ch", "too long"));
 
         await data.ValidateAsync(partitionResolver, errors, schema);
 
         errors.Should().BeEquivalentTo(
             [
-                new ValidationError("Must not have more than 5 character(s).", "myField.de;market=ch"),
+                new ValidationError("Must not have more than 5 character(s).", "myField.language=de;market=ch"),
             ]);
     }
 }

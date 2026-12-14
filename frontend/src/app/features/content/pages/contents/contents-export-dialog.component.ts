@@ -43,7 +43,7 @@ export class ContentsExportDialogComponent {
 
         return this.schema().fields.filter(x => x.properties.isContentField).map(field => {
             const paths =
-                field.isLocalizable ?
+                !field.isInvariant ?
                 languages.map(x => `data.${field.name}.${x.iso2Code}`) :
                 [`data.${field.name}`];
 

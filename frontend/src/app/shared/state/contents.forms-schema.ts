@@ -72,8 +72,7 @@ export class ContentSchemaBuilder {
                 return undefined;
             }
 
-            // A value for all dimensions of a custom partition also covers the required languages.
-            const isOptional = this.globals.partitions.isOptional(ctx.pathKeys()[1]) || !isEmpty(this.globals.root()?.[ctx.pathKeys()[0]]?.['*']);
+            const isOptional = this.globals.partitions.isOptional(ctx.pathKeys()[1]);
 
             const isRequired = (field.properties.isRequired && !isOptional) || isRuleActive(ctx, 'Require');
             if (isRequired && isEmpty(value)) {

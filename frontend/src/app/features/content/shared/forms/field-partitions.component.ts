@@ -27,7 +27,7 @@ type FieldPartition = { key: string; label: string; form: FieldItemForm; languag
     ],
 })
 export class FieldPartitionsComponent {
-    /** The buttons of the field, which are shown for the first value. */
+    /** The buttons of the field, which are shown next to the field name. */
     public readonly buttons = input<TemplateRef<unknown>>();
 
     /** The comments of the content, if comments are enabled. */
@@ -60,36 +60,29 @@ export class FieldPartitionsComponent {
     /** The custom partition of the field. */
     public readonly partition = input.required<AppPartitionDto>();
 
-    protected readonly collapsedKeys = signal<ReadonlySet<string>>(new Set());
-
-    protected readonly selection = signal<PartitionSelection>({ language: '', dimensions: {} });
+    protected readonly selection = signal<PartitionSelection>({});
 
     protected readonly partitions = computed(() => {
         const formModel = this.formModel();
         const languages = this.languages();
+        const languageKey = this.partition().dimensions.find(x => x.isLanguage)?.key;
 
         const result: FieldPartition[] = [];
 
         for (const key of formModel.customPartitionKeys()) {
-            const { language, dimensions } = parsePartitionKey(key);
+            const dimensions = parsePartitionKey(key);
+            const dimensionsLanguage = languageKey ? dimensions[languageKey] : null;
 
-            // Building the form does not change the model, but creates signals.
             const form = untracked(() => formModel.getPartition(key));
 
-            result.push({ key, label: this.describe(language, dimensions), form, language: languages.find(x => x.iso2Code === language) || this.language() });
+            result.push({ key, label: this.describe(dimensions), form, language: languages.find(x => x.iso2Code === dimensionsLanguage) || this.language() });
         }
 
         return result;
     });
 
-    protected readonly hasLanguage = computed(() => {
-        return this.partition().dimensions.some(x => x.isLanguage);
-    });
-
     protected readonly newKey = computed(() => {
-        const selection = this.selection();
-
-        return formatPartitionKey(this.hasLanguage() && selection.language ? selection.language : null, selection.dimensions);
+        return formatPartitionKey(this.selection());
     });
 
     protected readonly canAdd = computed(() => {
@@ -106,37 +99,16 @@ export class FieldPartitionsComponent {
 
     protected remove(key: string) {
         this.formModel().removePartition(key);
-        this.collapsedKeys.update(x => new Set([...x].filter(y => y !== key)));
     }
 
-    protected toggle(key: string) {
-        this.collapsedKeys.update(x => {
-            const update = new Set(x);
-
-            if (update.has(key)) {
-                update.delete(key);
-            } else {
-                update.add(key);
-            }
-
-            return update;
-        });
-    }
-
-    private describe(language: string | null, dimensions: Record<string, string>) {
+    private describe(dimensions: Record<string, string>) {
         const parts: string[] = [];
 
         for (const dimension of this.partition().dimensions) {
-            const name = dimension.name || dimension.key;
+            const valueKey = dimensions[dimension.key];
+            const value = valueKey ? dimension.values?.find(x => x.key === valueKey)?.name || valueKey : '*';
 
-            if (dimension.isLanguage) {
-                parts.push(`${name}: ${language || '*'}`);
-            } else {
-                const valueKey = dimensions[dimension.key];
-                const value = valueKey ? dimension.values?.find(x => x.key === valueKey)?.name || valueKey : '*';
-
-                parts.push(`${name}: ${value}`);
-            }
+            parts.push(`${dimension.name || dimension.key}: ${value}`);
         }
 
         return parts.join(', ');

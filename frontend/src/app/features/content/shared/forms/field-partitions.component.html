@@ -17,6 +17,7 @@
 
 @if (!isCollapsed()) {
     @for (item of partitions(); track item.key) {
+        @let collapsed = !!item.form.collapsed();
         <div class="form-group partition" attr.data-testid="partition_{{ item.key }}">
             <sqx-field-editor
                 [comments]="comments()"
@@ -25,7 +26,7 @@
                 [formLevel]="formLevel()"
                 [formModel]="item.form"
                 [hasChatBot]="hasChatBot()"
-                [isCollapsed]="collapsedKeys().has(item.key)"
+                [isCollapsed]="collapsed"
                 [isComparing]="false"
                 [label]="item.label"
                 [language]="item.language"
@@ -41,11 +42,12 @@
                         <i class="icon-bin3"></i>
                     </button>
 
-                    @if (collapsedKeys().has(item.key)) {
-                        <sqx-menu-item (action)="toggle(item.key)" icon="angle-down" menuLabel="i18n:common.collapse" small tooltip="i18n:contents.arrayCollapseItem" />
-                    } @else {
-                        <sqx-menu-item (action)="toggle(item.key)" icon="angle-up" menuLabel="i18n:common.expand" small tooltip="i18n:contents.arrayCollapseItem" />
-                    }
+                    <sqx-menu-item
+                        (action)="collapsed ? item.form.expand() : item.form.collapse()"
+                        [icon]="collapsed ? 'angle-down' : 'angle-up'"
+                        [menuLabel]="collapsed ? 'i18n:common.collapse' : 'i18n:common.expand'"
+                        small
+                        tooltip="i18n:contents.arrayCollapseItem" />
                 </ng-container>
             </sqx-field-editor>
         </div>

@@ -6,68 +6,52 @@
 // ==========================================================================
 
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Infrastructure.Collections;
 
 namespace Squidex.Domain.Apps.Core;
 
 public sealed class CustomPartitioning(string key, AppPartition partition, LanguagesConfig languages) : IFieldPartitioning
 {
-    public string Key => key;
+    private static readonly string[] WildcardKeys = [PartitionKey.Wildcard.ToString()];
 
-    private static readonly string[] WildcardKeys = [PartitionKey.Wildcard];
+    public string Key => key;
 
     public AppPartition Partition => partition;
 
-    public LanguagesConfig Languages => languages;
+    // The language dimension is a normal dimension, but its values and fallbacks are taken from the languages of the app.
+    public IReadOnlyList<AppPartitionDimension> Dimensions { get; } =
+        partition.Dimensions.Select(x => x.IsLanguage ? WithLanguages(x, languages) : x).ToList();
 
-    // Without a language dimension, the field behaves like an invariant field with the wildcard as base value.
-    public bool HasLanguage { get; } = partition.Dimensions.Any(x => x.IsLanguage);
+    public string Master => PartitionKey.Wildcard.ToString();
 
-    public string Master
-    {
-        get => HasLanguage ? languages.Master : PartitionKey.Wildcard;
-    }
-
-    // The base values are the languages or the wildcard. All other keys are partitions for specific dimension values.
-    public IEnumerable<string> AllKeys
-    {
-        get => HasLanguage ? languages.AllKeys : WildcardKeys;
-    }
+    // The wildcard is the base value. All other keys are partitions for specific dimension values.
+    public IEnumerable<string> AllKeys => WildcardKeys;
 
     public IEnumerable<string> GetPriorities(string key)
     {
-        return HasLanguage ? languages.GetPriorities(key) : [key];
+        return [key];
     }
 
     public bool IsMaster(string key)
     {
-        return HasLanguage ? languages.IsMaster(key) : key == PartitionKey.Wildcard;
+        return key == PartitionKey.Wildcard.ToString();
     }
 
     public bool IsOptional(string key)
     {
-        if (!HasLanguage)
-        {
-            return key != PartitionKey.Wildcard;
-        }
-
-        return !languages.Contains(key) || languages.IsOptional(key);
+        return key != PartitionKey.Wildcard.ToString();
     }
 
     public bool Contains(string key)
     {
-        if (!PartitionKey.TryParse(key, out var language, out var dimensions))
+        if (!PartitionKey.TryParse(key, out var partitionKey))
         {
             return false;
         }
 
-        if (language != null && (!HasLanguage || !languages.Contains(language)))
-        {
-            return false;
-        }
+        var canonical = new List<KeyValuePair<string, string>>(partitionKey.Dimensions.Count);
 
-        var canonical = new List<KeyValuePair<string, string>>(dimensions.Count);
-
-        foreach (var (dimensionKey, value) in dimensions)
+        foreach (var (dimensionKey, value) in partitionKey.Dimensions)
         {
             var dimension = FindDimension(dimensionKey);
 
@@ -80,88 +64,84 @@ public sealed class CustomPartitioning(string key, AppPartition partition, Langu
         }
 
         // Only the canonical form is accepted, so that each combination has exactly one key.
-        return string.Equals(PartitionKey.Format(language, canonical), key, StringComparison.Ordinal);
+        return string.Equals(new PartitionKey(canonical).ToString(), key, StringComparison.Ordinal);
     }
 
     public string? GetName(string key)
     {
-        if (HasLanguage && languages.Contains(key))
-        {
-            return languages.GetName(key);
-        }
-
         return Contains(key) ? key : null;
     }
 
-    public IReadOnlyList<string> GetCandidates(string? language, IReadOnlyDictionary<string, string>? coordinate)
+    public IReadOnlyList<PartitionKey> GetCandidates(IReadOnlyDictionary<string, string>? coordinate)
     {
         // Each dimension contributes its concrete value first, then its fallbacks and the wildcard last.
-        // The fallbacks of the language are handled later, when the languages are resolved.
         // The first dimension has the highest priority, therefore the combinations are ordered lexicographically.
-        var options = new List<(string Key, bool IsLanguage, string?[] Values)>();
+        var options = new List<(string Key, string?[] Values)>();
 
-        foreach (var dimension in partition.Dimensions)
+        foreach (var dimension in Dimensions)
         {
             var values = new List<string?>();
 
-            if (dimension.IsLanguage)
-            {
-                if (language != null)
-                {
-                    values.Add(language);
-                }
-            }
-            else if (coordinate?.TryGetValue(dimension.Key, out var coordinateValue) == true)
+            if (coordinate?.TryGetValue(dimension.Key, out var coordinateValue) == true)
             {
                 values.AddRange(dimension.GetPriorities(coordinateValue));
             }
 
             values.Add(null);
 
-            options.Add((dimension.Key, dimension.IsLanguage, values.ToArray()));
+            options.Add((dimension.Key, values.ToArray()));
         }
 
-        var result = new List<string>();
+        var result = new List<PartitionKey>();
 
-        void Collect(int index, string? currentLanguage, List<KeyValuePair<string, string>> currentDimensions)
+        void Collect(int index, List<KeyValuePair<string, string>> currentDimensions)
         {
             if (index == options.Count)
             {
-                result.Add(PartitionKey.Format(currentLanguage, currentDimensions));
+                result.Add(new PartitionKey(currentDimensions));
                 return;
             }
 
-            var (key, isLanguage, values) = options[index];
+            var (key, values) = options[index];
 
             foreach (var value in values)
             {
                 if (value == null)
                 {
-                    Collect(index + 1, currentLanguage, currentDimensions);
+                    Collect(index + 1, currentDimensions);
+                    continue;
                 }
-                else if (isLanguage)
-                {
-                    Collect(index + 1, value, currentDimensions);
-                }
-                else
-                {
-                    currentDimensions.Add(new KeyValuePair<string, string>(key, value));
 
-                    Collect(index + 1, currentLanguage, currentDimensions);
+                currentDimensions.Add(new KeyValuePair<string, string>(key, value));
 
-                    currentDimensions.RemoveAt(currentDimensions.Count - 1);
-                }
+                Collect(index + 1, currentDimensions);
+
+                currentDimensions.RemoveAt(currentDimensions.Count - 1);
             }
         }
 
-        Collect(0, null, []);
+        Collect(0, []);
 
         return result;
     }
 
     private AppPartitionDimension? FindDimension(string key)
     {
-        return partition.Dimensions.FirstOrDefault(x => !x.IsLanguage && string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase));
+        return Dimensions.FirstOrDefault(x => string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static AppPartitionDimension WithLanguages(AppPartitionDimension dimension, LanguagesConfig languages)
+    {
+        var values =
+            languages.Values.Select(x =>
+                new AppPartitionValue(
+                    x.Key,
+                    languages.GetName(x.Key),
+                    x.Value.Fallbacks.Select(f => f.Iso2Code).ToReadonlyList(),
+                    languages.IsMaster(x.Key)))
+                .ToReadonlyList();
+
+        return new AppPartitionDimension(dimension.Key, dimension.Name, true, values);
     }
 
     public override string ToString()

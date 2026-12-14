@@ -1,0 +1,54 @@
+﻿{
+  Items: [
+    {
+      Key: regional,
+      Name: Regional,
+      Dimensions: [
+        {
+          Key: language,
+          IsLanguage: true
+        },
+        {
+          Key: market,
+          Name: Market,
+          IsLanguage: false,
+          Values: [
+            {
+              Key: ch,
+              Name: Switzerland,
+              IsMaster: true
+            },
+            {
+              Key: de,
+              Name: Germany,
+              Fallback: [
+                ch
+              ],
+              IsMaster: false
+            }
+          ]
+        }
+      ],
+      Links: {
+        delete: {
+          Href: {Scrubbed},
+          Method: DELETE
+        },
+        update: {
+          Href: {Scrubbed},
+          Method: PUT
+        }
+      }
+    }
+  ],
+  Links: {
+    create: {
+      Href: {Scrubbed},
+      Method: POST
+    },
+    self: {
+      Href: {Scrubbed},
+      Method: GET
+    }
+  }
+}

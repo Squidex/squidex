@@ -60,7 +60,7 @@ export class IndexFormComponent {
         const dataFields: string[] = [];
         for (const field of this.schema().fields) {
             if (field.properties.isContentField) {
-                if (field.isLocalizable) {
+                if (!field.isInvariant) {
                     for (const language of languages) {
                         dataFields.push(`data.${field.name}.${language.iso2Code}`);
                     }

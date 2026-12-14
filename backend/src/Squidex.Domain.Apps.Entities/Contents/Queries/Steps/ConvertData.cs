@@ -150,7 +150,6 @@ public sealed class ConvertData(
                 context.App.Languages,
                 context.Languages().ToArray())
             {
-                CustomPartitions = partitions != null ? context.App.PartitionResolver() : null,
                 ResolveFallback = !context.IsFrontendClient && !context.NoResolveLanguages(),
                 // If field names are given we run the enrichment only on the specified fields.
                 FieldNames = fieldNames,

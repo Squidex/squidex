@@ -89,7 +89,7 @@ export class ContentFieldComponent {
     });
 
     protected readonly isLocalizable = computed(() => {
-        return this.formModel().isLocalizable;
+        return this.formModel().field.isLocalizable;
     });
 
     protected readonly isInvalid = computed(() => {
@@ -150,7 +150,7 @@ export class ContentFieldComponent {
             return;
         }
 
-        if (this.showAllControls() || formModel.field.isCustomPartitioned) {
+        if (this.showAllControls() || !formModel.field.isLocalizable) {
             formModel.setValue(formModelCompare.value());
             return;
         }

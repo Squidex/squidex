@@ -59,7 +59,7 @@ export class FieldCopyButtonComponent {
     });
 
     protected readonly isLocalized = computed(() => {
-        return this.formModel().isLocalizable && this.languages().length > 1;
+        return this.formModel().field.isLocalizable && this.languages().length > 1;
     });
 
     protected copy() {

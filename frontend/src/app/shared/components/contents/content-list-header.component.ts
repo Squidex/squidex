@@ -46,7 +46,7 @@ export class ContentListHeaderComponent {
         }
 
         const language = this.language();
-        if (field.rootField.isLocalizable && language) {
+        if (!field.rootField.isInvariant && language) {
             return `${field.name}.${language.iso2Code}`;
         }
 

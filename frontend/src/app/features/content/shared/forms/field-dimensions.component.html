@@ -1,24 +1,15 @@
 <div class="d-flex gap-1">
-    @for (dimension of partition().dimensions; track dimension.key) {
-        @let dimensionName = dimension.name || dimension.key;
-        @if (dimension.isLanguage) {
-            <select class="form-select form-select-sm" attr.aria-label="{{ dimensionName }}" (change)="changeLanguage($any($event.target).value)" [title]="dimensionName">
-                <option [selected]="!selection().language" value="">{{ dimensionName }}: *</option>
-                @for (language of languages(); track language.iso2Code) {
-                    <option [selected]="selection().language === language.iso2Code" [value]="language.iso2Code">{{ dimensionName }}: {{ language.iso2Code }}</option>
-                }
-            </select>
-        } @else {
-            <select
-                class="form-select form-select-sm"
-                attr.aria-label="{{ dimensionName }}"
-                (change)="changeDimension(dimension.key, $any($event.target).value)"
-                [title]="dimensionName">
-                <option [selected]="!selection().dimensions[dimension.key]" value="">{{ dimensionName }}: *</option>
-                @for (value of dimension.values; track value.key) {
-                    <option [selected]="selection().dimensions[dimension.key] === value.key" [value]="value.key">{{ dimensionName }}: {{ value.name || value.key }}</option>
-                }
-            </select>
-        }
+    @for (dimension of dimensions(); track dimension.key) {
+        @let current = selection()[dimension.key] || '';
+        <select
+            class="form-select form-select-sm w-auto"
+            attr.aria-label="{{ dimension.name }}"
+            (change)="change(dimension, $any($event.target).value)"
+            [title]="dimension.name">
+            <option [selected]="!current" value="">{{ dimension.name }}: *</option>
+            @for (value of dimension.values; track value.key) {
+                <option [selected]="current === value.key" [value]="value.key">{{ dimension.name }}: {{ value.name }}</option>
+            }
+        </select>
     }
 </div>

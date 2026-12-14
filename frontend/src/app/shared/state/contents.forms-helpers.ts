@@ -9,6 +9,7 @@ import { computed, Signal, signal, WritableSignal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { AppLanguageDto, FieldDto, fieldInvariant, isValidValue, Language, NestedFieldDto, SchemaDto } from '../internal';
 import type { ContentValues } from './contents.forms-values';
+import { PARTITION_WILDCARD } from './partitions.state';
 
 export type TranslationStatuses = { [language: string]: number };
 
@@ -123,7 +124,7 @@ type Partition = { key: string; isOptional: boolean };
 export class PartitionConfig {
     private readonly invariant: ReadonlyArray<Partition> = [{ key: fieldInvariant, isOptional: false }];
     private readonly languages: ReadonlyArray<Partition>;
-    private readonly wildcard: ReadonlyArray<Partition> = [{ key: '*', isOptional: false }];
+    private readonly wildcard: ReadonlyArray<Partition> = [{ key: PARTITION_WILDCARD, isOptional: false }];
 
     constructor(languages: ReadonlyArray<AppLanguageDto>) {
         this.languages = languages.map(l => this.get(l));
@@ -144,10 +145,6 @@ export class PartitionConfig {
         }
 
         return field.isLocalizable ? this.languages : this.invariant;
-    }
-
-    public isLocalizable(field: FieldDto) {
-        return field.isLocalizable && !field.isCustomPartitioned;
     }
 
     public isOptional(key: string | undefined) {

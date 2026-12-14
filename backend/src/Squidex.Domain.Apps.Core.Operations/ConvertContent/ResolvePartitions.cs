@@ -12,7 +12,7 @@ namespace Squidex.Domain.Apps.Core.ConvertContent;
 
 public sealed class ResolvePartitions(PartitionResolver partitionResolver, IReadOnlyDictionary<string, string> coordinate) : IContentFieldConverter
 {
-    private readonly Dictionary<(string Partition, string? Language), IReadOnlyList<string>> candidates = [];
+    private readonly Dictionary<string, IReadOnlyList<PartitionKey>> candidates = [];
 
     public HashSet<string>? FieldNames { get; init; }
 
@@ -29,45 +29,28 @@ public sealed class ResolvePartitions(PartitionResolver partitionResolver, IRead
             return source;
         }
 
+        // The resolved value has the shape of an invariant field.
         var result = new ContentFieldData();
 
-        // Without a language, the result has the shape of an invariant field.
-        if (!partitioning.HasLanguage)
+        foreach (var key in GetCandidates(partitioning))
         {
-            Resolve(partitioning, null, InvariantPartitioning.Key, source, result);
-            return result;
-        }
-
-        // The result has the same shape as a localized field, with one resolved value per language.
-        foreach (var language in partitioning.AllKeys)
-        {
-            Resolve(partitioning, language, language, source, result);
+            if (source.TryGetNonNull(key.ToString(), out var value))
+            {
+                result[InvariantPartitioning.Key] = value;
+                break;
+            }
         }
 
         return result;
     }
 
-    private void Resolve(CustomPartitioning partitioning, string? language, string targetKey, ContentFieldData source, ContentFieldData result)
+    private IReadOnlyList<PartitionKey> GetCandidates(CustomPartitioning partitioning)
     {
-        foreach (var key in GetCandidates(partitioning, language))
+        if (!candidates.TryGetValue(partitioning.Key, out var result))
         {
-            if (source.TryGetNonNull(key, out var value))
-            {
-                result[targetKey] = value;
-                return;
-            }
-        }
-    }
+            result = partitioning.GetCandidates(coordinate);
 
-    private IReadOnlyList<string> GetCandidates(CustomPartitioning partitioning, string? language)
-    {
-        var cacheKey = (partitioning.Key, language);
-
-        if (!candidates.TryGetValue(cacheKey, out var result))
-        {
-            result = partitioning.GetCandidates(language, coordinate);
-
-            candidates[cacheKey] = result;
+            candidates[partitioning.Key] = result;
         }
 
         return result;
