@@ -8,6 +8,8 @@
 using LoremNET;
 using Microsoft.Extensions.Logging;
 using NodaTime;
+using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Comments;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.TestHelpers;
@@ -42,9 +44,12 @@ public class CommentCollaborationHandlerTests : GivenContext
         A.CallTo(() => userResolver.FindByIdOrEmailAsync(A<string>._, default))
             .Returns(Task.FromResult<IUser?>(null));
 
+        App = App with { Contributors = Contributors.Empty.Assign("id1", Role.Editor) };
+        Team = Team with { Contributors = Contributors.Empty.Assign("id2", Role.Owner) };
+
         var log = A.Fake<ILogger<CommentCollaborationHandler>>();
 
-        sut = new CommentCollaborationHandler(TestUtils.DefaultSerializer, eventStore, eventFormatter, userResolver, clock, log);
+        sut = new CommentCollaborationHandler(AppProvider, TestUtils.DefaultSerializer, eventStore, eventFormatter, userResolver, clock, log);
     }
 
     [Fact]
@@ -203,6 +208,55 @@ public class CommentCollaborationHandlerTests : GivenContext
                 CommentsId = commentsId,
                 Text = commentItem.Text,
                 Mentions = ["id1", "id2"],
+            }, opts => opts.Excluding(x => x.CommentId));
+    }
+
+    [Fact]
+    public async Task Should_not_enrich_comment_with_mentioned_users_if_not_contributors()
+    {
+        SetupUser("id1", "mail1@squidex.io");
+        SetupUser("id3", "mail3@squidex.io");
+
+        var text = "Hi @mail1@squidex.io and @mail3@squidex.io";
+
+        var commentsId = DomainId.Create("resource42");
+        var commentItem = new Comment(clock.GetCurrentInstant(), User, text);
+
+        var storedEvent = await CreateCommentAsync(commentsId, commentItem);
+
+        storedEvent?.Payload.Should().BeEquivalentTo(
+            new CommentCreated
+            {
+                Actor = User,
+                AppId = AppId,
+                CommentId = default,
+                CommentsId = commentsId,
+                Text = commentItem.Text,
+                Mentions = ["id1"],
+            }, opts => opts.Excluding(x => x.CommentId));
+    }
+
+    [Fact]
+    public async Task Should_not_enrich_notification_with_mentioned_users()
+    {
+        SetupUser("id1", "mail1@squidex.io");
+
+        var text = "Hi @mail1@squidex.io";
+
+        var commentsId = DomainId.Create("user42");
+        var commentItem = new Comment(clock.GetCurrentInstant(), User, text);
+
+        var storedEvent = await CreateNotificationAsync(commentsId, commentItem);
+
+        storedEvent?.Payload.Should().BeEquivalentTo(
+            new CommentCreated
+            {
+                Actor = User,
+                AppId = CommentCreated.NoApp,
+                CommentId = default,
+                CommentsId = commentsId,
+                Text = commentItem.Text,
+                Mentions = null,
             }, opts => opts.Excluding(x => x.CommentId));
     }
 
