@@ -151,6 +151,46 @@ public class ResolvePartitionsTests
     }
 
     [Fact]
+    public void Should_remove_all_values_if_nothing_can_be_resolved()
+    {
+        var source =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData()
+                        .AddLocalized("language=de", "de"));
+
+        var actual = Convert(source, ("market", "ch"));
+
+        var expected =
+            new ContentData()
+                .AddField("regional",
+                    new ContentFieldData());
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Should_ignore_dimensions_that_partition_does_not_have()
+    {
+        var source =
+            new ContentData()
+                .AddField("markets",
+                    new ContentFieldData()
+                        .AddLocalized("*", "all")
+                        .AddLocalized("market=ch", "ch"));
+
+        var actual = Convert(source, ("language", "de"), ("market", "ch"));
+
+        var expected =
+            new ContentData()
+                .AddField("markets",
+                    new ContentFieldData()
+                        .AddInvariant("ch"));
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void Should_resolve_value_if_partition_has_no_language()
     {
         var source =
@@ -186,10 +226,12 @@ public class ResolvePartitionsTests
         Assert.Equal(source, actual);
     }
 
-    private ContentData Convert(ContentData source, params (string Key, string Value)[] coordinate)
+    private ContentData Convert(ContentData source, params (string Key, string Value)[] requested)
     {
+        var requestedKey = PartitionKey.Create(requested.Select(x => KeyValuePair.Create(x.Key, x.Value)).ToArray());
+
         return new ContentConverter(ResolvedComponents.Empty, schema)
-            .Add(new ResolvePartitions(partitionResolver, coordinate.ToDictionary(x => x.Key, x => x.Value)))
+            .Add(new ResolvePartitions(partitionResolver, requestedKey))
             .Convert(source);
     }
 }

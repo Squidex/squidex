@@ -96,7 +96,7 @@ dotnet test --filter "Category!=Dependencies & Category!=TestContainer"
 ## Shared best practices
 
 - Do write precise short comments and only when needed.
-- Do not comment a class or a method, only put comments inside functions or above variables.
+- In C#, do not comment classes or members (methods, properties, fields, constants). Put comments only inside their bodies or above local variables, never above the member declaration.
 - Do not comment properties in general (for example event properties). Only comment behavior inside classes.
 - Exception: properties of API models (DTOs) keep their XML comments, because they are used for the OpenAPI documentation.
 - Do not write conditions that span multiple lines. Split them into multiple `if` statements (e.g. early returns) instead.

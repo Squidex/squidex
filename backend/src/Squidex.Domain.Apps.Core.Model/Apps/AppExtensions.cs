@@ -6,18 +6,27 @@
 // ==========================================================================
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using Squidex.Infrastructure;
 
 namespace Squidex.Domain.Apps.Core.Apps;
 
 public static class AppExtensions
 {
+    private static readonly ConditionalWeakTable<App, PartitionResolver> PartitionResolvers = [];
+
     public static NamedId<DomainId> NamedId(this App app)
     {
         return new NamedId<DomainId>(app.Id, app.Name);
     }
 
     public static PartitionResolver PartitionResolver(this App app)
+    {
+        // Apps are immutable, therefore the resolver and the cached candidates of the partitions can be reused for the same instance.
+        return PartitionResolvers.GetValue(app, CreatePartitionResolver);
+    }
+
+    private static PartitionResolver CreatePartitionResolver(App app)
     {
         var languages = app.Languages;
 

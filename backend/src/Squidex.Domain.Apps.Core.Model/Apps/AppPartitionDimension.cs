@@ -13,7 +13,6 @@ namespace Squidex.Domain.Apps.Core.Apps;
 
 public sealed record AppPartitionDimension(string Key, string? Name = null, bool IsLanguage = false, ReadonlyList<AppPartitionValue>? Values = null)
 {
-    // The values of the language dimension are the languages of the app.
     public ReadonlyList<AppPartitionValue> Values { get; } = Values ?? [];
 
     public bool HasValue(string key)

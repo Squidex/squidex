@@ -5,9 +5,6 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
-using System.Text;
-using Squidex.Infrastructure.Collections;
-
 namespace Squidex.Domain.Apps.Core;
 
 public readonly record struct PartitionKey
@@ -16,40 +13,82 @@ public readonly record struct PartitionKey
     private const char ValueSeparator = '=';
     private const string WildcardText = "*";
 
-    // The default value has no dimensions and is therefore the wildcard.
     public static readonly PartitionKey Wildcard;
 
-    private readonly ReadonlyList<KeyValuePair<string, string>>? dimensions;
+    private readonly KeyValuePair<string, string>[]? dimensions;
     private readonly string? text;
 
-    public IReadOnlyList<KeyValuePair<string, string>> Dimensions
+    public ReadOnlySpan<KeyValuePair<string, string>> Dimensions
     {
-        get => dimensions ?? ReadonlyList.Empty<KeyValuePair<string, string>>();
+        get => dimensions;
     }
 
     public bool IsWildcard
     {
-        get => dimensions == null;
+        get
+        {
+            // The default value has no dimensions and is therefore the wildcard.
+            return dimensions == null;
+        }
     }
 
-    public PartitionKey(IEnumerable<KeyValuePair<string, string>> dimensions)
+    private PartitionKey(KeyValuePair<string, string>[] dimensions, string text)
     {
-        // The dimensions are sorted by name and wildcards are omitted, so that each combination has exactly one key.
-        var sorted =
-            dimensions
-                .Where(x => !string.IsNullOrEmpty(x.Value))
-                .OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
-                .ToReadonlyList();
+        this.dimensions = dimensions;
+        this.text = text;
+    }
 
-        if (sorted.Count == 0)
+    public static PartitionKey CreateFromValues(IEnumerable<string> values)
+    {
+        var parsedDimensions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // Each value has the format "name=value". The last value of a dimension wins, invalid values are ignored.
+        foreach (var value in values)
         {
-            this.dimensions = null;
-            text = null;
-            return;
+            var separator = value.IndexOf(ValueSeparator, StringComparison.Ordinal);
+            if (separator <= 0)
+            {
+                continue;
+            }
+
+            parsedDimensions[value[..separator].Trim()] = value[(separator + 1)..].Trim();
         }
 
-        this.dimensions = sorted;
-        text = Format(sorted);
+        return Create(parsedDimensions.ToArray());
+    }
+
+    public static PartitionKey Create(ReadOnlySpan<KeyValuePair<string, string>> source)
+    {
+        var count = 0;
+
+        // Dimensions without a value or with the wildcard are not set and therefore omitted.
+        foreach (var dimension in source)
+        {
+            if (!IsWildcardValue(dimension.Value))
+            {
+                count++;
+            }
+        }
+
+        if (count == 0)
+        {
+            return Wildcard;
+        }
+
+        var result = new KeyValuePair<string, string>[count];
+        var index = 0;
+
+        foreach (var dimension in source)
+        {
+            if (!IsWildcardValue(dimension.Value))
+            {
+                result[index++] = dimension;
+            }
+        }
+
+        Sort(result);
+
+        return new PartitionKey(result, Format(result));
     }
 
     public static bool TryParse(string? value, out PartitionKey result)
@@ -66,27 +105,90 @@ public readonly record struct PartitionKey
             return true;
         }
 
-        var parsed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var span = value.AsSpan();
 
-        foreach (var part in value.Split(PartSeparator))
+        // Each part needs a name and a value, therefore keys without a separator (e.g. languages) are rejected early.
+        if (!span.Contains(ValueSeparator))
         {
-            var separator = part.IndexOf(ValueSeparator, StringComparison.Ordinal);
-            if (separator <= 0)
+            return false;
+        }
+
+        var parsed = new KeyValuePair<string, string>[span.Count(PartSeparator) + 1];
+        var index = 0;
+        var isCanonical = true;
+
+        foreach (var range in span.Split(PartSeparator))
+        {
+            var part = span[range];
+
+            var separator = part.IndexOf(ValueSeparator);
+            if (separator <= 0 || separator == part.Length - 1)
             {
                 return false;
             }
 
             var name = part[..separator];
-            var dimensionValue = part[(separator + 1)..];
+            var nameValue = part[(separator + 1)..];
 
-            if (dimensionValue.Length == 0 || !parsed.TryAdd(name, dimensionValue))
+            // The wildcard is the same as a missing dimension, therefore the key is normalized without it.
+            if (IsWildcardValue(nameValue))
             {
-                return false;
+                isCanonical = false;
+                continue;
             }
+
+            for (var i = 0; i < index; i++)
+            {
+                if (name.Equals(parsed[i].Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            if (index > 0 && Compare(parsed[index - 1].Key, name) > 0)
+            {
+                isCanonical = false;
+            }
+
+            parsed[index++] = new KeyValuePair<string, string>(name.ToString(), nameValue.ToString());
         }
 
-        result = new PartitionKey(parsed);
+        if (index == 0)
+        {
+            return true;
+        }
+
+        if (isCanonical)
+        {
+            // The key is already in the canonical form, so we can reuse the string.
+            result = new PartitionKey(parsed, value);
+            return true;
+        }
+
+        if (index < parsed.Length)
+        {
+            Array.Resize(ref parsed, index);
+        }
+
+        Sort(parsed);
+
+        result = new PartitionKey(parsed, Format(parsed));
         return true;
+    }
+
+    public static bool IsWildcardValue(ReadOnlySpan<char> value)
+    {
+        return value.IsEmpty || value.SequenceEqual(WildcardText);
+    }
+
+    public bool Equals(PartitionKey other)
+    {
+        return string.Equals(text, other.text, StringComparison.Ordinal);
+    }
+
+    public override int GetHashCode()
+    {
+        return text?.GetHashCode(StringComparison.Ordinal) ?? 0;
     }
 
     public override string ToString()
@@ -94,22 +196,57 @@ public readonly record struct PartitionKey
         return text ?? WildcardText;
     }
 
-    private static string Format(IEnumerable<KeyValuePair<string, string>> dimensions)
+    private static void Sort(KeyValuePair<string, string>[] source)
     {
-        var sb = new StringBuilder();
-
-        foreach (var (name, value) in dimensions)
+        // There are only a few dimensions, therefore an insertion sort is fast enough and does not allocate.
+        for (var i = 1; i < source.Length; i++)
         {
-            if (sb.Length > 0)
+            var current = source[i];
+            var j = i - 1;
+
+            while (j >= 0 && Compare(source[j].Key, current.Key) > 0)
             {
-                sb.Append(PartSeparator);
+                source[j + 1] = source[j];
+                j--;
             }
 
-            sb.Append(name);
-            sb.Append(ValueSeparator);
-            sb.Append(value);
+            source[j + 1] = current;
+        }
+    }
+
+    private static int Compare(ReadOnlySpan<char> lhs, ReadOnlySpan<char> rhs)
+    {
+        return lhs.CompareTo(rhs, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string Format(KeyValuePair<string, string>[] source)
+    {
+        var length = source.Length - 1;
+
+        foreach (var (name, value) in source)
+        {
+            length += name.Length + value.Length + 1;
         }
 
-        return sb.ToString();
+        return string.Create(length, source, static (span, state) =>
+        {
+            var position = 0;
+
+            foreach (var (name, value) in state)
+            {
+                if (position > 0)
+                {
+                    span[position++] = PartSeparator;
+                }
+
+                name.CopyTo(span[position..]);
+                position += name.Length;
+
+                span[position++] = ValueSeparator;
+
+                value.CopyTo(span[position..]);
+                position += value.Length;
+            }
+        });
     }
 }

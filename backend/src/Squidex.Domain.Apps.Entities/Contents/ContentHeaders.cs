@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Domain.Apps.Core;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Caching;
 
@@ -157,25 +158,17 @@ public static class ContentHeaders
         return builder.WithStrings(KeyLanguages, languages);
     }
 
-    public static Dictionary<string, string>? Partitions(this Context context)
+    public static PartitionKey? Partitions(this Context context)
     {
-        Dictionary<string, string>? result = null;
-
         // The header contains the values for the dimensions, e.g. "market=ch,product=pro". Use "*" to resolve the wildcards only.
-        foreach (var part in context.AsStrings(KeyPartitions))
+        var values = context.AsStrings(KeyPartitions).ToList();
+
+        if (values.Count == 0)
         {
-            result ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            var separator = part.IndexOf('=', StringComparison.Ordinal);
-            if (separator <= 0)
-            {
-                continue;
-            }
-
-            result[part[..separator].Trim()] = part[(separator + 1)..].Trim();
+            return null;
         }
 
-        return result;
+        return PartitionKey.CreateFromValues(values);
     }
 
     public static ICloneBuilder WithPartitions(this ICloneBuilder builder, IEnumerable<string> partitions)

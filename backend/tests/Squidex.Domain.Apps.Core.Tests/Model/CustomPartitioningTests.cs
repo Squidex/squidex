@@ -84,12 +84,7 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning();
 
-        var actual = sut.GetCandidates(new Dictionary<string, string>
-        {
-            ["language"] = "de",
-            ["market"] = "ch",
-            ["product"] = "pro",
-        });
+        var actual = sut.GetCandidates(Requested(("language", "de"), ("market", "ch"), ("product", "pro")));
 
         string[] expected =
         [
@@ -115,11 +110,7 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning("market", "language");
 
-        var actual = sut.GetCandidates(new Dictionary<string, string>
-        {
-            ["language"] = "en",
-            ["market"] = "ch",
-        });
+        var actual = sut.GetCandidates(Requested(("language", "en"), ("market", "ch")));
 
         string[] expected =
         [
@@ -137,10 +128,7 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning("language");
 
-        var actual = sut.GetCandidates(new Dictionary<string, string>
-        {
-            ["language"] = "it",
-        });
+        var actual = sut.GetCandidates(Requested(("language", "it")));
 
         Assert.Equal(["language=it", "language=de", "language=en", "*"], actual.Select(x => x.ToString()).ToArray());
     }
@@ -150,10 +138,7 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning("market");
 
-        var actual = sut.GetCandidates(new Dictionary<string, string>
-        {
-            ["market"] = "at",
-        });
+        var actual = sut.GetCandidates(Requested(("market", "at")));
 
         Assert.Equal(["market=at", "market=de", "*"], actual.Select(x => x.ToString()).ToArray());
     }
@@ -163,13 +148,40 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning("language", "market");
 
-        var actual = sut.GetCandidates(new Dictionary<string, string>
-        {
-            ["market"] = "us",
-            ["color"] = "red",
-        });
+        var actual = sut.GetCandidates(Requested(("market", "us"), ("color", "red")));
 
         Assert.Equal(["*"], actual.Select(x => x.ToString()).ToArray());
+    }
+
+    [Fact]
+    public void Should_ignore_casing_of_requested_dimensions()
+    {
+        var sut = CreatePartitioning("market");
+
+        var actual = sut.GetCandidates(Requested(("Market", "ch")));
+
+        Assert.Equal(["market=ch", "*"], actual.Select(x => x.ToString()).ToArray());
+    }
+
+    [Fact]
+    public void Should_return_wildcard_if_nothing_is_requested()
+    {
+        var sut = CreatePartitioning();
+
+        var actual = sut.GetCandidates(PartitionKey.Wildcard);
+
+        Assert.Equal(["*"], actual.Select(x => x.ToString()).ToArray());
+    }
+
+    [Fact]
+    public void Should_cache_candidates()
+    {
+        var sut = CreatePartitioning();
+
+        var actual1 = sut.GetCandidates(Requested(("language", "de"), ("market", "ch")));
+        var actual2 = sut.GetCandidates(Requested(("market", "ch"), ("language", "de")));
+
+        Assert.Same(actual1, actual2);
     }
 
     [Fact]
@@ -183,6 +195,11 @@ public class CustomPartitioningTests
         Assert.Equal(["at", "de", "ch"], dimension.GetPriorities("at").ToArray());
         Assert.Equal(["de", "ch"], dimension.GetPriorities("de").ToArray());
         Assert.Equal(["ch"], dimension.GetPriorities("ch").ToArray());
+    }
+
+    private static PartitionKey Requested(params (string Key, string Value)[] values)
+    {
+        return PartitionKey.Create(values.Select(x => KeyValuePair.Create(x.Key, x.Value)).ToArray());
     }
 
     private CustomPartitioning CreatePartitioning(params string[] order)

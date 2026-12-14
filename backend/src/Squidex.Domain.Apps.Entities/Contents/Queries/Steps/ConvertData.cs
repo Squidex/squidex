@@ -134,9 +134,7 @@ public sealed class ConvertData(
             });
         }
 
-        var partitions = context.Partitions();
-
-        if (partitions != null)
+        if (context.Partitions() is PartitionKey partitions)
         {
             converter.Add(new ResolvePartitions(context.App.PartitionResolver(), partitions)
             {

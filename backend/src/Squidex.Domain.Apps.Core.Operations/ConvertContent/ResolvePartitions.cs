@@ -7,13 +7,12 @@
 
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
+using Squidex.Infrastructure.Json.Objects;
 
 namespace Squidex.Domain.Apps.Core.ConvertContent;
 
-public sealed class ResolvePartitions(PartitionResolver partitionResolver, IReadOnlyDictionary<string, string> coordinate) : IContentFieldConverter
+public sealed class ResolvePartitions(PartitionResolver partitionResolver, PartitionKey requested) : IContentFieldConverter
 {
-    private readonly Dictionary<string, IReadOnlyList<PartitionKey>> candidates = [];
-
     public HashSet<string>? FieldNames { get; init; }
 
     public ContentFieldData? ConvertFieldAfter(IRootField field, ContentFieldData source)
@@ -29,30 +28,25 @@ public sealed class ResolvePartitions(PartitionResolver partitionResolver, IRead
             return source;
         }
 
-        // The resolved value has the shape of an invariant field.
-        var result = new ContentFieldData();
+        JsonValue? resolved = null;
 
-        foreach (var key in GetCandidates(partitioning))
+        foreach (var candidate in partitioning.GetCandidates(requested))
         {
-            if (source.TryGetNonNull(key.ToString(), out var value))
+            if (source.TryGetNonNull(candidate.ToString(), out var value))
             {
-                result[InvariantPartitioning.Key] = value;
+                resolved = value;
                 break;
             }
         }
 
-        return result;
-    }
+        // The resolved value has the shape of an invariant field. The source is reused to avoid allocations.
+        source.Clear();
 
-    private IReadOnlyList<PartitionKey> GetCandidates(CustomPartitioning partitioning)
-    {
-        if (!candidates.TryGetValue(partitioning.Key, out var result))
+        if (resolved != null)
         {
-            result = partitioning.GetCandidates(coordinate);
-
-            candidates[partitioning.Key] = result;
+            source[InvariantPartitioning.Key] = resolved.Value;
         }
 
-        return result;
+        return source;
     }
 }
