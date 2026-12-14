@@ -150,7 +150,7 @@ export class ContentFieldComponent {
             return;
         }
 
-        if (this.showAllControls()) {
+        if (this.showAllControls() || formModel.field.isCustomPartitioned) {
             formModel.setValue(formModelCompare.value());
             return;
         }

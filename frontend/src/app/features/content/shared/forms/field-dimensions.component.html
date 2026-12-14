@@ -1,27 +1,24 @@
 <div class="d-flex gap-1">
-    @if (hasLanguage()) {
-        <button
-            class="btn btn-sm no-focus-shadow"
-            [class.btn-outline-secondary]="!selection().allLanguages"
-            [class.btn-secondary]="selection().allLanguages"
-            (click)="toggleAllLanguages()"
-            title="i18n:contents.partitionAllLanguagesHint"
-            type="button">
-            {{ "contents.partitionAllLanguages" | sqxTranslate }}
-        </button>
-    }
-
-    @for (dimension of dimensions(); track dimension.key) {
+    @for (dimension of partition().dimensions; track dimension.key) {
         @let dimensionName = dimension.name || dimension.key;
-        <select
-            class="form-select form-select-sm"
-            attr.aria-label="{{ dimensionName }}"
-            (change)="changeDimension(dimension.key, $any($event.target).value)"
-            [title]="dimensionName">
-            <option [selected]="!selection().dimensions[dimension.key]" value="">{{ dimensionName }}: *</option>
-            @for (value of dimension.values; track value.key) {
-                <option [selected]="selection().dimensions[dimension.key] === value.key" [value]="value.key">{{ dimensionName }}: {{ value.name || value.key }}</option>
-            }
-        </select>
+        @if (dimension.isLanguage) {
+            <select class="form-select form-select-sm" attr.aria-label="{{ dimensionName }}" (change)="changeLanguage($any($event.target).value)" [title]="dimensionName">
+                <option [selected]="!selection().language" value="">{{ dimensionName }}: *</option>
+                @for (language of languages(); track language.iso2Code) {
+                    <option [selected]="selection().language === language.iso2Code" [value]="language.iso2Code">{{ dimensionName }}: {{ language.iso2Code }}</option>
+                }
+            </select>
+        } @else {
+            <select
+                class="form-select form-select-sm"
+                attr.aria-label="{{ dimensionName }}"
+                (change)="changeDimension(dimension.key, $any($event.target).value)"
+                [title]="dimensionName">
+                <option [selected]="!selection().dimensions[dimension.key]" value="">{{ dimensionName }}: *</option>
+                @for (value of dimension.values; track value.key) {
+                    <option [selected]="selection().dimensions[dimension.key] === value.key" [value]="value.key">{{ dimensionName }}: {{ value.name || value.key }}</option>
+                }
+            </select>
+        }
     }
 </div>

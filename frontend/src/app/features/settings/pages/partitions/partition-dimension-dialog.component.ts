@@ -60,13 +60,15 @@ export class PartitionDimensionDialogComponent {
         });
     }
 
-    protected addValue() {
-        this.addValueForm.submit(value => {
-            this.dimensionForm.addValue(value.key, value.name);
-            this.keyInput()?.nativeElement.focus();
-
-            return Promise.resolve(true);
+    protected async addValue() {
+        const isAdded = await this.addValueForm.submit(value => {
+            return Promise.resolve(this.dimensionForm.addValue(value.key, value.name));
         }, { resetAfterSubmit: true });
+
+        // The input is disabled while the form is submitted and cannot be focused before.
+        if (isAdded) {
+            this.keyInput()?.nativeElement.focus();
+        }
     }
 
     protected cancelValue() {

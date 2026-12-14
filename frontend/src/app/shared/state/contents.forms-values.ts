@@ -26,7 +26,14 @@ export class ContentValues {
             const fieldValue: Record<string, any> = {};
 
             for (const { key } of this.partitions.getAll(field)) {
-                fieldValue[key] = this.createValue(field, value?.[field.name]?.[key], key, useDefaults);
+                const source = value?.[field.name];
+
+                // The wildcard of custom partitions only exists for new contents or if it has been saved before.
+                if (field.isCustomPartitioned && !useDefaults && !(Types.isObject(source) && Object.prototype.hasOwnProperty.call(source, key))) {
+                    continue;
+                }
+
+                fieldValue[key] = this.createValue(field, source?.[key], key, useDefaults);
             }
 
             // Custom partitions also contain keys for other dimension values, which must be kept.

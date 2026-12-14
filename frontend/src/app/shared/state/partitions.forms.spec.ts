@@ -26,6 +26,16 @@ describe('AddAppPartitionForm', () => {
 
         expect(form.hasNoKey()).toBe(true);
     });
+
+    it('should be invalid if key already exists', () => {
+        const form = TestBed.runInInjectionContext(() => new AddAppPartitionForm(() => ['ch', 'de']));
+
+        form.model.set({ key: 'de', name: '' });
+        expect(form.form.key().errors().map(x => x.kind)).toEqual(['duplicate']);
+
+        form.model.set({ key: 'at', name: '' });
+        expect(form.form.key().valid()).toBe(true);
+    });
 });
 
 describe('EditAppPartitionForm', () => {

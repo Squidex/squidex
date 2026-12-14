@@ -70,7 +70,7 @@ export class FieldCopyButtonComponent {
         }
 
         const formModel = this.formModel();
-        const source = formModel.get(copySource).value();
+        const source = formModel.get(copySource)?.value();
 
         for (const target of copyTargets) {
             if (target !== copySource) {

@@ -12,7 +12,20 @@
                         </div>
                     }
 
-                    @if (showAllControls() && isLocalizable()) {
+                    @if (partition(); as partition) {
+                        <sqx-field-partitions
+                            [buttons]="sharedButtons"
+                            [comments]="commentsState"
+                            [form]="form()"
+                            [formContext]="formContext()"
+                            [formLevel]="formLevel()"
+                            [formModel]="formModel()"
+                            [hasChatBot]="hasChatBot"
+                            [isCollapsed]="isCollapsed()"
+                            [language]="language()"
+                            [languages]="languages()"
+                            [partition]="partition" />
+                    } @else if (showAllControls() && isLocalizable()) {
                         @for (languageItem of languages(); track languageItem; let i = $index) {
                             <div class="form-group">
                                 <sqx-field-editor
@@ -21,7 +34,7 @@
                                     [form]="form()"
                                     [formContext]="formContext()"
                                     [formLevel]="formLevel()"
-                                    [formModel]="formModel().get(languageItem)"
+                                    [formModel]="formModel().get(languageItem)!"
                                     [hasChatBot]="hasChatBot"
                                     [isCollapsed]="isCollapsed()"
                                     [isComparing]="!!compareModel"
@@ -41,7 +54,7 @@
                             [form]="form()"
                             [formContext]="formContext()"
                             [formLevel]="formLevel()"
-                            [formModel]="control()"
+                            [formModel]="control()!"
                             [hasChatBot]="hasChatBot"
                             [isCollapsed]="isCollapsed()"
                             [isComparing]="!!compareModel"
@@ -51,21 +64,6 @@
                                 <ng-container *ngTemplateOutlet="sharedButtons" />
                             </ng-container>
                         </sqx-field-editor>
-                    }
-
-                    @if (partition(); as partition) {
-                        <sqx-field-partitions
-                            [comments]="commentsState"
-                            [form]="form()"
-                            [formContext]="formContext()"
-                            [formLevel]="formLevel()"
-                            [formModel]="formModel()"
-                            [hasChatBot]="hasChatBot"
-                            [isCollapsed]="isCollapsed()"
-                            [language]="language()"
-                            [languages]="languages()"
-                            [partition]="partition"
-                            [showAllLanguages]="showAllControls()" />
                     }
                 </div>
             }
@@ -94,7 +92,7 @@
                                     [form]="compareForm"
                                     [formContext]="formContext()"
                                     [formLevel]="formLevel()"
-                                    [formModel]="compareModel.get(languageItem)"
+                                    [formModel]="compareModel.get(languageItem)!"
                                     [hasChatBot]="hasChatBot"
                                     [isCollapsed]="isCollapsed()"
                                     [isComparing]="!!compareModel"

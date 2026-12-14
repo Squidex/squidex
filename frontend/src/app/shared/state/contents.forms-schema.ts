@@ -67,6 +67,11 @@ export class ContentSchemaBuilder {
 
         validate(path, ctx => {
             const value = ctx.value();
+            // Custom partitions can be empty, if no value has been added.
+            if (Types.isUndefined(value) && Types.is(field, FieldDto) && field.isCustomPartitioned) {
+                return undefined;
+            }
+
             // A value for all dimensions of a custom partition also covers the required languages.
             const isOptional = this.globals.partitions.isOptional(ctx.pathKeys()[1]) || !isEmpty(this.globals.root()?.[ctx.pathKeys()[0]]?.['*']);
 

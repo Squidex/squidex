@@ -7,7 +7,7 @@
 
 import { computed, Signal, signal, WritableSignal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
-import { AppLanguageDto, AppPartitionDto, FieldDto, fieldInvariant, isValidValue, Language, NestedFieldDto, SchemaDto } from '../internal';
+import { AppLanguageDto, FieldDto, fieldInvariant, isValidValue, Language, NestedFieldDto, SchemaDto } from '../internal';
 import type { ContentValues } from './contents.forms-values';
 
 export type TranslationStatuses = { [language: string]: number };
@@ -123,13 +123,10 @@ type Partition = { key: string; isOptional: boolean };
 export class PartitionConfig {
     private readonly invariant: ReadonlyArray<Partition> = [{ key: fieldInvariant, isOptional: false }];
     private readonly languages: ReadonlyArray<Partition>;
-    private readonly partitionsWithoutLanguage: Set<string>;
     private readonly wildcard: ReadonlyArray<Partition> = [{ key: '*', isOptional: false }];
 
-    constructor(languages: ReadonlyArray<AppLanguageDto>, partitions: ReadonlyArray<AppPartitionDto> = []) {
+    constructor(languages: ReadonlyArray<AppLanguageDto>) {
         this.languages = languages.map(l => this.get(l));
-
-        this.partitionsWithoutLanguage = new Set(partitions.filter(p => !p.dimensions.some(d => d.isLanguage)).map(p => p.key));
     }
 
     public get(language?: AppLanguageDto) {
@@ -141,7 +138,8 @@ export class PartitionConfig {
     }
 
     public getAll(field: FieldDto) {
-        if (this.hasNoLanguage(field)) {
+        // Custom partitions only have the wildcard by default, all other values are added explicitly.
+        if (field.isCustomPartitioned) {
             return this.wildcard;
         }
 
@@ -149,11 +147,7 @@ export class PartitionConfig {
     }
 
     public isLocalizable(field: FieldDto) {
-        return field.isLocalizable && !this.hasNoLanguage(field);
-    }
-
-    public hasNoLanguage(field: FieldDto) {
-        return field.isCustomPartitioned && this.partitionsWithoutLanguage.has(field.partitioning);
+        return field.isLocalizable && !field.isCustomPartitioned;
     }
 
     public isOptional(key: string | undefined) {

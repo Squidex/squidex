@@ -8,10 +8,10 @@
 import { computed, Injector, Signal, signal, WritableSignal } from '@angular/core';
 import { required, SchemaPathTree, validate } from '@angular/forms/signals';
 import { SignalForm, Types } from '@app/framework';
-import { AppLanguageDto, AppPartitionDto, FieldDto, SchemaDto, TableField } from '../model';
+import { AppLanguageDto, FieldDto, SchemaDto, TableField } from '../model';
 import { ContentRules } from './contents.form-rules';
 import { contentTranslationStatus, FieldSection, FormGlobals, groupFields, PartitionConfig } from './contents.forms-helpers';
-import { FieldForm, withoutEmptyPartitions } from './contents.forms-model';
+import { FieldForm, withNullPartitions } from './contents.forms-model';
 import { ContentSchemaBuilder, toErrors } from './contents.forms-schema';
 import { ContentValues, sanitizeValue } from './contents.forms-values';
 import { FieldsValidators } from './contents.forms.visitors';
@@ -80,8 +80,8 @@ export class PatchContentForm extends SignalForm<Record<string, any>, any> {
     }
 }
 
-export function editContentForm(languages: ReadonlyArray<AppLanguageDto>, schema: SchemaDto, schemas: { [id: string ]: SchemaDto }, context: any, injector?: Injector, partitions?: ReadonlyArray<AppPartitionDto>) {
-    return new EditContentForm(languages, schema, schemas, context, injector, partitions);
+export function editContentForm(languages: ReadonlyArray<AppLanguageDto>, schema: SchemaDto, schemas: { [id: string ]: SchemaDto }, context: any, injector?: Injector) {
+    return new EditContentForm(languages, schema, schemas, context, injector);
 }
 
 export class EditContentForm extends SignalForm<any, any> {
@@ -104,9 +104,8 @@ export class EditContentForm extends SignalForm<any, any> {
         schemas: { [id: string ]: SchemaDto },
         context: any,
         injector?: Injector,
-        appPartitions?: ReadonlyArray<AppPartitionDto>,
     ) {
-        const partitions = new PartitionConfig(languages, appPartitions);
+        const partitions = new PartitionConfig(languages);
         const contentValues = new ContentValues(partitions, schemas);
         const contextSignal = signal<any>(context);
 
@@ -199,7 +198,7 @@ export class EditContentForm extends SignalForm<any, any> {
 
         for (const field of this.schema.fields) {
             if (field.isCustomPartitioned && result[field.name]) {
-                result[field.name] = withoutEmptyPartitions(field, result[field.name]);
+                result[field.name] = withNullPartitions(field, result[field.name]);
             }
         }
 
