@@ -237,6 +237,12 @@ describe('formatPartitionKey', () => {
         expect(key).toEqual('product=pro');
     });
 
+    it('should omit wildcard values', () => {
+        const key = formatPartitionKey({ language: '*', market: 'ch' });
+
+        expect(key).toEqual('market=ch');
+    });
+
     it('should return wildcard if nothing is set', () => {
         const key = formatPartitionKey({});
 
@@ -249,6 +255,12 @@ describe('parsePartitionKey', () => {
         const result = parsePartitionKey('language=de;market=ch;product=pro');
 
         expect(result).toEqual({ language: 'de', market: 'ch', product: 'pro' });
+    });
+
+    it('should omit wildcard values', () => {
+        const result = parsePartitionKey('language=*;market=ch');
+
+        expect(result).toEqual({ market: 'ch' });
     });
 
     it('should parse wildcard', () => {

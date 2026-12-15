@@ -524,6 +524,7 @@ public sealed class GraphQLTests(GraphQLFixture fixture) : IClassFixture<GraphQL
             "X-NoDefaults",
             "X-NoEnrichment",
             "X-NoResolveLanguages",
+            "X-Partitions",
             "X-ResolveFlow",
             "X-ResolveUrls",
             "X-Unpublished",

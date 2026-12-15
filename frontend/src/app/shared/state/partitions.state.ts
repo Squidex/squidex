@@ -134,7 +134,7 @@ export const PARTITION_WILDCARD = '*';
 
 export function formatPartitionKey(dimensions: Record<string, string | null | undefined>) {
     // The dimensions are sorted by key and wildcards are omitted, like in the backend.
-    const keys = Object.keys(dimensions).filter(x => !!dimensions[x]).sort(compareOrdinalIgnoreCase);
+    const keys = Object.keys(dimensions).filter(x => !isWildcardValue(dimensions[x])).sort(compareOrdinalIgnoreCase);
 
     if (keys.length === 0) {
         return PARTITION_WILDCARD;
@@ -146,19 +146,25 @@ export function formatPartitionKey(dimensions: Record<string, string | null | un
 export function parsePartitionKey(key: string) {
     const dimensions: Record<string, string> = {};
 
-    if (key === PARTITION_WILDCARD) {
-        return dimensions;
-    }
-
     for (const part of key.split(';')) {
         const separator = part.indexOf('=');
 
-        if (separator > 0) {
-            dimensions[part.substring(0, separator)] = part.substring(separator + 1);
+        if (separator <= 0) {
+            continue;
+        }
+
+        const value = part.substring(separator + 1);
+
+        if (!isWildcardValue(value)) {
+            dimensions[part.substring(0, separator)] = value;
         }
     }
 
     return dimensions;
+}
+
+function isWildcardValue(value: string | null | undefined) {
+    return !value || value === PARTITION_WILDCARD;
 }
 
 function compareOrdinalIgnoreCase(lhs: string, rhs: string) {

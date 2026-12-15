@@ -13,8 +13,6 @@ public sealed class PartitionValidator(CustomPartitioning partitioning, IValidat
 {
     public void Validate(object? value, ValidationContext context)
     {
-        var values = value as IReadOnlyDictionary<string, JsonValue>;
-
         var partitions = new Dictionary<string, (bool IsOptional, IValidator Validator)>();
 
         foreach (var key in partitioning.AllKeys)
@@ -22,7 +20,7 @@ public sealed class PartitionValidator(CustomPartitioning partitioning, IValidat
             partitions[key] = (partitioning.IsOptional(key), valueValidator);
         }
 
-        if (values != null)
+        if (value is IReadOnlyDictionary<string, JsonValue> values)
         {
             foreach (var key in values.Keys)
             {

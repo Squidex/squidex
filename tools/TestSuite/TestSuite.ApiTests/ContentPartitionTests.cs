@@ -73,6 +73,37 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
         Assert.Equal(expected, (string?)content_2.Data[FieldName]["iv"]);
     }
 
+    [Theory]
+    [InlineData("*", "ch", "Swiss")]
+    [InlineData("*", "*", "Default")]
+    public async Task Should_ignore_wildcard_values(string language, string market, string expected)
+    {
+        // STEP 0: Create app and schema.
+        var contents = await CreateSchemaAsync(withLanguage: false);
+
+
+        // STEP 1: Create content.
+        var content = await contents.CreateAsync(
+            CreateData(new JObject
+            {
+                ["*"] = "Default",
+                ["market=ch"] = "Swiss",
+            }),
+            ContentCreateOptions.AsPublish);
+
+
+        // STEP 2: Get content with wildcard values.
+        var partitions = new Dictionary<string, string>
+        {
+            ["language"] = language,
+            ["market"] = market,
+        };
+
+        var content_2 = await contents.GetAsync(content.Id, QueryContext.Default.WithPartitions(partitions));
+
+        Assert.Equal(expected, (string?)content_2.Data[FieldName]["iv"]);
+    }
+
     [Fact]
     public async Task Should_resolve_wildcard_if_partition_has_no_value()
     {
@@ -176,6 +207,7 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
     [InlineData("country=ch")]
     [InlineData("de")]
     [InlineData("language=de")]
+    [InlineData("market=*")]
     public async Task Should_not_create_content_with_invalid_partition(string key)
     {
         // STEP 0: Create app and schema.

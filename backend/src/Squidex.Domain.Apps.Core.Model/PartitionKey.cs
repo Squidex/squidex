@@ -115,7 +115,7 @@ public readonly record struct PartitionKey
 
         var parsed = new KeyValuePair<string, string>[span.Count(PartSeparator) + 1];
         var index = 0;
-        var isCanonical = true;
+        var isSorted = true;
 
         foreach (var range in span.Split(PartSeparator))
         {
@@ -130,11 +130,10 @@ public readonly record struct PartitionKey
             var name = part[..separator];
             var nameValue = part[(separator + 1)..];
 
-            // The wildcard is the same as a missing dimension, therefore the key is normalized without it.
+            // Each dimension needs an explicit value, a missing dimension is written by omitting it.
             if (IsWildcardValue(nameValue))
             {
-                isCanonical = false;
-                continue;
+                return false;
             }
 
             for (var i = 0; i < index; i++)
@@ -147,27 +146,17 @@ public readonly record struct PartitionKey
 
             if (index > 0 && Compare(parsed[index - 1].Key, name) > 0)
             {
-                isCanonical = false;
+                isSorted = false;
             }
 
             parsed[index++] = new KeyValuePair<string, string>(name.ToString(), nameValue.ToString());
         }
 
-        if (index == 0)
-        {
-            return true;
-        }
-
-        if (isCanonical)
+        if (isSorted)
         {
             // The key is already in the canonical form, so we can reuse the string.
             result = new PartitionKey(parsed, value);
             return true;
-        }
-
-        if (index < parsed.Length)
-        {
-            Array.Resize(ref parsed, index);
         }
 
         Sort(parsed);

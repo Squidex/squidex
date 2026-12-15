@@ -36,6 +36,17 @@ public class PartitionKeyTests
     }
 
     [Fact]
+    public void Should_omit_dimensions_with_wildcard_value()
+    {
+        var sut = PartitionKey.Create([
+            KeyValuePair.Create("language", "*"),
+            KeyValuePair.Create("market", "ch"),
+        ]);
+
+        Assert.Equal("market=ch", sut.ToString());
+    }
+
+    [Fact]
     public void Should_be_wildcard_if_nothing_is_set()
     {
         var sut = PartitionKey.Create([]);
@@ -147,6 +158,8 @@ public class PartitionKeyTests
     [InlineData("=ch")]
     [InlineData("market=ch;market=de")]
     [InlineData("market=ch;Market=de")]
+    [InlineData("language=*")]
+    [InlineData("language=*;market=ch")]
     public void Should_not_parse_invalid_key(string key)
     {
         var isValid = PartitionKey.TryParse(key, out _);
