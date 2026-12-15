@@ -10,6 +10,7 @@ using GraphQL.Types;
 using GraphQL.Utilities;
 using GraphQLParser;
 using GraphQLParser.AST;
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types.Directives;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Json.Objects;
@@ -21,6 +22,12 @@ public static class SharedExtensions
 {
     internal static string EscapePartition(this string value)
     {
+        // The wildcard is not a valid GraphQL name, therefore it is exposed with the name of invariant values.
+        if (value == PartitionKey.WildcardText)
+        {
+            return InvariantPartitioning.Key;
+        }
+
         return value.Replace('-', '_');
     }
 

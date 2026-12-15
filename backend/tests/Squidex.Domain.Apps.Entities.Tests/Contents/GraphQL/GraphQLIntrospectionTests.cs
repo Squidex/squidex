@@ -7,6 +7,7 @@
 
 using GraphQL.Types;
 using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types;
 using Squidex.Infrastructure;
@@ -175,6 +176,22 @@ public class GraphQLIntrospectionTests : GraphQLTestBase
         var graphQLSchema = await CreateSut(schema).GetSchemaAsync(TestApp.Default);
 
         Assert.Contains(graphQLSchema.AllTypes, x => x.Name == "Content2");
+    }
+
+    [Fact]
+    public async Task Should_build_graphql_schema_with_custom_partition()
+    {
+        var app = TestApp.Default with { Partitions = AppPartitions.Empty.Add("regional") };
+
+        schema = schema.Publish().AddString(1, "myField", Partitioning.FromString("regional"));
+
+        var graphQLSchema = await CreateSut(schema).GetSchemaAsync(app);
+
+        var dataType = graphQLSchema.AllTypes.OfType<IObjectGraphType>().Single(x => x.Name == "MySchemaDataMyFieldDto");
+        var dataInput = graphQLSchema.AllTypes.OfType<IInputObjectGraphType>().Single(x => x.Name == "MySchemaDataMyFieldInputDto");
+
+        Assert.Equal("iv", Assert.Single(dataType.Fields).Name);
+        Assert.Equal("iv", Assert.Single(dataInput.Fields).Name);
     }
 
     [Fact]

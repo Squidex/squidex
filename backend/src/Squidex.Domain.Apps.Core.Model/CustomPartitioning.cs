@@ -38,7 +38,6 @@ public sealed class CustomPartitioning : IFieldPartitioning
         for (var i = 0; i < dimensionsResolved.Length; i++)
         {
             var dimension = partition.Dimensions[i];
-
             if (dimension.IsLanguage)
             {
                 dimension = WithLanguages(dimension, languages);
@@ -90,7 +89,6 @@ public sealed class CustomPartitioning : IFieldPartitioning
         {
             // The key must have the same casing as the dimension, so that each combination has exactly one key.
             var index = IndexOf(dimensionKey, StringComparison.Ordinal);
-
             if (index < 0 || !dimensionsPriorities[index].ContainsKey(value))
             {
                 return false;
@@ -118,7 +116,6 @@ public sealed class CustomPartitioning : IFieldPartitioning
         {
             // Unknown dimensions and values are ignored, because the request is the same for all fields.
             var index = IndexOf(dimensionKey, StringComparison.OrdinalIgnoreCase);
-
             if (index >= 0 && dimensionsPriorities[index].TryGetValue(value, out var values))
             {
                 options[index] = values;

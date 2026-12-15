@@ -60,12 +60,8 @@ export class IndexFormComponent {
         const dataFields: string[] = [];
         for (const field of this.schema().fields) {
             if (field.properties.isContentField) {
-                if (!field.isInvariant) {
-                    for (const language of languages) {
-                        dataFields.push(`data.${field.name}.${language.iso2Code}`);
-                    }
-                } else {
-                    dataFields.push(`data.${field.name}.iv`);
+                for (const key of field.getPartitionKeys(languages)) {
+                    dataFields.push(`data.${field.name}.${key}`);
                 }
             }
         }

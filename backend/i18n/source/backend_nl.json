@@ -26,6 +26,7 @@
   "apps.partitions.multipleLanguageDimensions": "Slechts één dimensie kan de taal zijn.",
   "apps.partitions.multipleMasterValues": "Een dimensie kan maar één hoofdwaarde hebben.",
   "apps.partitions.reservedKey": "De sleutel '{key}' is gereserveerd.",
+  "apps.partitions.usedBySchema": "De partitie wordt gebruikt door schema '{schema}'.",
   "apps.plans.notFound": "Een plan met deze id bestaat niet.",
   "apps.plans.notPlanOwner": "Plan kan alleen worden gewijzigd van de gebruiker die het plan aanvankelijk heeft geconfigureerd.",
   "apps.roles.defaultRoleNotRemovable": "Kan een standaardrol niet verwijderen.",

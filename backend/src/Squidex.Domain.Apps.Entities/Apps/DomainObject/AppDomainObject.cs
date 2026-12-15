@@ -117,9 +117,9 @@ public partial class AppDomainObject(
                 }, ct);
 
             case DeleteAppPartition deletePartition:
-                return ApplyReturn(deletePartition, c =>
+                return ApplyReturnAsync(deletePartition, async (c, ct) =>
                 {
-                    GuardAppPartitions.CanDelete(c, Snapshot);
+                    await GuardAppPartitions.CanDelete(c, Snapshot, AppProvider, ct);
 
                     DeletePartition(c);
 

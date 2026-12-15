@@ -32,7 +32,7 @@ internal static partial class CustomIndexes
         nameof(EFContentEntity.Version),
     ];
 
-    [GeneratedRegex("^[a-zA-Z0-9_\\-]+(\\.[a-zA-Z0-9_\\-]+)*$")]
+    [GeneratedRegex("^[a-zA-Z0-9_\\-]+(\\.([a-zA-Z0-9_\\-]+|\\*))*$")]
     private static partial Regex FieldNameRegex();
 
     public static async Task CreateCustomIndexAsync<T>(this ContentDbContext dbContext, IndexDefinition index,

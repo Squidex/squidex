@@ -74,4 +74,19 @@ public class ContentConversionFlatTests
 
         Assert.True(expected.EqualsDictionary(output));
     }
+
+    [Fact]
+    public void Should_prefer_wildcard_over_first_value()
+    {
+        var data =
+            new ContentData()
+                .AddField("field",
+                    new ContentFieldData()
+                        .AddLocalized("market=ch", 1)
+                        .AddLocalized("*", 2));
+
+        var output = data.ToFlatten("en");
+
+        Assert.Equal(JsonValue.Create(2), output["field"]);
+    }
 }

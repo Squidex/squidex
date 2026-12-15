@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Squidex.Hosting;
 using Squidex.Infrastructure.Timers;
@@ -19,6 +20,7 @@ public sealed class EventConsumerWorker(
     : IMessageHandler<EventConsumerStart>, IMessageHandler<EventConsumerStop>, IMessageHandler<EventConsumerReset>, IBackgroundProcess
 {
     private readonly Dictionary<string, Task> activations = [];
+    private readonly ConcurrentDictionary<string, bool> activationsFailed = [];
     private readonly Dictionary<string, EventConsumerProcessor> processors = eventConsumers.ToDictionary(x => x.Name, factory);
     private CompletionTimer? timer;
 
@@ -76,7 +78,25 @@ public sealed class EventConsumerWorker(
                 continue;
             }
 
-            activations[name] = processor.ActivateAsync().AsTask();
+            activations[name] = ActivateAsync(name, processor);
+        }
+    }
+
+    private async Task ActivateAsync(string name, EventConsumerProcessor processor)
+    {
+        try
+        {
+            await processor.ActivateAsync();
+
+            activationsFailed.TryRemove(name, out _);
+        }
+        catch (Exception ex)
+        {
+            // The timer tries it again, therefore only the first error is logged until the activation succeeds.
+            if (activationsFailed.TryAdd(name, true))
+            {
+                LogMessages.LogEventConsumerActivationFailed(log, name, ex);
+            }
         }
     }
 

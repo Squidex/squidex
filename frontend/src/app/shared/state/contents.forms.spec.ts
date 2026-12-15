@@ -330,6 +330,23 @@ describe('GetContentValue', () => {
         });
     });
 
+    it('should resolve value from wildcard of custom partitioned field', () => {
+        const content: any = {
+            data: {
+                field1: {
+                    '*': 13,
+                    'market=ch': 42,
+                },
+            },
+        };
+
+        const field = createField({ properties: createProperties('Number'), partitioning: 'regional' });
+
+        const result = getContentValue(content, language, field);
+
+        expect(result).toEqual({ value: 13, formatted: '13' });
+    });
+
     it('should resolve formatted text from localized-invariant reference data', () => {
         const content: any = {
             referenceData: {
@@ -579,6 +596,67 @@ describe('ContentForm', () => {
 
             expect(field.customPartitionKeys()).toEqual(['market=ch']);
             expect(contentForm.form().valid()).toBe(true);
+        });
+
+        it('should validate all values of custom partition', () => {
+            const contentForm = createForm([
+                createField({ id: 5, properties: createProperties('String', { isRequired: true, maxLength: 3 }), partitioning: 'regional' }),
+            ]);
+
+            contentForm.load({ field5: { '*': 'ALL', 'market=ch': 'TOO LONG', 'market=de': null } }, true);
+
+            const field = contentForm.get('field5')! as FieldForm;
+
+            expect(field.getPartition('*').form().valid()).toBe(true);
+            expect(field.getPartition('market=ch').form().valid()).toBe(false);
+            expect(field.getPartition('market=de').form().valid()).toBe(true);
+
+            field.getPartition('*').setValue(null);
+
+            expect(field.getPartition('*').form().valid()).toBe(false);
+        });
+
+        it('should disable all values of custom partition if field is disabled', () => {
+            const contentForm = createForm([
+                createField({ id: 5, properties: createProperties('String'), partitioning: 'regional', isDisabled: true }),
+            ]);
+
+            contentForm.load({ field5: { '*': 'ALL', 'market=ch': 'CH' } }, true);
+
+            const field = contentForm.get('field5')! as FieldForm;
+
+            expect(field.getPartition('*').disabled()).toBe(true);
+            expect(field.getPartition('market=ch').disabled()).toBe(true);
+        });
+
+        it('should apply field rules to added values of custom partition', () => {
+            const contentForm = createForm([
+                createField({ id: 4, properties: createProperties('Number'), partitioning: 'invariant' }),
+                createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
+            ], [
+                new FieldRuleDto({ field: 'field5', action: 'Hide', condition: 'data.field4.iv > 100' }),
+            ]);
+
+            const field = contentForm.get('field5')! as FieldForm;
+
+            field.addPartition('language=de;market=ch');
+
+            expect(field.getPartition('language=de;market=ch').hidden()).toBe(false);
+
+            contentForm.get('field4')!.get('iv')!.setValue(120);
+
+            expect(field.getPartition('*').hidden()).toBe(true);
+            expect(field.getPartition('language=de;market=ch').hidden()).toBe(true);
+        });
+
+        it('should validate nested fields in values of custom partition', () => {
+            const contentForm = createForm([
+                createField({ id: 5, properties: createProperties('Array'), partitioning: 'regional', nested: [createNestedField({ id: 51, properties: createProperties('String', { maxLength: 3 }) })] }),
+            ]);
+
+            contentForm.load({ field5: { 'market=ch': [{ nested51: 'TOO LONG' }] } }, true);
+
+            expect(contentForm.form().valid()).toBe(false);
         });
 
         it('should save empty custom partition as null', () => {
@@ -1609,6 +1687,24 @@ describe('ContentForm', () => {
             patchForm.load({ [field.name]: 'Text' });
 
             expect(patchForm.getValue()).toEqual({ [field.name]: { en: 'Text' } });
+        });
+
+        it('should create request for custom partitioned field', async () => {
+            const field = createField({ id: 1, properties: createProperties('String', { inlineEditable: true }), partitioning: 'regional' });
+
+            const patchForm = TestBed.runInInjectionContext(() => new PatchContentForm([{ name: field.name, label: field.name, rootField: field }], languages[0]));
+
+            patchForm.load({ [field.name]: 'Text' });
+
+            expect(patchForm.getValue()).toEqual({ [field.name]: { '*': 'Text' } });
+        });
+
+        it('should require custom partitioned field even if language is optional', async () => {
+            const field = createField({ id: 1, properties: createProperties('String', { inlineEditable: true, isRequired: true }), partitioning: 'regional' });
+
+            const patchForm = TestBed.runInInjectionContext(() => new PatchContentForm([{ name: field.name, label: field.name, rootField: field }], languages[1]));
+
+            expect(patchForm.form().valid()).toBe(false);
         });
     });
 

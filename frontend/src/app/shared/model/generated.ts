@@ -9,7 +9,7 @@
 // ReSharper disable InconsistentNaming
 
 import { ApiUrlConfig, DateTime, ErrorDto, hasAnyLink, StringHelper, Types } from '@app/framework';
-import { FieldPropertiesVisitor, META_FIELDS, tableField, tableFields } from './schemas';
+import { fieldInvariant, FieldPropertiesVisitor, META_FIELDS, PARTITION_WILDCARD, tableField, tableFields } from './schemas';
 
 export class ServerErrorDto implements IServerErrorDto {
     /** Uses the cache values because the actual object is frozen. */
@@ -3345,6 +3345,18 @@ export class FieldDto extends ResourceDto implements IFieldDto {
 
     public get isCustomPartitioned() {
         return this.compute('isCustomPartitioned', () => this.partitioning !== 'invariant' && this.partitioning !== 'language');
+    }
+
+    public getPartitionKey(language: { iso2Code: string }) {
+        if (this.isCustomPartitioned) {
+            return PARTITION_WILDCARD;
+        }
+
+        return this.isInvariant ? fieldInvariant : language.iso2Code;
+    }
+
+    public getPartitionKeys(languages: ReadonlyArray<{ iso2Code: string }>) {
+        return this.isLocalizable ? languages.map(x => x.iso2Code) : [this.getPartitionKey(languages[0])];
     }
 
     public get displayName() {

@@ -25,6 +25,7 @@
   "apps.partitions.multipleLanguageDimensions": "只有一个维度可以是语言。",
   "apps.partitions.multipleMasterValues": "一个维度只能有一个主值。",
   "apps.partitions.reservedKey": "键 '{key}' 是保留的。",
+  "apps.partitions.usedBySchema": "分区正被架构 '{schema}' 使用。",
   "apps.plans.notFound": "不存在具有此 ID 的计划。",
   "apps.plans.notPlanOwner": "计划只能由最初配置计划的用户更改。",
   "apps.roles.defaultRoleNotRemovable": "无法删除默认角色。",

@@ -163,6 +163,9 @@
   <data name="apps.partitions.reservedKey" xml:space="preserve">
     <value>De sleutel '{key}' is gereserveerd.</value>
   </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>De partitie wordt gebruikt door schema '{schema}'.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Plan is managed by the team.</value>
   </data>

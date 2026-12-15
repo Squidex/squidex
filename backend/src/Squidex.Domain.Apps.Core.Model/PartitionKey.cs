@@ -9,9 +9,10 @@ namespace Squidex.Domain.Apps.Core;
 
 public readonly record struct PartitionKey
 {
+    public const string WildcardText = "*";
+
     private const char PartSeparator = ';';
     private const char ValueSeparator = '=';
-    private const string WildcardText = "*";
 
     public static readonly PartitionKey Wildcard;
 

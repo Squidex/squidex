@@ -8,9 +8,8 @@
 import { computed, signal, untracked } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { Types } from '@app/framework';
-import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, LanguageDto } from '../model';
+import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, LanguageDto, PARTITION_WILDCARD } from '../model';
 import { AbstractContentForm, AnyFieldDto, ControlArgs, FieldSection, fieldTranslationStatus, groupFields } from './contents.forms-helpers';
-import { PARTITION_WILDCARD } from './partitions.state';
 
 export class FieldForm extends AbstractContentForm<FieldDto> {
     private readonly partitions: { [partition: string]: FieldItemForm } = {};
@@ -105,7 +104,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
 
         result = buildForm({
             ...this.args,
-            isOptional: true,
+            isOptional: this.globals.partitions.isOptional(key),
             partition: key,
             path: this.relativePath(key),
         }, (this.form as any)[key]);

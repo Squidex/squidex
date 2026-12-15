@@ -38,6 +38,9 @@ internal static partial class LogMessages
     [LoggerMessage(Level = LogLevel.Warning, Message = "Event consumer {consumer} is still handling events, the command runs when the current batch is completed.")]
     public static partial void LogEventConsumerBusy(ILogger logger, string consumer);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "Failed to activate event consumer {consumer}.")]
+    public static partial void LogEventConsumerActivationFailed(ILogger logger, string consumer, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Event consumer {consumer} reset started")]
     public static partial void LogEventConsumerResetStarted(ILogger logger, string consumer);
 

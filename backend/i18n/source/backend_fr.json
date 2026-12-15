@@ -26,6 +26,7 @@
   "apps.partitions.multipleLanguageDimensions": "Une seule dimension peut être la langue.",
   "apps.partitions.multipleMasterValues": "Une dimension ne peut avoir qu'une seule valeur principale.",
   "apps.partitions.reservedKey": "La clé '{key}' est réservée.",
+  "apps.partitions.usedBySchema": "La partition est utilisée par le schéma '{schema}'.",
   "apps.plans.assignedToTeam": "Le plan est géré par l'équipe.",
   "apps.plans.notFound": "Un plan avec cet ID n'existe pas.",
   "apps.plans.notPlanOwner": "Le plan ne peut être modifié qu'à partir de l'utilisateur qui a initialement configuré le plan.",

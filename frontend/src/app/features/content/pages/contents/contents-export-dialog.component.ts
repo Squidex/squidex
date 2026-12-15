@@ -44,7 +44,7 @@ export class ContentsExportDialogComponent {
         return this.schema().fields.filter(x => x.properties.isContentField).map(field => {
             const paths =
                 !field.isInvariant ?
-                languages.map(x => `data.${field.name}.${x.iso2Code}`) :
+                field.getPartitionKeys(languages).map(x => `data.${field.name}.${x}`) :
                 [`data.${field.name}`];
 
             return { label: field.displayName, paths };

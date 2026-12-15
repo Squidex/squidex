@@ -45,12 +45,7 @@ export class ContentListHeaderComponent {
             return undefined;
         }
 
-        const language = this.language();
-        if (!field.rootField.isInvariant && language) {
-            return `${field.name}.${language.iso2Code}`;
-        }
-
-        return `${field.name}.iv`;
+        return `${field.name}.${field.rootField.getPartitionKey(this.language())}`;
     });
 
     protected readonly sortDefault = computed<SortOrder | undefined>(() => {

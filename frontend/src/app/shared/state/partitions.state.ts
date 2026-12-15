@@ -9,7 +9,7 @@ import { inject, Service } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { finalize, tap } from 'rxjs/operators';
 import { debug, DialogService, LoadingState, shareSubscribed, State, VersionTag } from '@app/framework';
-import { AddAppPartitionDto, AppPartitionDto, AppPartitionsDto, UpdateAppPartitionDto } from '../model';
+import { AddAppPartitionDto, AppPartitionDto, AppPartitionsDto, PARTITION_WILDCARD, UpdateAppPartitionDto } from '../model';
 import { PartitionsService } from '../services/partitions.service';
 import { AppsState } from './apps.state';
 
@@ -129,8 +129,6 @@ export class PartitionsState extends State<Snapshot> {
         return this.snapshot.version;
     }
 }
-
-export const PARTITION_WILDCARD = '*';
 
 export function formatPartitionKey(dimensions: Record<string, string | null | undefined>) {
     // The dimensions are sorted by key and wildcards are omitted, like in the backend.

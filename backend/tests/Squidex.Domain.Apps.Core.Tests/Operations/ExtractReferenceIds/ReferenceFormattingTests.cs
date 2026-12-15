@@ -43,6 +43,32 @@ public class ReferenceFormattingTests
     }
 
     [Fact]
+    public void Should_format_data_with_wildcard_of_custom_partition()
+    {
+        var data =
+            new ContentData()
+                .AddField("ref1",
+                    new ContentFieldData()
+                        .AddLocalized("market=ch", "CH")
+                        .AddLocalized("*", "ALL"));
+
+        var schema =
+            new Schema { Name = "my-schema" }
+                .AddString(1, "ref1", Partitioning.FromString("regional"),
+                    new StringFieldProperties())
+                .SetFieldsInReferences(FieldNames.Create("data.ref1"));
+
+        var formatted = data.FormatReferences(schema, languages);
+
+        var expected =
+            JsonValue.Object()
+                .Add("en", "ALL")
+                .Add("de", "ALL");
+
+        Assert.Equal(expected, formatted);
+    }
+
+    [Fact]
     public void Should_format_data_with_first_field_if_no_reference_field_defined()
     {
         var data = CreateData();

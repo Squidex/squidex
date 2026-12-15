@@ -6,11 +6,10 @@
  */
 
 import { Types } from '@app/framework';
-import { FieldDto, SchemaDto } from './../model';
+import { FieldDto, PARTITION_WILDCARD, SchemaDto } from './../model';
 import { AnyFieldDto, PartitionConfig } from './contents.forms-helpers';
 import { contentFields } from './contents.forms-schema';
 import { FieldDefaultValue } from './contents.forms.visitors';
-import { PARTITION_WILDCARD } from './partitions.state';
 
 export class ContentValues {
     constructor(

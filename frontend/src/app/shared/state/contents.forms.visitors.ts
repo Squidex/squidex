@@ -7,7 +7,7 @@
 
 import { DateTime, escapeHTML, Types, ValidatorsEx, ValueValidator } from '@app/framework';
 import { AppLanguageDto, ContentDto, FieldDto, NestedFieldDto, UserInfoFieldPropertiesDto } from '../model';
-import { ArrayFieldPropertiesDto, AssetsFieldPropertiesDto, BooleanFieldPropertiesDto, ComponentFieldPropertiesDto, ComponentsFieldPropertiesDto, DateTimeFieldPropertiesDto, fieldInvariant, FieldPropertiesVisitor, GeolocationFieldPropertiesDto, JsonFieldPropertiesDto, NumberFieldPropertiesDto, ReferencesFieldPropertiesDto, RichTextFieldPropertiesDto, StringFieldPropertiesDto, TagsFieldPropertiesDto, UIFieldPropertiesDto } from '../model';
+import { ArrayFieldPropertiesDto, AssetsFieldPropertiesDto, BooleanFieldPropertiesDto, ComponentFieldPropertiesDto, ComponentsFieldPropertiesDto, DateTimeFieldPropertiesDto, FieldPropertiesVisitor, GeolocationFieldPropertiesDto, JsonFieldPropertiesDto, NumberFieldPropertiesDto, ReferencesFieldPropertiesDto, RichTextFieldPropertiesDto, StringFieldPropertiesDto, TagsFieldPropertiesDto, UIFieldPropertiesDto } from '../model';
 
 export class HtmlValue {
     constructor(
@@ -42,13 +42,7 @@ export function getContentValue(content: ContentDto, language: AppLanguageDto, f
             return undefined;
         }
 
-        let partitionValue: ContentReferencesValue;
-
-        if (!field.isInvariant) {
-            partitionValue = fieldValue[language.iso2Code];
-        } else {
-            partitionValue = fieldValue[fieldInvariant];
-        }
+        let partitionValue: ContentReferencesValue = fieldValue[field.getPartitionKey(language)];
 
         if (secondLevel && Types.isObject(partitionValue)) {
             partitionValue = (partitionValue as any)[language.iso2Code];

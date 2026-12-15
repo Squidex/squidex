@@ -65,7 +65,6 @@ export class PartitionDimensionDialogComponent {
             return Promise.resolve(this.dimensionForm.addValue(value.key, value.name));
         }, { resetAfterSubmit: true });
 
-        // The input is disabled while the form is submitted and cannot be focused before.
         if (isAdded) {
             this.keyInput()?.nativeElement.focus();
         }

@@ -162,7 +162,6 @@ public static class ContentHeaders
     {
         // The header contains the values for the dimensions, e.g. "market=ch,product=pro". Use "*" to resolve the wildcards only.
         var values = context.AsStrings(KeyPartitions).ToList();
-
         if (values.Count == 0)
         {
             return null;

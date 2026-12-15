@@ -7,6 +7,7 @@
 
 using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Apps.Commands;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Translations;
@@ -29,7 +30,6 @@ public static class GuardAppPartitions
         Validate.It(e =>
         {
             var key = command.PartitionKey;
-
             if (string.IsNullOrWhiteSpace(key))
             {
                 e(Not.Defined(nameof(command.PartitionKey)), nameof(command.PartitionKey));
@@ -42,7 +42,7 @@ public static class GuardAppPartitions
             {
                 e(T.Get("apps.partitions.reservedKey", new { key }), nameof(command.PartitionKey));
             }
-            else if (FindPartition(app, key) != null)
+            else if (app.Partitions.Keys.Contains(key, StringComparer.OrdinalIgnoreCase))
             {
                 e(T.Get("apps.partitions.duplicateKey", new { key }), nameof(command.PartitionKey));
             }
@@ -96,29 +96,36 @@ public static class GuardAppPartitions
         });
     }
 
-    public static void CanDelete(DeleteAppPartition command, App app)
+    public static Task CanDelete(DeleteAppPartition command, App app, IAppProvider appProvider, CancellationToken ct)
     {
         Guard.NotNull(command);
 
         CheckPartitionExists(app, command.PartitionKey);
+
+        return Validate.It(async e =>
+        {
+            var schemas = await appProvider.GetSchemasAsync(app.Id, ct);
+
+            // The values of the fields could not be saved anymore without the partition.
+            foreach (var schema in schemas.Where(x => UsesPartition(x, command.PartitionKey)))
+            {
+                e(T.Get("apps.partitions.usedBySchema", new { schema = schema.Name }), nameof(command.PartitionKey));
+            }
+        });
+    }
+
+    private static bool UsesPartition(Schema schema, string key)
+    {
+        return schema.Fields.Any(x => string.Equals(x.Partitioning.Key, key, StringComparison.OrdinalIgnoreCase));
     }
 
     private static void CheckPartitionExists(App app, string? key)
     {
-        if (FindPartition(app, key) == null)
+        // The partitions are updated by the exact key, therefore the casing must match.
+        if (key == null || !app.Partitions.ContainsKey(key))
         {
             throw new DomainObjectNotFoundException(key ?? string.Empty);
         }
-    }
-
-    private static AppPartition? FindPartition(App app, string? key)
-    {
-        if (key == null)
-        {
-            return null;
-        }
-
-        return app.Partitions.FirstOrDefault(x => string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase)).Value;
     }
 
     private static void ValidateDimension(AppPartitionDimension dimension, string prefix, HashSet<string> keys, AddValidation e)

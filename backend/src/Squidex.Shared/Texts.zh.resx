@@ -163,6 +163,9 @@
   <data name="apps.partitions.reservedKey" xml:space="preserve">
     <value>键 '{key}' 是保留的。</value>
   </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>分区正被架构 '{schema}' 使用。</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Plan is managed by the team.</value>
   </data>

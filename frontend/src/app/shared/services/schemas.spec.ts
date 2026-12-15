@@ -139,6 +139,21 @@ describe('FieldDto', () => {
         expect(field.displayPlaceholder).toBe('');
     });
 
+    it('should return partition keys based on partitioning', () => {
+        const languages = [{ iso2Code: 'en' }, { iso2Code: 'de' }];
+
+        const fieldLocalized = createField({ properties: createProperties('Assets'), partitioning: 'language' });
+        const fieldCustom = createField({ properties: createProperties('Assets'), partitioning: 'regional' });
+        const fieldInvariant = createField({ properties: createProperties('Assets'), partitioning: 'invariant' });
+
+        expect(fieldLocalized.getPartitionKey(languages[1])).toEqual('de');
+        expect(fieldLocalized.getPartitionKeys(languages)).toEqual(['en', 'de']);
+        expect(fieldCustom.getPartitionKey(languages[1])).toEqual('*');
+        expect(fieldCustom.getPartitionKeys(languages)).toEqual(['*']);
+        expect(fieldInvariant.getPartitionKey(languages[1])).toEqual('iv');
+        expect(fieldInvariant.getPartitionKeys(languages)).toEqual(['iv']);
+    });
+
     it('should return localizable if partitioning is language', () => {
         const field = createField({ properties: createProperties('Assets'), partitioning: 'language' });
 

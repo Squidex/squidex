@@ -99,6 +99,11 @@ public sealed class ContentsSearchSource(
                 {
                     return value;
                 }
+
+                if (!isInvariant && fieldValue.TryGetValue(PartitionKey.WildcardText, out value))
+                {
+                    return value;
+                }
             }
 
             return null;

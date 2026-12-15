@@ -90,14 +90,11 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
             return result;
         }
 
+        var partitionResolver = app.PartitionResolver();
+
         foreach (var field in schema.Fields.Where(x => !x.IsUI()))
         {
-            var keys =
-                !field.Partitioning.Equals(Partitioning.Invariant) ?
-                app.Languages.AllKeys :
-                [InvariantPartitioning.Key];
-
-            foreach (var key in keys)
+            foreach (var key in partitionResolver(field.Partitioning).AllKeys)
             {
                 result.Add(new ContentExportField($"{DataField}.{field.Name}.{key}", [DataField, field.Name, key]));
             }
@@ -127,7 +124,11 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
 
         if (!fieldData.TryGetValue(path[2], out var value))
         {
-            return JsonValue.Null;
+            // The path without partition key refers to the base value, which is the wildcard for custom partitions.
+            if (path[2] != InvariantPartitioning.Key || !fieldData.TryGetValue(PartitionKey.WildcardText, out value))
+            {
+                return JsonValue.Null;
+            }
         }
 
         if (path.Length == 3)
@@ -147,7 +148,7 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
             throw new ValidationException($"Field path '{path}' is not valid.");
         }
 
-        // A data path without partition key refers to the invariant value.
+        // A data path without partition key refers to the base value.
         if (segments.Length == 2 && IsData(segments[0]))
         {
             segments = [.. segments, InvariantPartitioning.Key];

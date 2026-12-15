@@ -34,7 +34,7 @@ export class PartitionsPageComponent {
     protected readonly partitionsState = inject(PartitionsState);
 
     constructor() {
-        this.partitionsState.load(true);
+        this.partitionsState.load();
     }
 
     protected reload() {

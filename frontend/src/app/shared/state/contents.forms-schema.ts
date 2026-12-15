@@ -36,6 +36,15 @@ export class ContentSchemaBuilder {
         for (const field of contentFields(schemaDto.fields)) {
             const fieldPath = (path as any)[field.name];
 
+            if (field.isCustomPartitioned) {
+                // The values are added dynamically, therefore the keys are not known yet.
+                applyEach(fieldPath as SchemaPath<Record<string, any>>, item => {
+                    this.applyField(item, field, undefined);
+                });
+
+                continue;
+            }
+
             for (const { key } of this.globals.partitions.getAll(field)) {
                 this.applyField(fieldPath[key], field, undefined);
             }
@@ -67,11 +76,6 @@ export class ContentSchemaBuilder {
 
         validate(path, ctx => {
             const value = ctx.value();
-            // Custom partitions can be empty, if no value has been added.
-            if (Types.isUndefined(value) && Types.is(field, FieldDto) && field.isCustomPartitioned) {
-                return undefined;
-            }
-
             const isOptional = this.globals.partitions.isOptional(ctx.pathKeys()[1]);
 
             const isRequired = (field.properties.isRequired && !isOptional) || isRuleActive(ctx, 'Require');

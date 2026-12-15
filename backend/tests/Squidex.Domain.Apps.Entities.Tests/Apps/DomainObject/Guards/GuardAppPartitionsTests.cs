@@ -5,7 +5,9 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.Apps.Commands;
 using Squidex.Domain.Apps.Entities.TestHelpers;
@@ -17,6 +19,7 @@ namespace Squidex.Domain.Apps.Entities.Apps.DomainObject.Guards;
 
 public class GuardAppPartitionsTests : IClassFixture<TranslationsFixture>
 {
+    private readonly IAppProvider appProvider = A.Fake<IAppProvider>();
     private readonly App app = new App { Partitions = AppPartitions.Empty.Add("regional") };
 
     [Fact]
@@ -199,19 +202,52 @@ public class GuardAppPartitionsTests : IClassFixture<TranslationsFixture>
     }
 
     [Fact]
-    public void CanDelete_should_throw_exception_if_partition_not_found()
+    public void CanUpdate_should_throw_exception_if_key_has_other_casing()
     {
-        var command = new DeleteAppPartition { PartitionKey = "unknown" };
+        var command = new UpdateAppPartition { PartitionKey = "Regional" };
 
-        Assert.Throws<DomainObjectNotFoundException>(() => GuardAppPartitions.CanDelete(command, app));
+        Assert.Throws<DomainObjectNotFoundException>(() => GuardAppPartitions.CanUpdate(command, app));
+    }
+
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("Regional")]
+    public async Task CanDelete_should_throw_exception_if_partition_not_found(string key)
+    {
+        var command = new DeleteAppPartition { PartitionKey = key };
+
+        await Assert.ThrowsAsync<DomainObjectNotFoundException>(() => GuardAppPartitions.CanDelete(command, app, appProvider, default));
     }
 
     [Fact]
-    public void CanDelete_should_not_throw_exception_if_partition_exists()
+    public async Task CanDelete_should_throw_exception_if_partition_is_used()
     {
+        SetupSchemas(
+            new Schema { Name = "schema1" }.AddString(1, "field", Partitioning.FromString("regional")),
+            new Schema { Name = "schema2" }.AddString(1, "field", Partitioning.Language),
+            new Schema { Name = "schema3" }.AddString(1, "field", Partitioning.FromString("Regional")));
+
         var command = new DeleteAppPartition { PartitionKey = "regional" };
 
-        GuardAppPartitions.CanDelete(command, app);
+        await ValidationAssert.ThrowsAsync(() => GuardAppPartitions.CanDelete(command, app, appProvider, default),
+            new ValidationError("Partition is used by schema 'schema1'.", "PartitionKey"),
+            new ValidationError("Partition is used by schema 'schema3'.", "PartitionKey"));
+    }
+
+    [Fact]
+    public async Task CanDelete_should_not_throw_exception_if_partition_is_not_used()
+    {
+        SetupSchemas(new Schema { Name = "schema1" }.AddString(1, "field", Partitioning.Language));
+
+        var command = new DeleteAppPartition { PartitionKey = "regional" };
+
+        await GuardAppPartitions.CanDelete(command, app, appProvider, default);
+    }
+
+    private void SetupSchemas(params Schema[] schemas)
+    {
+        A.CallTo(() => appProvider.GetSchemasAsync(app.Id, default))
+            .Returns(schemas.ToList());
     }
 
     private static UpdateAppPartition CreateUpdate(string key, params AppPartitionDimension[] dimensions)

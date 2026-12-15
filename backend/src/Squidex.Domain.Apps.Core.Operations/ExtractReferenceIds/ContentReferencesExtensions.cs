@@ -141,6 +141,10 @@ public static class ContentReferencesExtensions
                 {
                     AddValue(value2);
                 }
+                else if (fieldData.TryGetValue(PartitionKey.WildcardText, out var value3))
+                {
+                    AddValue(value3);
+                }
             }
         }
 

@@ -229,7 +229,67 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
         Assert.Equal(400, ex.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_create_and_query_content_with_graphql()
+    {
+        // STEP 0: Create app and schema.
+        var (app, contents) = await CreateAppAsync(withLanguage: false);
+
+
+        // STEP 1: Create content.
+        var mutation = new
+        {
+            query = $"mutation {{ createMySchemaContent(data: {{ {FieldName}: {{ iv: \"Default\" }} }}, publish: true) {{ id }} }}",
+        };
+
+        var created = await app.SharedDynamicContents.GraphQlAsync<JObject>(mutation);
+
+        var content = await contents.GetAsync((string)created["createMySchemaContent"]!["id"]!);
+
+        Assert.Equal("Default", (string?)content.Data[FieldName]["*"]);
+
+
+        // STEP 2: Query content.
+        var query = new
+        {
+            query = $"{{ queryMySchemaContents {{ data {{ {FieldName} {{ iv }} }} }} }}",
+        };
+
+        var result = await app.SharedDynamicContents.GraphQlAsync<JObject>(query);
+
+        Assert.Equal("Default", (string?)result["queryMySchemaContents"]![0]!["data"]![FieldName]!["iv"]);
+
+
+        // STEP 3: Query content with resolved partitions.
+        var resolved = await app.SharedDynamicContents.GraphQlAsync<JObject>(query, QueryContext.Default.WithPartition("market", "ch"));
+
+        Assert.Equal("Default", (string?)resolved["queryMySchemaContents"]![0]!["data"]![FieldName]!["iv"]);
+    }
+
+    [Fact]
+    public async Task Should_not_delete_partition_if_used_by_schema()
+    {
+        // STEP 0: Create app and schema.
+        var (app, _) = await CreateAppAsync(withLanguage: false);
+
+
+        // STEP 1: Delete partition.
+        var ex = await Assert.ThrowsAnyAsync<SquidexException>(() =>
+        {
+            return app.Apps.DeletePartitionAsync(PartitionKey);
+        });
+
+        Assert.Equal(400, ex.StatusCode);
+    }
+
     private async Task<IContentsClient<DynamicContent, DynamicData>> CreateSchemaAsync(bool withLanguage)
+    {
+        var (_, contents) = await CreateAppAsync(withLanguage);
+
+        return contents;
+    }
+
+    private async Task<(ISquidexClient, IContentsClient<DynamicContent, DynamicData>)> CreateAppAsync(bool withLanguage)
     {
         var (app, _) = await _.PostAppAsync();
 
@@ -270,7 +330,7 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
 
         await app.Apps.PutPartitionAsync(PartitionKey, new UpdateAppPartitionDto { Dimensions = dimensions });
 
-        var schemaName = $"schema-{Guid.NewGuid()}";
+        var schemaName = "my-schema";
         var schemaRequest = new CreateSchemaDto
         {
             Name = schemaName,
@@ -288,7 +348,7 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
 
         await app.Schemas.PostSchemaAsync(schemaRequest);
 
-        return app.DynamicContents(schemaName);
+        return (app, app.DynamicContents(schemaName));
     }
 
     private static DynamicData CreateData(JObject value)

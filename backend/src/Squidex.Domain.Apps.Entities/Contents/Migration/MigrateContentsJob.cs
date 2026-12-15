@@ -161,7 +161,7 @@ public sealed class MigrateContentsJob(
         converter.Add(new ExcludeChangedTypes(jsonSerializer));
 
         // Move the values over when the partitioning of a field has been changed.
-        converter.Add(new ResolveFromPreviousPartitioning(app.Languages));
+        converter.Add(new ResolveFromPreviousPartitioning(app.Languages, app.PartitionResolver()));
 
         return converter;
     }

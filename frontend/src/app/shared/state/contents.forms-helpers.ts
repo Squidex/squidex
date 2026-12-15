@@ -7,9 +7,8 @@
 
 import { computed, Signal, signal, WritableSignal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
-import { AppLanguageDto, FieldDto, fieldInvariant, isValidValue, Language, NestedFieldDto, SchemaDto } from '../internal';
+import { AppLanguageDto, FieldDto, fieldInvariant, isValidValue, Language, NestedFieldDto, PARTITION_WILDCARD, SchemaDto } from '../internal';
 import type { ContentValues } from './contents.forms-values';
-import { PARTITION_WILDCARD } from './partitions.state';
 
 export type TranslationStatuses = { [language: string]: number };
 
@@ -148,6 +147,11 @@ export class PartitionConfig {
     }
 
     public isOptional(key: string | undefined) {
+        // Only the wildcard of a custom partition is required, not the values for specific dimensions.
+        if (key?.includes('=')) {
+            return true;
+        }
+
         return this.languages.find(x => x.key === key)?.isOptional === true;
     }
 }
