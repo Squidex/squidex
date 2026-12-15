@@ -8,6 +8,7 @@
 using GraphQL.Types;
 using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types;
 using Squidex.Infrastructure;
@@ -190,8 +191,38 @@ public class GraphQLIntrospectionTests : GraphQLTestBase
         var dataType = graphQLSchema.AllTypes.OfType<IObjectGraphType>().Single(x => x.Name == "MySchemaDataMyFieldDto");
         var dataInput = graphQLSchema.AllTypes.OfType<IInputObjectGraphType>().Single(x => x.Name == "MySchemaDataMyFieldInputDto");
 
-        Assert.Equal("iv", Assert.Single(dataType.Fields).Name);
-        Assert.Equal("iv", Assert.Single(dataInput.Fields).Name);
+        Assert.Equal(["iv", "partitions"], dataType.Fields.Select(x => x.Name));
+        Assert.Equal(["iv", "partitions"], dataInput.Fields.Select(x => x.Name));
+    }
+
+    [Fact]
+    public async Task Should_map_values_of_custom_partition_from_input()
+    {
+        var app = TestApp.Default with { Partitions = AppPartitions.Empty.Add("regional") };
+
+        schema = schema.Publish().AddString(1, "myField", Partitioning.FromString("regional"));
+
+        var graphQLSchema = await CreateSut(schema).GetSchemaAsync(app);
+
+        var dataInput = graphQLSchema.AllTypes.OfType<IInputObjectGraphType>().Single(x => x.Name == "MySchemaDataInputDto");
+
+        var actual = dataInput.ParseDictionary(new Dictionary<string, object?>
+        {
+            ["myField"] = new Dictionary<string, object?>
+            {
+                ["iv"] = "New",
+                ["partitions"] = new Dictionary<string, object?> { ["*"] = "Old", ["language=de"] = "DE" },
+            },
+        });
+
+        var expected =
+            new ContentData()
+                .AddField("myField",
+                    new ContentFieldData()
+                        .AddLocalized("*", "New")
+                        .AddLocalized("language=de", "DE"));
+
+        Assert.Equal(expected, actual);
     }
 
     [Fact]

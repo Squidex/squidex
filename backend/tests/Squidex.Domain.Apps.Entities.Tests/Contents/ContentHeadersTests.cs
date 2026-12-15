@@ -37,6 +37,14 @@ public class ContentHeadersTests : GivenContext
     }
 
     [Fact]
+    public void Should_return_requested_partition_from_header_with_full_key()
+    {
+        var actual = ApiContext.Clone(b => b.WithPartitions(["market=ch;language=de"])).Partitions();
+
+        Assert.Equal("language=de;market=ch", actual?.ToString());
+    }
+
+    [Fact]
     public void Should_use_last_value_of_dimension()
     {
         var actual = ApiContext.Clone(b => b.WithPartitions(["market=ch", "Market=de"])).Partitions();

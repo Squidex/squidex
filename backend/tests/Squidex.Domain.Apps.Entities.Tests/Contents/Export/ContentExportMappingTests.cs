@@ -108,7 +108,7 @@ public class ContentExportMappingTests : GivenContext
 
         var mapping = ContentExportMapping.CreateDefault(app, schema, ExportFormat.Csv);
 
-        Assert.Equal("data.my-custom.*", Assert.Single(mapping, x => x.Path[0] == "data").Name);
+        Assert.Equal(["data.my-custom.*", "data.my-custom.partitions"], mapping.Where(x => x.Path[0] == "data").Select(x => x.Name));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class ContentExportMappingTests : GivenContext
                             .AddLocalized("*", "All")),
         };
 
-        var mapping = ContentExportMapping.Parse("data.my-custom,data.my-custom.*,data.my-custom.en");
+        var mapping = ContentExportMapping.Parse("data.my-custom,data.my-custom.*,data.my-custom.en,data.my-custom.partitions");
 
         var values = mapping.ToDictionary(x => x.Name, x => ContentExportMapping.GetValue(content, x));
 
@@ -177,6 +177,7 @@ public class ContentExportMappingTests : GivenContext
                 ["data.my-custom"] = "All",
                 ["data.my-custom.*"] = "All",
                 ["data.my-custom.en"] = JsonValue.Null,
+                ["data.my-custom.partitions"] = new JsonObject().Add("market=ch", "CH").Add("*", "All"),
             });
     }
 

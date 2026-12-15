@@ -1,9 +1,11 @@
-// ==========================================================================
+﻿// ==========================================================================
 //  Squidex Headless CMS
 // ==========================================================================
 //  Copyright (c) Squidex UG (haftungsbeschraenkt)
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
+
+using Squidex.Infrastructure.ObjectPool;
 
 namespace Squidex.Domain.Apps.Core;
 
@@ -43,8 +45,8 @@ public readonly record struct PartitionKey
     {
         var parsedDimensions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        // Each value has the format "name=value". The last value of a dimension wins, invalid values are ignored.
-        foreach (var value in values)
+        // Each value has the format "name=value" or is a full key. The last value of a dimension wins, invalid values are ignored.
+        foreach (var value in values.SelectMany(x => x.Split(PartSeparator)))
         {
             var separator = value.IndexOf(ValueSeparator, StringComparison.Ordinal);
             if (separator <= 0)
@@ -128,29 +130,29 @@ public readonly record struct PartitionKey
                 return false;
             }
 
-            var name = part[..separator];
-            var nameValue = part[(separator + 1)..];
+            var actualKey = part[..separator];
+            var actualValue = part[(separator + 1)..];
 
             // Each dimension needs an explicit value, a missing dimension is written by omitting it.
-            if (IsWildcardValue(nameValue))
+            if (IsWildcardValue(actualValue))
             {
                 return false;
             }
 
             for (var i = 0; i < index; i++)
             {
-                if (name.Equals(parsed[i].Key, StringComparison.OrdinalIgnoreCase))
+                if (actualKey.Equals(parsed[i].Key, StringComparison.OrdinalIgnoreCase))
                 {
                     return false;
                 }
             }
 
-            if (index > 0 && Compare(parsed[index - 1].Key, name) > 0)
+            if (index > 0 && Compare(parsed[index - 1].Key, actualKey) > 0)
             {
                 isSorted = false;
             }
 
-            parsed[index++] = new KeyValuePair<string, string>(name.ToString(), nameValue.ToString());
+            parsed[index++] = new KeyValuePair<string, string>(actualKey.ToString(), actualValue.ToString());
         }
 
         if (isSorted)
@@ -168,7 +170,7 @@ public readonly record struct PartitionKey
 
     public static bool IsWildcardValue(ReadOnlySpan<char> value)
     {
-        return value.IsEmpty || value.SequenceEqual(WildcardText);
+        return value.IsEmpty || value is WildcardText;
     }
 
     public bool Equals(PartitionKey other)
@@ -211,32 +213,26 @@ public readonly record struct PartitionKey
 
     private static string Format(KeyValuePair<string, string>[] source)
     {
-        var length = source.Length - 1;
-
-        foreach (var (name, value) in source)
+        var sb = DefaultPools.StringBuilder.Get();
+        try
         {
-            length += name.Length + value.Length + 1;
-        }
-
-        return string.Create(length, source, static (span, state) =>
-        {
-            var position = 0;
-
-            foreach (var (name, value) in state)
+            foreach (var (name, value) in source)
             {
-                if (position > 0)
+                if (sb.Length > 0)
                 {
-                    span[position++] = PartSeparator;
+                    sb.Append(PartSeparator);
                 }
 
-                name.CopyTo(span[position..]);
-                position += name.Length;
-
-                span[position++] = ValueSeparator;
-
-                value.CopyTo(span[position..]);
-                position += value.Length;
+                sb.Append(name);
+                sb.Append(ValueSeparator);
+                sb.Append(value);
             }
-        });
+
+            return sb.ToString();
+        }
+        finally
+        {
+            DefaultPools.StringBuilder.Return(sb);
+        }
     }
 }

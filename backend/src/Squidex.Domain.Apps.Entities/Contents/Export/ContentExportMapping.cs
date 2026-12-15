@@ -94,7 +94,16 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
 
         foreach (var field in schema.Fields.Where(x => !x.IsUI()))
         {
-            foreach (var key in partitionResolver(field.Partitioning).AllKeys)
+            var partitioning = partitionResolver(field.Partitioning);
+            var keys = partitioning.AllKeys;
+
+            // The keys of the other values are only known by the contents, therefore they are exported as JSON.
+            if (partitioning is CustomPartitioning)
+            {
+                keys = keys.Append(CustomPartitioning.ValuesName);
+            }
+
+            foreach (var key in keys)
             {
                 result.Add(new ContentExportField($"{DataField}.{field.Name}.{key}", [DataField, field.Name, key]));
             }
@@ -120,6 +129,11 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
         if (!content.Data.TryGetValue(path[1], out var fieldData) || fieldData == null)
         {
             return JsonValue.Null;
+        }
+
+        if (path[2] == CustomPartitioning.ValuesName)
+        {
+            return ToJson(fieldData);
         }
 
         if (!fieldData.TryGetValue(path[2], out var value))
@@ -169,14 +183,19 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
                 continue;
             }
 
-            var partitions = new JsonObject(fieldData.Count);
+            result[field] = ToJson(fieldData);
+        }
 
-            foreach (var (key, value) in fieldData)
-            {
-                partitions[key] = value;
-            }
+        return result;
+    }
 
-            result[field] = partitions;
+    private static JsonValue ToJson(ContentFieldData fieldData)
+    {
+        var result = new JsonObject(fieldData.Count);
+
+        foreach (var (key, value) in fieldData)
+        {
+            result[key] = value;
         }
 
         return result;

@@ -42,12 +42,17 @@ export class ContentsExportDialogComponent {
         const languages = this.languages();
 
         return this.schema().fields.filter(x => x.properties.isContentField).map(field => {
-            const paths =
-                !field.isInvariant ?
-                field.getPartitionKeys(languages).map(x => `data.${field.name}.${x}`) :
-                [`data.${field.name}`];
+            if (field.isInvariant) {
+                return { label: field.displayName, paths: [`data.${field.name}`] };
+            }
 
-            return { label: field.displayName, paths };
+            const keys = field.getPartitionKeys(languages);
+
+            if (field.isCustomPartitioned) {
+                keys.push('partitions');
+            }
+
+            return { label: field.displayName, paths: keys.map(x => `data.${field.name}.${x}`) };
         });
     });
 

@@ -74,6 +74,17 @@ public class PartitionKeyTests
         Assert.Equal("language=de;market=ch", sut.ToString());
     }
 
+    [Theory]
+    [InlineData("language=de;market=ch")]
+    [InlineData("market=ch;language=de")]
+    [InlineData(" market = ch ; language = de ;")]
+    public void Should_create_from_full_key(string value)
+    {
+        var sut = PartitionKey.CreateFromValues([value, "product=pro"]);
+
+        Assert.Equal("language=de;market=ch;product=pro", sut.ToString());
+    }
+
     [Fact]
     public void Should_use_last_value_of_dimension_when_creating_from_values()
     {

@@ -12,7 +12,7 @@
   "appPartitions.addFailed": "Kan partitie niet toevoegen. Herlaad de pagina.",
   "appPartitions.addLanguageDimension": "Taaldimensie toevoegen",
   "appPartitions.addValue": "Waarde toevoegen",
-  "appPartitions.deleteConfirmText": "Wil je de partitie echt verwijderen? Velden die haar gebruiken worden als gelokaliseerde velden behandeld.",
+  "appPartitions.deleteConfirmText": "Wil je de partitie echt verwijderen? Deze kan alleen worden verwijderd als geen enkel schema haar gebruikt.",
   "appPartitions.deleteConfirmTitle": "Partitie verwijderen",
   "appPartitions.deleteFailed": "Kan partitie niet verwijderen. Herlaad de pagina.",
   "appPartitions.dimensions": "Dimensies",

@@ -240,6 +240,9 @@
   <data name="ContentFlatData" xml:space="preserve">
     <value>The flat data of the content.</value>
   </data>
+  <data name="ContentPartitionValues" xml:space="preserve">
+    <value>The values of all partitions by key, for example "language=de;market=ch". Use a variable to set the values.</value>
+  </data>
   <data name="ContentNewStatus" xml:space="preserve">
     <value>The new status of the content.</value>
   </data>

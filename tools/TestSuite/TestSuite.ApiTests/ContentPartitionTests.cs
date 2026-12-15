@@ -267,6 +267,37 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
     }
 
     [Fact]
+    public async Task Should_update_partition_values_with_graphql()
+    {
+        // STEP 0: Create app and schema.
+        var (app, contents) = await CreateAppAsync(withLanguage: false);
+
+
+        // STEP 1: Create content.
+        var mutation = new
+        {
+            query = $"mutation Create($values: JsonScalar) {{ createMySchemaContent(data: {{ {FieldName}: {{ partitions: $values }} }}, publish: true) {{ id data {{ {FieldName} {{ iv partitions }} }} }} }}",
+            variables = new
+            {
+                values = new Dictionary<string, string> { ["*"] = "Default", ["market=ch"] = "Swiss" },
+            },
+        };
+
+        var created = await app.SharedDynamicContents.GraphQlAsync<JObject>(mutation);
+        var createdField = created["createMySchemaContent"]!["data"]![FieldName]!;
+
+        Assert.Equal("Default", (string?)createdField["iv"]);
+        Assert.Equal("Swiss", (string?)createdField["partitions"]!["market=ch"]);
+
+
+        // STEP 2: Get content.
+        var content = await contents.GetAsync((string)created["createMySchemaContent"]!["id"]!);
+
+        Assert.Equal("Default", (string?)content.Data[FieldName]["*"]);
+        Assert.Equal("Swiss", (string?)content.Data[FieldName]["market=ch"]);
+    }
+
+    [Fact]
     public async Task Should_not_delete_partition_if_used_by_schema()
     {
         // STEP 0: Create app and schema.

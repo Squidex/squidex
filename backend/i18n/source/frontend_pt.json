@@ -12,7 +12,7 @@
   "appPartitions.addFailed": "Falha ao adicionar a partição. Por favor, recarregue.",
   "appPartitions.addLanguageDimension": "Adicionar dimensão de idioma",
   "appPartitions.addValue": "Adicionar valor",
-  "appPartitions.deleteConfirmText": "Deseja mesmo excluir a partição? Os campos que a usam serão tratados como campos localizados.",
+  "appPartitions.deleteConfirmText": "Deseja mesmo excluir a partição? Só pode ser excluída se não for usada por nenhum esquema.",
   "appPartitions.deleteConfirmTitle": "Excluir partição",
   "appPartitions.deleteFailed": "Falha ao excluir a partição. Por favor, recarregue.",
   "appPartitions.dimensions": "Dimensões",

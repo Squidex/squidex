@@ -15,7 +15,7 @@
   "appPartitions.addFailed": "Partition konnte nicht hinzugefügt werden. Bitte neu laden.",
   "appPartitions.addLanguageDimension": "Sprachdimension hinzufügen",
   "appPartitions.addValue": "Wert hinzufügen",
-  "appPartitions.deleteConfirmText": "Möchtest du die Partition wirklich löschen? Felder, die sie verwenden, werden wie lokalisierte Felder behandelt.",
+  "appPartitions.deleteConfirmText": "Möchtest du die Partition wirklich löschen? Die Partition kann nur gelöscht werden, wenn sie von keinem Schema verwendet wird.",
   "appPartitions.deleteConfirmTitle": "Partition löschen",
   "appPartitions.deleteFailed": "Partition konnte nicht gelöscht werden. Bitte neu laden.",
   "appPartitions.dimensions": "Dimensionen",

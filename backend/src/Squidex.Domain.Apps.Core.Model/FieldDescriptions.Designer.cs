@@ -29,7 +29,7 @@ namespace Squidex.Domain.Apps.Core {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal FieldDescriptions() {
+        public FieldDescriptions() {
         }
         
         /// <summary>
@@ -453,6 +453,15 @@ namespace Squidex.Domain.Apps.Core {
         public static string ContentPartitionField {
             get {
                 return ResourceManager.GetString("ContentPartitionField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The values of all partitions by key, for example &quot;language=de;market=ch&quot;. Use a variable to set the values..
+        /// </summary>
+        public static string ContentPartitionValues {
+            get {
+                return ResourceManager.GetString("ContentPartitionValues", resourceCulture);
             }
         }
         

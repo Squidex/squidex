@@ -5,7 +5,6 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
-using System.Collections.Concurrent;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Infrastructure.Collections;
 
@@ -13,9 +12,9 @@ namespace Squidex.Domain.Apps.Core;
 
 public sealed class CustomPartitioning : IFieldPartitioning
 {
-    private const int MaxCachedCandidates = 100;
+    public const string ValuesName = "partitions";
+
     private static readonly string[] WildcardKeys = [PartitionKey.Wildcard.ToString()];
-    private readonly ConcurrentDictionary<PartitionKey, PartitionKey[]> candidates = new ConcurrentDictionary<PartitionKey, PartitionKey[]>();
     private readonly Dictionary<string, string[]>[] dimensionsPriorities;
     private readonly AppPartitionDimension[] dimensionsResolved;
     private readonly string key;
@@ -103,14 +102,11 @@ public sealed class CustomPartitioning : IFieldPartitioning
         return Contains(key) ? key : null;
     }
 
-    public IReadOnlyList<PartitionKey> GetCandidates(PartitionKey requested)
+    public string? FindKey(PartitionKey requested, IEnumerable<string> keys)
     {
-        if (candidates.TryGetValue(requested, out var cached))
-        {
-            return cached;
-        }
+        var options = new string[dimensionsResolved.Length][];
 
-        var options = new string[]?[dimensionsResolved.Length];
+        Array.Fill(options, []);
 
         foreach (var (dimensionKey, value) in requested.Dimensions)
         {
@@ -122,63 +118,60 @@ public sealed class CustomPartitioning : IFieldPartitioning
             }
         }
 
-        var result = BuildCandidates(options);
+        var resultKey = (string?)null;
+        var resultRanks = new int[options.Length];
+        var ranks = new int[options.Length];
 
-        // The requested keys come from the clients, therefore the cache is limited.
-        if (candidates.Count < MaxCachedCandidates)
+        // Only the existing keys are compared, because the number of possible combinations grows exponentially.
+        foreach (var candidateKey in keys)
         {
-            candidates.TryAdd(requested, result);
+            if (!TryGetRanks(candidateKey, options, ranks))
+            {
+                continue;
+            }
+
+            // The first dimension has the highest priority, therefore the ranks are compared lexicographically.
+            if (resultKey == null || ranks.AsSpan().SequenceCompareTo(resultRanks) < 0)
+            {
+                resultKey = candidateKey;
+                ranks.CopyTo(resultRanks, 0);
+            }
         }
 
-        return result;
+        return resultKey;
     }
 
-    private PartitionKey[] BuildCandidates(string[]?[] options)
+    private bool TryGetRanks(string candidateKey, string[][] options, int[] ranks)
     {
-        // Each dimension contributes its requested value first, then its fallbacks and the wildcard last.
-        // The first dimension has the highest priority, therefore the combinations are ordered lexicographically.
-        var total = 1;
-
-        foreach (var values in options)
+        if (!PartitionKey.TryParse(candidateKey, out var partitionKey))
         {
-            total *= (values?.Length ?? 0) + 1;
+            return false;
         }
 
-        var result = new PartitionKey[total];
-
-        var buffer = new KeyValuePair<string, string>[options.Length];
-        var indexes = new int[options.Length];
-
-        for (var candidate = 0; candidate < total; candidate++)
+        // The requested value comes first, then its fallbacks and the wildcard last, where the dimension is omitted.
+        for (var i = 0; i < ranks.Length; i++)
         {
-            var count = 0;
-
-            for (var i = 0; i < options.Length; i++)
-            {
-                var values = options[i];
-
-                // The index after the last value is the wildcard, where the dimension is omitted.
-                if (values != null && indexes[i] < values.Length)
-                {
-                    buffer[count++] = new KeyValuePair<string, string>(dimensionsResolved[i].Key, values[indexes[i]]);
-                }
-            }
-
-            result[candidate] = PartitionKey.Create(buffer.AsSpan(0, count));
-
-            // Increment the indexes like an odometer, starting with the dimension with the lowest priority.
-            for (var i = options.Length - 1; i >= 0; i--)
-            {
-                if (++indexes[i] <= (options[i]?.Length ?? 0))
-                {
-                    break;
-                }
-
-                indexes[i] = 0;
-            }
+            ranks[i] = options[i].Length;
         }
 
-        return result;
+        foreach (var (dimensionKey, value) in partitionKey.Dimensions)
+        {
+            var index = IndexOf(dimensionKey, StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            var rank = Array.IndexOf(options[index], value);
+            if (rank < 0)
+            {
+                return false;
+            }
+
+            ranks[index] = rank;
+        }
+
+        return true;
     }
 
     private int IndexOf(string dimensionKey, StringComparison comparison)

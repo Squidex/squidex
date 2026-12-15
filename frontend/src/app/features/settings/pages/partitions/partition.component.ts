@@ -9,7 +9,7 @@ import { CdkDrag, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { AppPartitionDto, ConfirmClickDirective, dialog, EditAppPartitionDimensionFormModel, editAppPartitionForm, FormRowComponent, ModalDirective, PartitionsState, TranslatePipe } from '@app/shared';
+import { AppPartitionDto, ConfirmClickDirective, dialog, EditAppPartitionDimensionFormModel, editAppPartitionForm, FormRowComponent, ModalDirective, PartitionsState, TranslatePipe, Types } from '@app/shared';
 import { PartitionDimensionDialogComponent } from './partition-dimension-dialog.component';
 
 @Component({
@@ -47,13 +47,17 @@ export class PartitionComponent {
         return this.partition().canUpdate;
     });
 
+    protected readonly partitionToEdit = computed(() => {
+        return this.partition();
+    }, { equal: (lhs, rhs) => Types.equals(lhs.toJSON(), rhs.toJSON()) });
+
     protected readonly dimensionsSummary = computed(() => {
         return this.partition().dimensions.map(x => x.name || x.key).join(', ');
     });
 
     constructor() {
         effect(() => {
-            this.editForm.load(this.partition());
+            this.editForm.load(this.partitionToEdit());
             this.editForm.setEnabled(this.isEditable());
         });
     }

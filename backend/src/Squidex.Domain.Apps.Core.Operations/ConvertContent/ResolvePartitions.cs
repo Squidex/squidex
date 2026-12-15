@@ -28,23 +28,15 @@ public sealed class ResolvePartitions(PartitionResolver partitionResolver, Parti
             return source;
         }
 
-        JsonValue? resolved = null;
-
-        foreach (var candidate in partitioning.GetCandidates(requested))
-        {
-            if (source.TryGetNonNull(candidate.ToString(), out var value))
-            {
-                resolved = value;
-                break;
-            }
-        }
+        var key = partitioning.FindKey(requested, source.Where(x => x.Value != JsonValue.Null).Select(x => x.Key));
+        var value = key != null ? source[key] : JsonValue.Null;
 
         // The resolved value has the shape of an invariant field. The source is reused to avoid allocations.
         source.Clear();
 
-        if (resolved != null)
+        if (key != null)
         {
-            source[InvariantPartitioning.Key] = resolved.Value;
+            source[InvariantPartitioning.Key] = value;
         }
 
         return source;

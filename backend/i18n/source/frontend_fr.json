@@ -12,7 +12,7 @@
   "appPartitions.addFailed": "Échec de l'ajout de la partition. Veuillez recharger.",
   "appPartitions.addLanguageDimension": "Ajouter une dimension de langue",
   "appPartitions.addValue": "Ajouter une valeur",
-  "appPartitions.deleteConfirmText": "Voulez-vous vraiment supprimer la partition\u00A0? Les champs qui l'utilisent seront traités comme des champs localisés.",
+  "appPartitions.deleteConfirmText": "Voulez-vous vraiment supprimer la partition\u00A0? Elle ne peut être supprimée que si aucun schéma ne l'utilise.",
   "appPartitions.deleteConfirmTitle": "Supprimer la partition",
   "appPartitions.deleteFailed": "Échec de la suppression de la partition. Veuillez recharger.",
   "appPartitions.dimensions": "Dimensions",

@@ -22,7 +22,7 @@ public static class AppExtensions
 
     public static PartitionResolver PartitionResolver(this App app)
     {
-        // Apps are immutable, therefore the resolver and the cached candidates of the partitions can be reused for the same instance.
+        // Apps are immutable, therefore the resolver can be reused for the same instance.
         return PartitionResolvers.GetValue(app, CreatePartitionResolver);
     }
 

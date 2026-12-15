@@ -12,7 +12,7 @@
   "appPartitions.addFailed": "添加分区失败。请重新加载。",
   "appPartitions.addLanguageDimension": "添加语言维度",
   "appPartitions.addValue": "添加值",
-  "appPartitions.deleteConfirmText": "确定要删除该分区吗？使用它的字段将被视为本地化字段。",
+  "appPartitions.deleteConfirmText": "确定要删除该分区吗？只有未被任何架构使用时才能删除。",
   "appPartitions.deleteConfirmTitle": "删除分区",
   "appPartitions.deleteFailed": "删除分区失败。请重新加载。",
   "appPartitions.dimensions": "维度",

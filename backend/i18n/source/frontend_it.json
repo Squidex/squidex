@@ -12,7 +12,7 @@
   "appPartitions.addFailed": "Impossibile aggiungere la partizione. Ricarica la pagina.",
   "appPartitions.addLanguageDimension": "Aggiungi dimensione lingua",
   "appPartitions.addValue": "Aggiungi valore",
-  "appPartitions.deleteConfirmText": "Vuoi davvero eliminare la partizione? I campi che la usano saranno trattati come campi localizzati.",
+  "appPartitions.deleteConfirmText": "Vuoi davvero eliminare la partizione? Può essere eliminata solo se non è usata da alcuno schema.",
   "appPartitions.deleteConfirmTitle": "Elimina partizione",
   "appPartitions.deleteFailed": "Impossibile eliminare la partizione. Ricarica la pagina.",
   "appPartitions.dimensions": "Dimensioni",

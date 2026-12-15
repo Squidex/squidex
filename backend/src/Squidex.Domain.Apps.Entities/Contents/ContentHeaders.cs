@@ -160,7 +160,7 @@ public static class ContentHeaders
 
     public static PartitionKey? Partitions(this Context context)
     {
-        // The header contains the values for the dimensions, e.g. "market=ch,product=pro". Use "*" to resolve the wildcards only.
+        // The header contains the values for the dimensions, e.g. "market=ch,product=pro" or "market=ch;product=pro". Use "*" to resolve the wildcards only.
         var values = context.AsStrings(KeyPartitions).ToList();
         if (values.Count == 0)
         {
