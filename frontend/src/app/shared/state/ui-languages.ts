@@ -32,5 +32,8 @@ export namespace UILanguages {
     }, {
         iso2Code: 'pl',
         localName: 'Polski',
+    }, {
+        iso2Code: 'ja',
+        localName: '日本語',
     }];
 }

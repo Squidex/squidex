@@ -150,6 +150,7 @@
     <EmbeddedResource Include="..\..\i18n\frontend_fr.json" Link="Areas\Frontend\Resources\frontend_fr.json" />
     <EmbeddedResource Include="..\..\i18n\frontend_de.json" Link="Areas\Frontend\Resources\frontend_de.json" />
     <EmbeddedResource Include="..\..\i18n\frontend_pl.json" Link="Areas\Frontend\Resources\frontend_pl.json" />
+    <EmbeddedResource Include="..\..\i18n\frontend_ja.json" Link="Areas\Frontend\Resources\frontend_ja.json" />
   </ItemGroup>
 
   <ItemGroup>
