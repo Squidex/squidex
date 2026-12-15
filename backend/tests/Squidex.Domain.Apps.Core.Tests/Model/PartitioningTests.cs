@@ -5,16 +5,20 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Domain.Apps.Core.Apps;
+
 namespace Squidex.Domain.Apps.Core.Model;
 
 public class PartitioningTests
 {
+    private readonly AppPartitions partitions = AppPartitions.Empty.Add("regional");
+
     [Fact]
     public void Should_consider_null_as_valid_partitioning()
     {
         string? partitioning = null;
 
-        Assert.True(partitioning.IsValidPartitioning());
+        Assert.True(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]
@@ -22,7 +26,7 @@ public class PartitioningTests
     {
         var partitioning = "invariant";
 
-        Assert.True(partitioning.IsValidPartitioning());
+        Assert.True(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]
@@ -30,7 +34,7 @@ public class PartitioningTests
     {
         var partitioning = "language";
 
-        Assert.True(partitioning.IsValidPartitioning());
+        Assert.True(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]
@@ -38,15 +42,15 @@ public class PartitioningTests
     {
         var partitioning = string.Empty;
 
-        Assert.False(partitioning.IsValidPartitioning());
+        Assert.False(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]
     public void Should_not_consider_other_string_as_valid_partitioning()
     {
-        var partitioning = "invalid name";
+        var partitioning = "unknown";
 
-        Assert.False(partitioning.IsValidPartitioning());
+        Assert.False(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]
@@ -54,7 +58,15 @@ public class PartitioningTests
     {
         var partitioning = "regional";
 
-        Assert.True(partitioning.IsValidPartitioning());
+        Assert.True(partitioning.IsValidPartitioning(partitions));
+    }
+
+    [Fact]
+    public void Should_not_consider_custom_partition_name_with_other_casing_as_valid_partitioning()
+    {
+        var partitioning = "Regional";
+
+        Assert.False(partitioning.IsValidPartitioning(partitions));
     }
 
     [Fact]

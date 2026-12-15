@@ -30,7 +30,7 @@ public sealed class UpdateAppPartitionDto
         {
             PartitionKey = key,
             Name = Name,
-            Dimensions = Dimensions?.Select(x => x.ToDomain()).ToReadonlyList(),
+            Dimensions = Dimensions?.Select(x => x?.ToDomain()!).ToReadonlyList(),
         };
     }
 }

@@ -719,6 +719,27 @@ describe('ContentForm', () => {
             expect(contentForm.getValue().field5).toEqual({ 'language=de': 'DE' });
         });
 
+        it('should recreate custom partition if removed and added by loading', () => {
+            const contentForm = createForm([
+                createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),
+            ]);
+
+            const field = contentForm.get('field5')! as FieldForm;
+
+            contentForm.load({ field5: { '*': 'ALL', 'market=ch': 'CH1' } }, true);
+            expect(field.getPartition('market=ch').value()).toEqual('CH1');
+
+            contentForm.load({ field5: { '*': 'ALL' } }, true);
+            expect(field.hidden()).toBeFalsy();
+
+            contentForm.load({ field5: { '*': 'ALL', 'market=ch': 'CH2' } }, true);
+            expect(field.hidden()).toBeFalsy();
+            expect(field.getPartition('market=ch').value()).toEqual('CH2');
+
+            field.getPartition('market=ch').setValue('CH3');
+            expect(contentForm.getValue().field5).toEqual({ '*': 'ALL', 'market=ch': 'CH3' });
+        });
+
         it('should remove and add wildcard', () => {
             const contentForm = createForm([
                 createField({ id: 5, properties: createProperties('String'), partitioning: 'regional' }),

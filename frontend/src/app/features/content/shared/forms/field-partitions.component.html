@@ -27,7 +27,7 @@
                 [formModel]="item.form"
                 [hasChatBot]="hasChatBot()"
                 [isCollapsed]="collapsed"
-                [isComparing]="false"
+                [isComparing]="isComparing()"
                 [label]="item.label"
                 [language]="item.language"
                 [languages]="languages()">
@@ -35,7 +35,7 @@
                     <button
                         class="btn btn-sm btn-text-danger"
                         attr.aria-label="{{ 'contents.partitionRemoveValue' | sqxTranslate }}"
-                        [disabled]="formModel().disabled()"
+                        [disabled]="isReadonly() || formModel().disabled()"
                         (click)="remove(item.key)"
                         title="i18n:contents.partitionRemoveValue"
                         type="button">
@@ -54,7 +54,7 @@
     }
 }
 
-@if (!formModel().disabled() && !isCollapsed()) {
+@if (!isReadonly() && !formModel().disabled() && !isCollapsed()) {
     <div class="partition-add d-flex gap-1 align-items-center">
         <sqx-field-dimensions [languages]="languages()" [partition]="partition()" [(selection)]="selection" />
 

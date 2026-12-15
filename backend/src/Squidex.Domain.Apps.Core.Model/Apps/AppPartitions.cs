@@ -44,7 +44,6 @@ public sealed class AppPartitions : ReadonlyDictionary<string, AppPartition>
 
         // New partitions start like the language partitioning. The language dimension can be removed later.
         var newPartition = new AppPartition(name, ReadonlyList.Create(new AppPartitionDimension(Partitioning.Language.Key, IsLanguage: true)));
-
         if (!this.TryAdd(key, newPartition, out var updated))
         {
             return this;
@@ -68,7 +67,6 @@ public sealed class AppPartitions : ReadonlyDictionary<string, AppPartition>
             Name = name,
             Dimensions = dimensions ?? partition.Dimensions,
         };
-
         if (!this.TrySet(key, newPartition, out var updated))
         {
             return this;

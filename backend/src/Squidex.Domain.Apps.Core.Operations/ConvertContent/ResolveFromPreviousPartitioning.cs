@@ -11,8 +11,11 @@ using Squidex.Domain.Apps.Core.Schemas;
 
 namespace Squidex.Domain.Apps.Core.ConvertContent;
 
-public sealed class ResolveFromPreviousPartitioning(LanguagesConfig languages, PartitionResolver partitionResolver) : IContentFieldConverter
+public sealed class ResolveFromPreviousPartitioning(App app) : IContentFieldConverter
 {
+    private readonly LanguagesConfig languages = app.Languages;
+    private readonly PartitionResolver partitionResolver = app.PartitionResolver();
+
     public ContentFieldData? ConvertFieldAfter(IRootField field, ContentFieldData source)
     {
         if (field.Partitioning.Equals(Partitioning.Invariant))
@@ -69,7 +72,15 @@ public sealed class ResolveFromPreviousPartitioning(LanguagesConfig languages, P
 
         if (result.Count == 0)
         {
-            result[PartitionKey.WildcardText] = source.First().Value;
+            foreach (var (key, value) in source)
+            {
+                // The value of a removed dimension value must not become the value for all dimensions.
+                if (!PartitionKey.TryParse(key, out _))
+                {
+                    result[PartitionKey.WildcardText] = value;
+                    break;
+                }
+            }
         }
 
         return result;
@@ -82,15 +93,54 @@ public sealed class ResolveFromPreviousPartitioning(LanguagesConfig languages, P
             return source;
         }
 
-        if (source.TryGetNonNull(InvariantPartitioning.Key, out var value) || source.TryGetNonNull(PartitionKey.WildcardText, out value))
+        var result = new ContentFieldData();
+
+        foreach (var (key, value) in source)
         {
-            source = new ContentFieldData
+            if (TryGetLanguage(key, out var language))
             {
-                [languages.Master] = value,
-            };
+                result[language] = value;
+            }
         }
 
-        return source;
+        if (source.TryGetNonNull(InvariantPartitioning.Key, out var master) || source.TryGetNonNull(PartitionKey.WildcardText, out master))
+        {
+            // The value for the master language is more specific than the value for all dimensions.
+            result.TryAdd(languages.Master, master);
+        }
+
+        return result.Count > 0 ? result : source;
+    }
+
+    private bool TryGetLanguage(string key, out string language)
+    {
+        language = string.Empty;
+
+        if (!PartitionKey.TryParse(key, out var partitionKey) || partitionKey.Dimensions.Length != 1)
+        {
+            return false;
+        }
+
+        var (dimensionKey, value) = partitionKey.Dimensions[0];
+
+        if (!languages.Contains(value) || !IsLanguageDimension(dimensionKey))
+        {
+            return false;
+        }
+
+        language = value;
+        return true;
+    }
+
+    private bool IsLanguageDimension(string key)
+    {
+        // The previous partition is not known and could be deleted, therefore the default name is also accepted.
+        if (key == Partitioning.Language.Key)
+        {
+            return true;
+        }
+
+        return app.Partitions.Values.SelectMany(x => x.Dimensions).Any(x => x.IsLanguage && x.Key == key);
     }
 
     private ContentFieldData ResolveInvariant(ContentFieldData source)

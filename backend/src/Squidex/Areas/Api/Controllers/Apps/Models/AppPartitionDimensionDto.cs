@@ -47,6 +47,6 @@ public sealed class AppPartitionDimensionDto
 
     public AppPartitionDimension ToDomain()
     {
-        return new AppPartitionDimension(Key, Name, IsLanguage, Values?.Select(x => x.ToDomain()).ToReadonlyList());
+        return new AppPartitionDimension(Key, Name, IsLanguage, Values?.Select(x => x?.ToDomain()!).ToReadonlyList());
     }
 }

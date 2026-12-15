@@ -6,7 +6,7 @@
  */
 
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, numberAttribute, signal, TemplateRef, untracked } from '@angular/core';
+import { booleanAttribute, Component, computed, input, numberAttribute, signal, TemplateRef } from '@angular/core';
 import { AppLanguageDto, AppPartitionDto, CommentsState, EditContentForm, FieldForm, FieldItemForm, formatPartitionKey, MenuComponent, MenuItemComponent, parsePartitionKey, TranslatePipe } from '@app/shared';
 import { FieldDimensionsComponent, PartitionSelection } from './field-dimensions.component';
 import { FieldEditorComponent } from './field-editor.component';
@@ -51,6 +51,12 @@ export class FieldPartitionsComponent {
     /** Indicates if the field is collapsed. */
     public readonly isCollapsed = input.required<boolean>();
 
+    /** Indicates if the field is shown next to another version. */
+    public readonly isComparing = input.required<boolean, unknown>({ transform: booleanAttribute });
+
+    /** Indicates if values cannot be added or removed. */
+    public readonly isReadonly = input<boolean, unknown>(false, { transform: booleanAttribute });
+
     /** The selected language, which is used for values without a language. */
     public readonly language = input.required<AppLanguageDto>();
 
@@ -73,9 +79,7 @@ export class FieldPartitionsComponent {
             const dimensions = parsePartitionKey(key);
             const dimensionsLanguage = languageKey ? dimensions[languageKey] : null;
 
-            const form = untracked(() => formModel.getPartition(key));
-
-            result.push({ key, label: this.describe(dimensions), form, language: languages.find(x => x.iso2Code === dimensionsLanguage) || this.language() });
+            result.push({ key, label: this.describe(dimensions), form: formModel.getPartition(key), language: languages.find(x => x.iso2Code === dimensionsLanguage) || this.language() });
         }
 
         return result;

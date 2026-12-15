@@ -285,7 +285,7 @@ public class FieldConvertersTests
 
         var actual =
             new ContentConverter(ResolvedComponents.Empty, schema)
-                .Add(new ResolveFromPreviousPartitioning(languages, languages.ToResolver()))
+                .Add(new ResolveFromPreviousPartitioning(new App { Languages = languages }))
                 .Convert(source);
 
         var expected =
@@ -450,7 +450,7 @@ public class FieldConvertersTests
 
         var actual =
             new ContentConverter(ResolvedComponents.Empty, schema)
-                .Add(new ResolveFromPreviousPartitioning(languages, languages.ToResolver()))
+                .Add(new ResolveFromPreviousPartitioning(new App { Languages = languages }))
                 .Convert(source);
 
         var expected =
@@ -486,7 +486,7 @@ public class FieldConvertersTests
 
         var actual =
             new ContentConverter(ResolvedComponents.Empty, schema)
-                .Add(new ResolveFromPreviousPartitioning(languages, languages.ToResolver()))
+                .Add(new ResolveFromPreviousPartitioning(new App { Languages = languages }))
                 .Convert(source);
 
         var expected =

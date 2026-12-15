@@ -152,10 +152,56 @@ public class ResolveFromPreviousPartitioningTests
         Assert.Equal("A", actual?["en"].AsString);
     }
 
+    [Fact]
+    public void Should_not_resolve_custom_from_removed_dimension_value()
+    {
+        var source =
+            new ContentFieldData()
+                .AddLocalized("market=at", "AT");
+
+        var actual = Convert("market", source);
+
+        Assert.Empty(actual!);
+    }
+
+    [Fact]
+    public void Should_resolve_languages_from_language_dimension()
+    {
+        var source =
+            new ContentFieldData()
+                .AddLocalized("*", "A")
+                .AddLocalized("language=de", "DE")
+                .AddLocalized("language=it", "IT")
+                .AddLocalized("language=de;market=ch", "DE-CH")
+                .AddLocalized("market=de", "Market");
+
+        var actual = Convert("language", source);
+
+        var expected =
+            new ContentFieldData()
+                .AddLocalized("en", "A")
+                .AddLocalized("de", "DE");
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Should_prefer_master_language_over_wildcard()
+    {
+        var source =
+            new ContentFieldData()
+                .AddLocalized("*", "A")
+                .AddLocalized("language=en", "EN");
+
+        var actual = Convert("language", source);
+
+        Assert.Equal(new ContentFieldData().AddLocalized("en", "EN"), actual);
+    }
+
     private ContentFieldData? Convert(string partitioning, ContentFieldData source)
     {
         var field = Fields.String(1, "string", Partitioning.FromString(partitioning));
 
-        return new ResolveFromPreviousPartitioning(app.Languages, app.PartitionResolver()).ConvertFieldAfter(field, source);
+        return new ResolveFromPreviousPartitioning(app).ConvertFieldAfter(field, source);
     }
 }

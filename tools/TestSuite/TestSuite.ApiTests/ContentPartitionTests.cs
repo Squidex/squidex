@@ -282,6 +282,92 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
         Assert.Equal(400, ex.StatusCode);
     }
 
+    [Theory]
+    [InlineData("*", "Default")]
+    [InlineData("market=ch", "Swiss")]
+    public async Task Should_query_by_partition_with_json(string key, string value)
+    {
+        // STEP 0: Create app and schema.
+        var contents = await CreateSchemaAsync(withLanguage: false);
+
+
+        // STEP 1: Create contents.
+        var content = await CreateContentsAsync(contents);
+
+
+        // STEP 2: Query by the value of the partition.
+        var query = new ContentQuery
+        {
+            JsonQuery = new
+            {
+                filter = new { path = $"data.{FieldName}.{key}", op = "eq", value },
+                sort = new[] { new { path = $"data.{FieldName}.{key}" } },
+            },
+        };
+
+        var found = await contents.GetAsync(query);
+
+        Assert.Equal(content.Id, Assert.Single(found.Items).Id);
+    }
+
+    [Fact]
+    public async Task Should_query_by_wildcard_with_odata()
+    {
+        // STEP 0: Create app and schema.
+        var contents = await CreateSchemaAsync(withLanguage: false);
+
+
+        // STEP 1: Create contents.
+        var content = await CreateContentsAsync(contents);
+
+
+        // STEP 2: Query by the wildcard, which is called 'iv' in OData.
+        var found = await contents.GetAsync(new ContentQuery
+        {
+            Filter = $"data/{FieldName}/iv eq 'Default'",
+            OrderBy = $"data/{FieldName}/iv asc",
+        });
+
+        Assert.Equal(content.Id, Assert.Single(found.Items).Id);
+    }
+
+    [Fact]
+    public async Task Should_not_add_field_with_unknown_partition()
+    {
+        // STEP 0: Create app and schema.
+        var (app, _) = await CreateAppAsync(withLanguage: false);
+
+
+        // STEP 1: Add field.
+        var ex = await Assert.ThrowsAnyAsync<SquidexException>(() =>
+        {
+            return app.Schemas.PostFieldAsync("my-schema", new AddFieldDto
+            {
+                Name = "other",
+                Partitioning = "unknown",
+                Properties = new StringFieldPropertiesDto(),
+            });
+        });
+
+        Assert.Equal(400, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_not_update_partition_with_null_dimension()
+    {
+        // STEP 0: Create app and schema.
+        var (app, _) = await CreateAppAsync(withLanguage: false);
+
+
+        // STEP 1: Update partition.
+        var ex = await Assert.ThrowsAnyAsync<SquidexException>(() =>
+        {
+            return app.Apps.PutPartitionAsync(PartitionKey, new UpdateAppPartitionDto { Dimensions = [null!] });
+        });
+
+        Assert.Equal(400, ex.StatusCode);
+    }
+
     private async Task<IContentsClient<DynamicContent, DynamicData>> CreateSchemaAsync(bool withLanguage)
     {
         var (_, contents) = await CreateAppAsync(withLanguage);
@@ -349,6 +435,25 @@ public sealed class ContentPartitionTests(ClientFixture fixture) : IClassFixture
         await app.Schemas.PostSchemaAsync(schemaRequest);
 
         return (app, app.DynamicContents(schemaName));
+    }
+
+    private static async Task<DynamicContent> CreateContentsAsync(IContentsClient<DynamicContent, DynamicData> contents)
+    {
+        await contents.CreateAsync(
+            CreateData(new JObject
+            {
+                ["*"] = "Other",
+                ["market=ch"] = "Other Swiss",
+            }),
+            ContentCreateOptions.AsPublish);
+
+        return await contents.CreateAsync(
+            CreateData(new JObject
+            {
+                ["*"] = "Default",
+                ["market=ch"] = "Swiss",
+            }),
+            ContentCreateOptions.AsPublish);
     }
 
     private static DynamicData CreateData(JObject value)

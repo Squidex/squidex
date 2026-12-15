@@ -121,7 +121,7 @@ public sealed class ConvertData(
             converter.Add(cleanReferences);
         }
 
-        converter.Add(new ResolveFromPreviousPartitioning(context.App.Languages, context.App.PartitionResolver()));
+        converter.Add(new ResolveFromPreviousPartitioning(context.App));
 
         if (!context.IsFrontendClient && !context.NoDefaults())
         {

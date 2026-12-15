@@ -36,7 +36,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
             return Object.values(this.partitions);
         }
 
-        return this.customPartitionKeys().map(key => this.getCustomPartition(key));
+        return this.customPartitionKeys().map(key => this.getPartition(key));
     });
 
     public readonly hasChanges = computed(() => {
@@ -88,7 +88,7 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
 
     public get(language: string | LanguageDto | AppLanguageDto) {
         if (this.field.isCustomPartitioned) {
-            return this.customPartitionKeys().includes(PARTITION_WILDCARD) ? this.getCustomPartition(PARTITION_WILDCARD) : undefined;
+            return this.customPartitionKeys().includes(PARTITION_WILDCARD) ? this.getPartition(PARTITION_WILDCARD) : undefined;
         } else if (this.field.isLocalizable) {
             return this.partitions[(language as any)['iso2Code'] || language];
         } else {
@@ -97,25 +97,24 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
     }
 
     public getPartition(key: string): FieldItemForm {
-        let result = this.partitions[key];
-        if (result) {
-            return result;
+        const tree = (this.form as any)[key];
+
+        // The tree is created again, when the value has been removed and added in the meantime.
+        const existing = this.partitions[key];
+        if (existing?.form === tree) {
+            return existing;
         }
 
-        result = buildForm({
+        // Building the form does not change the model, but creates signals.
+        const result = untracked(() => buildForm({
             ...this.args,
             isOptional: this.globals.partitions.isOptional(key),
             partition: key,
             path: this.relativePath(key),
-        }, (this.form as any)[key]);
+        }, tree));
 
         this.partitions[key] = result;
         return result;
-    }
-
-    private getCustomPartition(key: string) {
-        // Building the form does not change the model, but creates signals.
-        return untracked(() => this.getPartition(key));
     }
 
     public addPartition(key: string) {

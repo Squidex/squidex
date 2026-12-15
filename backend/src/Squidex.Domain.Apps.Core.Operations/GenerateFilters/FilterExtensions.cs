@@ -37,24 +37,38 @@ public static class FilterExtensions
             var partitioning = partitionResolver(field.Partitioning);
             var partitionFields = new List<FilterField>();
 
-            foreach (var partitionKey in partitioning.AllKeys)
+            FilterField BuildField(string partitionKey)
             {
                 var partitionName = partitioning.GetName(partitionKey) ?? partitionKey;
                 var partitionDescription = BuildPartitionDescription(field, partitionName);
 
-                var partitionField = new FilterField(
+                return new FilterField(
                     fieldSchema,
                     partitionKey,
                     partitionDescription,
-                    true);
+                    true)
+                {
+                    // The wildcard is not a valid identifier in OData.
+                    Alias = partitionKey == PartitionKey.WildcardText ? InvariantPartitioning.Key : null,
+                };
+            }
 
-                partitionFields.Add(partitionField);
+            FilterField? BuildDynamicField(string partitionKey)
+            {
+                return partitioning.Contains(partitionKey) ? BuildField(partitionKey) : null;
+            }
+
+            foreach (var partitionKey in partitioning.AllKeys)
+            {
+                partitionFields.Add(BuildField(partitionKey));
             }
 
             var filterable = new FilterField(
                 new FilterSchema(FilterSchemaType.Object)
                 {
                     Fields = partitionFields.ToReadonlyList(),
+                    // There are too many combinations of dimensions to list all keys.
+                    DynamicFields = partitioning is CustomPartitioning ? BuildDynamicField : null,
                 },
                 field.Name,
                 FieldDescription(schemaName, field));

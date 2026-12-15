@@ -133,7 +133,6 @@ export class PartitionsState extends State<Snapshot> {
 export function formatPartitionKey(dimensions: Record<string, string | null | undefined>) {
     // The dimensions are sorted by key and wildcards are omitted, like in the backend.
     const keys = Object.keys(dimensions).filter(x => !isWildcardValue(dimensions[x])).sort(compareOrdinalIgnoreCase);
-
     if (keys.length === 0) {
         return PARTITION_WILDCARD;
     }
@@ -146,13 +145,11 @@ export function parsePartitionKey(key: string) {
 
     for (const part of key.split(';')) {
         const separator = part.indexOf('=');
-
         if (separator <= 0) {
             continue;
         }
 
         const value = part.substring(separator + 1);
-
         if (!isWildcardValue(value)) {
             dimensions[part.substring(0, separator)] = value;
         }
