@@ -1,0 +1,1426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="annotations_AbsoluteUrl" xml:space="preserve">
+    <value>フィールド「{name|lower}」は絶対URLで指定してください。</value>
+  </data>
+  <data name="dotnet_annotations_AbsoluteUrl" xml:space="preserve">
+    <value>フィールド「{0}」は絶対URLで指定してください。</value>
+  </data>
+  <data name="annotations_Compare" xml:space="preserve">
+    <value>フィールド「{name|lower}」は{other|lower}と同じ値にしてください。</value>
+  </data>
+  <data name="dotnet_annotations_Compare" xml:space="preserve">
+    <value>フィールド「{0}」は{1}と同じ値にしてください。</value>
+  </data>
+  <data name="annotations_EmailAddress" xml:space="preserve">
+    <value>フィールド「{name|lower}」は有効なメールアドレスではありません。</value>
+  </data>
+  <data name="dotnet_annotations_EmailAddress" xml:space="preserve">
+    <value>フィールド「{0}」は有効なメールアドレスではありません。</value>
+  </data>
+  <data name="annotations_Range" xml:space="preserve">
+    <value>フィールド「{name|lower}」は{min}から{max}の間で指定してください。</value>
+  </data>
+  <data name="dotnet_annotations_Range" xml:space="preserve">
+    <value>フィールド「{0}」は{1}から{2}の間で指定してください。</value>
+  </data>
+  <data name="annotations_RegularExpression" xml:space="preserve">
+    <value>フィールド「{name|lower}」は正しい形式ではありません。</value>
+  </data>
+  <data name="dotnet_annotations_RegularExpression" xml:space="preserve">
+    <value>フィールド「{0}」は正しい形式ではありません。</value>
+  </data>
+  <data name="annotations_Required" xml:space="preserve">
+    <value>フィールド「{name|lower}」は必須です。</value>
+  </data>
+  <data name="dotnet_annotations_Required" xml:space="preserve">
+    <value>フィールド「{0}」は必須です。</value>
+  </data>
+  <data name="annotations_StringLength" xml:space="preserve">
+    <value>フィールド「{name|lower}」は{max}文字以内の文字列で指定してください。</value>
+  </data>
+  <data name="dotnet_annotations_StringLength" xml:space="preserve">
+    <value>フィールド「{0}」は{1}文字以内の文字列で指定してください。</value>
+  </data>
+  <data name="annotations_StringLengthMinimum" xml:space="preserve">
+    <value>フィールド「{name|lower}」は{min}文字以上{max}文字以内の文字列で指定してください。</value>
+  </data>
+  <data name="dotnet_annotations_StringLengthMinimum" xml:space="preserve">
+    <value>フィールド「{0}」は{1}文字以上{2}文字以内の文字列で指定してください。</value>
+  </data>
+  <data name="apps.clients.idAlreadyExists" xml:space="preserve">
+    <value>同じIDのクライアントが既に存在します。</value>
+  </data>
+  <data name="apps.contributors.cannotChangeYourself" xml:space="preserve">
+    <value>自分自身のロールは変更できません。</value>
+  </data>
+  <data name="apps.contributors.maxReached" xml:space="preserve">
+    <value>現在のプランで追加できるコントリビューターの上限に達しました。</value>
+  </data>
+  <data name="apps.contributors.onlyOneOwner" xml:space="preserve">
+    <value>唯一のオーナーは削除できません。</value>
+  </data>
+  <data name="apps.languages.fallbackNotFound" xml:space="preserve">
+    <value>アプリにフォールバック言語「{fallback}」がありません。</value>
+  </data>
+  <data name="apps.languages.languageAlreadyAdded" xml:space="preserve">
+    <value>この言語は既に追加されています。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNoFallbacks" xml:space="preserve">
+    <value>マスター言語にフォールバック言語は設定できません。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNotOptional" xml:space="preserve">
+    <value>マスター言語を任意にすることはできません。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNotRemovable" xml:space="preserve">
+    <value>マスター言語は削除できません。</value>
+  </data>
+  <data name="apps.maximumTotalReached" xml:space="preserve">
+    <value>これ以上アプリを作成できません。この制限の解除については、サポートまでお問い合わせください。</value>
+  </data>
+  <data name="apps.nameAlreadyExists" xml:space="preserve">
+    <value>同じ名前のアプリが既に存在します。</value>
+  </data>
+  <data name="apps.notImage" xml:space="preserve">
+    <value>ファイルが画像ではありません。</value>
+  </data>
+  <data name="apps.plans.assignedToTeam" xml:space="preserve">
+    <value>プランはチームによって管理されています。</value>
+  </data>
+  <data name="apps.plans.notFound" xml:space="preserve">
+    <value>このIDのプランは存在しません。</value>
+  </data>
+  <data name="apps.plans.notPlanOwner" xml:space="preserve">
+    <value>プランを変更できるのは、最初にプランを設定したユーザーのみです。</value>
+  </data>
+  <data name="apps.roles.defaultRoleNotRemovable" xml:space="preserve">
+    <value>既定のロールは削除できません。</value>
+  </data>
+  <data name="apps.roles.defaultRoleNotUpdateable" xml:space="preserve">
+    <value>既定のロールは更新できません。</value>
+  </data>
+  <data name="apps.roles.nameAlreadyExists" xml:space="preserve">
+    <value>同じ名前のロールが既に存在します。</value>
+  </data>
+  <data name="apps.roles.usedRoleByClientsNotRemovable" xml:space="preserve">
+    <value>クライアントに割り当てられているロールは削除できません。</value>
+  </data>
+  <data name="apps.roles.usedRoleByContributorsNotRemovable" xml:space="preserve">
+    <value>コントリビューターに割り当てられているロールは削除できません。</value>
+  </data>
+  <data name="apps.transfer.planAssigned" xml:space="preserve">
+    <value>アプリを移管するには、先にサブスクリプションを解約してください。</value>
+  </data>
+  <data name="apps.transfer.teamNotFound" xml:space="preserve">
+    <value>チームが存在しません。</value>
+  </data>
+  <data name="assets.folderNotFound" xml:space="preserve">
+    <value>アセットフォルダーが存在しません。</value>
+  </data>
+  <data name="assets.folderRecursion" xml:space="preserve">
+    <value>フォルダーを自身の子フォルダーに追加することはできません。</value>
+  </data>
+  <data name="assets.maxSizeReached" xml:space="preserve">
+    <value>アセットの最大サイズに達しました。</value>
+  </data>
+  <data name="assets.referenced" xml:space="preserve">
+    <value>アセットはコンテンツから参照されているため、削除できません。</value>
+  </data>
+  <data name="common.action" xml:space="preserve">
+    <value>アクション</value>
+  </data>
+  <data name="common.aspectHeight" xml:space="preserve">
+    <value>アスペクト比の高さ</value>
+  </data>
+  <data name="common.aspectWidth" xml:space="preserve">
+    <value>アスペクト比の幅</value>
+  </data>
+  <data name="common.calculatedDefaultValue" xml:space="preserve">
+    <value>計算による既定値</value>
+  </data>
+  <data name="common.clientId" xml:space="preserve">
+    <value>クライアントID</value>
+  </data>
+  <data name="common.clientSecret" xml:space="preserve">
+    <value>クライアントシークレット</value>
+  </data>
+  <data name="common.contentType" xml:space="preserve">
+    <value>コンテンツタイプ</value>
+  </data>
+  <data name="common.contributorId" xml:space="preserve">
+    <value>コントリビューターIDまたはメールアドレス</value>
+  </data>
+  <data name="common.critical" xml:space="preserve">
+    <value>重大</value>
+  </data>
+  <data name="common.data" xml:space="preserve">
+    <value>データ</value>
+  </data>
+  <data name="common.defaultValue" xml:space="preserve">
+    <value>既定値</value>
+  </data>
+  <data name="common.displayName" xml:space="preserve">
+    <value>表示名</value>
+  </data>
+  <data name="common.documentation" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="common.editor" xml:space="preserve">
+    <value>エディター</value>
+  </data>
+  <data name="common.email" xml:space="preserve">
+    <value>メールアドレス</value>
+  </data>
+  <data name="common.errorNoPermission" xml:space="preserve">
+    <value>必要な権限がありません。</value>
+  </data>
+  <data name="common.field" xml:space="preserve">
+    <value>フィールド</value>
+  </data>
+  <data name="common.fieldIds" xml:space="preserve">
+    <value>フィールドID</value>
+  </data>
+  <data name="common.fieldName" xml:space="preserve">
+    <value>フィールド名</value>
+  </data>
+  <data name="common.file" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="common.flow" xml:space="preserve">
+    <value>フロー</value>
+  </data>
+  <data name="common.folderName" xml:space="preserve">
+    <value>フォルダー名</value>
+  </data>
+  <data name="common.fullTextNotSupported" xml:space="preserve">
+    <value>クエリの検索句はサポートされていません。</value>
+  </data>
+  <data name="common.httpContentTypeNotDefined" xml:space="preserve">
+    <value>ファイルのContent-Typeが定義されていません。</value>
+  </data>
+  <data name="common.httpDownloadFailed" xml:space="preserve">
+    <value>ファイルをダウンロードできませんでした。</value>
+  </data>
+  <data name="common.httpDownloadRequestSize" xml:space="preserve">
+    <value>ファイルがリクエストの最大サイズを超えています。</value>
+  </data>
+  <data name="common.httpFileNameNotDefined" xml:space="preserve">
+    <value>ファイル名が定義されていません。</value>
+  </data>
+  <data name="common.httpInvalidRequest" xml:space="preserve">
+    <value>モデルが無効です。</value>
+  </data>
+  <data name="common.httpInvalidRequestFormat" xml:space="preserve">
+    <value>リクエストボディの形式が無効です。</value>
+  </data>
+  <data name="common.httpOnlyAsUser" xml:space="preserve">
+    <value>クライアントには許可されていません。</value>
+  </data>
+  <data name="common.httpValidationError" xml:space="preserve">
+    <value>検証エラー</value>
+  </data>
+  <data name="common.initialStep" xml:space="preserve">
+    <value>初期ステップ</value>
+  </data>
+  <data name="common.jsError" xml:space="preserve">
+    <value>JavaScriptの実行時エラーによりスクリプトを実行できませんでした：{message}</value>
+  </data>
+  <data name="common.jsNotAllowed" xml:space="preserve">
+    <value>スクリプトによって操作が禁止されました。</value>
+  </data>
+  <data name="common.jsParseError" xml:space="preserve">
+    <value>JavaScriptの構文エラーによりスクリプトを実行できませんでした：{message}</value>
+  </data>
+  <data name="common.jsRejected" xml:space="preserve">
+    <value>スクリプトによって操作が拒否されました。</value>
+  </data>
+  <data name="common.language" xml:space="preserve">
+    <value>言語コード</value>
+  </data>
+  <data name="common.login" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="common.logout" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="common.maxCharacters" xml:space="preserve">
+    <value>最大文字数</value>
+  </data>
+  <data name="common.maxHeight" xml:space="preserve">
+    <value>最大の高さ</value>
+  </data>
+  <data name="common.maxItems" xml:space="preserve">
+    <value>最大項目数</value>
+  </data>
+  <data name="common.maxLength" xml:space="preserve">
+    <value>最大長</value>
+  </data>
+  <data name="common.maxSize" xml:space="preserve">
+    <value>最大サイズ</value>
+  </data>
+  <data name="common.maxValue" xml:space="preserve">
+    <value>最大値</value>
+  </data>
+  <data name="common.maxWidth" xml:space="preserve">
+    <value>最大の幅</value>
+  </data>
+  <data name="common.maxWords" xml:space="preserve">
+    <value>最大単語数</value>
+  </data>
+  <data name="common.minCharacters" xml:space="preserve">
+    <value>最小文字数</value>
+  </data>
+  <data name="common.minHeight" xml:space="preserve">
+    <value>最小の高さ</value>
+  </data>
+  <data name="common.minItems" xml:space="preserve">
+    <value>最小項目数</value>
+  </data>
+  <data name="common.minLength" xml:space="preserve">
+    <value>最小長</value>
+  </data>
+  <data name="common.minSize" xml:space="preserve">
+    <value>最小サイズ</value>
+  </data>
+  <data name="common.minValue" xml:space="preserve">
+    <value>最小値</value>
+  </data>
+  <data name="common.minWidth" xml:space="preserve">
+    <value>最小の幅</value>
+  </data>
+  <data name="common.minWords" xml:space="preserve">
+    <value>最小単語数</value>
+  </data>
+  <data name="common.name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="common.notFoundValue" xml:space="preserve">
+    <value>- 見つかりません -</value>
+  </data>
+  <data name="common.numDays" xml:space="preserve">
+    <value>日数</value>
+  </data>
+  <data name="common.odataFailure" xml:space="preserve">
+    <value>クエリを解析できませんでした：{message}（クエリ：{odata}）</value>
+  </data>
+  <data name="common.odataFilterNotValid" xml:space="preserve">
+    <value>OData $filter句が無効です：{message}</value>
+  </data>
+  <data name="common.odataNotSupported" xml:space="preserve">
+    <value>このクエリではODataの操作はサポートされていません：{odata}</value>
+  </data>
+  <data name="common.odataSearchNotValid" xml:space="preserve">
+    <value>OData $search句が無効です：{message}</value>
+  </data>
+  <data name="common.oldPassword" xml:space="preserve">
+    <value>現在のパスワード</value>
+  </data>
+  <data name="common.other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="common.partitioning" xml:space="preserve">
+    <value>パーティショニング</value>
+  </data>
+  <data name="common.password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="common.passwordConfirm" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="common.pattern" xml:space="preserve">
+    <value>パターン</value>
+  </data>
+  <data name="common.permissions" xml:space="preserve">
+    <value>権限</value>
+  </data>
+  <data name="common.planId" xml:space="preserve">
+    <value>プランID</value>
+  </data>
+  <data name="common.previewUrls" xml:space="preserve">
+    <value>プレビューURL</value>
+  </data>
+  <data name="common.product" xml:space="preserve">
+    <value>Squidex Headless CMS</value>
+  </data>
+  <data name="common.properties" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="common.property" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="common.readonlyMode" xml:space="preserve">
+    <value>現在、アプリケーションは読み取り専用モードです。</value>
+  </data>
+  <data name="common.remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="common.resultTooLarge" xml:space="preserve">
+    <value>結果セットが大きすぎて取得できません。$takeパラメーターで項目数を減らしてください。</value>
+  </data>
+  <data name="common.role" xml:space="preserve">
+    <value>ロール</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="common.schemaId" xml:space="preserve">
+    <value>スキーマID</value>
+  </data>
+  <data name="common.signoutRedirectUrl" xml:space="preserve">
+    <value>ログアウト後のリダイレクトURL</value>
+  </data>
+  <data name="common.signup" xml:space="preserve">
+    <value>新規登録</value>
+  </data>
+  <data name="common.success" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="common.text" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="common.trigger" xml:space="preserve">
+    <value>トリガー</value>
+  </data>
+  <data name="common.warning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="common.workflow" xml:space="preserve">
+    <value>ワークフロー</value>
+  </data>
+  <data name="common.workflowStep" xml:space="preserve">
+    <value>ステップ</value>
+  </data>
+  <data name="common.workflowTransition" xml:space="preserve">
+    <value>遷移</value>
+  </data>
+  <data name="contents.bulkInsertQueryNotUnique" xml:space="preserve">
+    <value>クエリに一致するコンテンツが複数あります。</value>
+  </data>
+  <data name="contents.componentNotCreatable" xml:space="preserve">
+    <value>コンポーネントのコンテンツは作成できません。</value>
+  </data>
+  <data name="contents.draftNotCreateForUnpublished" xml:space="preserve">
+    <value>新しいバージョンを作成できるのは、コンテンツが公開済みの場合のみです。</value>
+  </data>
+  <data name="contents.draftToDeleteNotFound" xml:space="preserve">
+    <value>削除するものがありません。</value>
+  </data>
+  <data name="contents.invalidAllQuery" xml:space="preserve">
+    <value>IDまたはスケジュール範囲のいずれかを指定してください。</value>
+  </data>
+  <data name="contents.invalidArrayOfObjects" xml:space="preserve">
+    <value>JSONの型が無効です。オブジェクトの配列を指定してください。</value>
+  </data>
+  <data name="contents.invalidArrayOfStrings" xml:space="preserve">
+    <value>JSONの型が無効です。文字列の配列を指定してください。</value>
+  </data>
+  <data name="contents.invalidBoolean" xml:space="preserve">
+    <value>JSONの型が無効です。真偽値を指定してください。</value>
+  </data>
+  <data name="contents.invalidComponentNoObject" xml:space="preserve">
+    <value>JSONオブジェクトが無効です。「schemaId」フィールドを持つオブジェクトを指定してください。</value>
+  </data>
+  <data name="contents.invalidComponentNoType" xml:space="preserve">
+    <value>コンポーネントが無効です。「schemaId」フィールドが見つかりません。</value>
+  </data>
+  <data name="contents.invalidComponentUnknownSchema" xml:space="preserve">
+    <value>コンポーネントが無効です。スキーマが見つかりません。</value>
+  </data>
+  <data name="contents.invalidGeolocation" xml:space="preserve">
+    <value>JSONの型が無効です。緯度と経度を持つオブジェクトを指定してください。</value>
+  </data>
+  <data name="contents.invalidGeolocationLatitude" xml:space="preserve">
+    <value>緯度は-90から90の間で指定してください。</value>
+  </data>
+  <data name="contents.invalidGeolocationLongitude" xml:space="preserve">
+    <value>経度は-180から180の間で指定してください。</value>
+  </data>
+  <data name="contents.invalidNumber" xml:space="preserve">
+    <value>JSONの型が無効です。数値を指定してください。</value>
+  </data>
+  <data name="contents.invalidRichText" xml:space="preserve">
+    <value>リッチテキストが無効です。</value>
+  </data>
+  <data name="contents.invalidString" xml:space="preserve">
+    <value>JSONの型が無効です。文字列を指定してください。</value>
+  </data>
+  <data name="contents.invalidUserInfo" xml:space="preserve">
+    <value>JSONの型が無効です。apiKeyとroleを持つオブジェクトを指定してください。</value>
+  </data>
+  <data name="contents.invalidUserInfoApiKey" xml:space="preserve">
+    <value>ApiKeyを指定してください。</value>
+  </data>
+  <data name="contents.invalidUserInfoRole" xml:space="preserve">
+    <value>Roleを指定してください。</value>
+  </data>
+  <data name="contents.listReferences" xml:space="preserve">
+    <value>{count}件の参照</value>
+  </data>
+  <data name="contents.referenced" xml:space="preserve">
+    <value>このコンテンツは他のコンテンツから参照されているため、削除や非公開にはできません。</value>
+  </data>
+  <data name="contents.schemaNotPublished" xml:space="preserve">
+    <value>スキーマが公開されていません。</value>
+  </data>
+  <data name="contents.singletonNotChangeable" xml:space="preserve">
+    <value>シングルトンのコンテンツは更新できません。</value>
+  </data>
+  <data name="contents.singletonNotCreatable" xml:space="preserve">
+    <value>シングルトンのコンテンツは作成できません。</value>
+  </data>
+  <data name="contents.singletonNotDeletable" xml:space="preserve">
+    <value>シングルトンのコンテンツは削除できません。</value>
+  </data>
+  <data name="contents.statusNotValid" xml:space="preserve">
+    <value>ワークフローにないステータスです。</value>
+  </data>
+  <data name="contents.statusTransitionNotAllowed" xml:space="preserve">
+    <value>ステータスを{oldStatus}から{newStatus}に変更することはできません。</value>
+  </data>
+  <data name="contents.validation.aspectRatio" xml:space="preserve">
+    <value>アスペクト比は{width}:{height}にしてください。</value>
+  </data>
+  <data name="contents.validation.assetNotFound" xml:space="preserve">
+    <value>ID{id}が見つかりません。</value>
+  </data>
+  <data name="contents.validation.assetType" xml:space="preserve">
+    <value>想定されるタイプではありません：{type}</value>
+  </data>
+  <data name="contents.validation.between" xml:space="preserve">
+    <value>{min}から{max}の間で指定してください。</value>
+  </data>
+  <data name="contents.validation.characterCount" xml:space="preserve">
+    <value>ちょうど{count}文字にしてください。</value>
+  </data>
+  <data name="contents.validation.charactersBetween" xml:space="preserve">
+    <value>{min}文字以上{max}文字以内にしてください。</value>
+  </data>
+  <data name="contents.validation.createOnly" xml:space="preserve">
+    <value>作成後にフィールドを変更することはできません。</value>
+  </data>
+  <data name="contents.validation.duplicates" xml:space="preserve">
+    <value>重複した値を含めることはできません。</value>
+  </data>
+  <data name="contents.validation.error" xml:space="preserve">
+    <value>内部エラーにより検証に失敗しました。</value>
+  </data>
+  <data name="contents.validation.exactValue" xml:space="preserve">
+    <value>{value}にしてください。</value>
+  </data>
+  <data name="contents.validation.extension" xml:space="preserve">
+    <value>許可されている拡張子にしてください。</value>
+  </data>
+  <data name="contents.validation.invalid" xml:space="preserve">
+    <value>有効な値ではありません。</value>
+  </data>
+  <data name="contents.validation.itemCount" xml:space="preserve">
+    <value>ちょうど{count}個の項目にしてください。</value>
+  </data>
+  <data name="contents.validation.itemCountBetween" xml:space="preserve">
+    <value>{min}個以上{max}個以内の項目にしてください。</value>
+  </data>
+  <data name="contents.validation.max" xml:space="preserve">
+    <value>{max}以下にしてください。</value>
+  </data>
+  <data name="contents.validation.maxCharacters" xml:space="preserve">
+    <value>テキストは{max}文字以内にしてください。</value>
+  </data>
+  <data name="contents.validation.maximumHeight" xml:space="preserve">
+    <value>高さ{height}pxは{max}px未満にしてください。</value>
+  </data>
+  <data name="contents.validation.maximumSize" xml:space="preserve">
+    <value>サイズ{size}は{max}未満にしてください。</value>
+  </data>
+  <data name="contents.validation.maximumWidth" xml:space="preserve">
+    <value>幅{width}pxは{max}px未満にしてください。</value>
+  </data>
+  <data name="contents.validation.maxItems" xml:space="preserve">
+    <value>項目は{max}個以内にしてください。</value>
+  </data>
+  <data name="contents.validation.maxLength" xml:space="preserve">
+    <value>{max}文字以内にしてください。</value>
+  </data>
+  <data name="contents.validation.maxWords" xml:space="preserve">
+    <value>{max}語以内にしてください。</value>
+  </data>
+  <data name="contents.validation.min" xml:space="preserve">
+    <value>{min}以上にしてください。</value>
+  </data>
+  <data name="contents.validation.minimumHeight" xml:space="preserve">
+    <value>高さ{height}pxは{min}pxより大きくしてください。</value>
+  </data>
+  <data name="contents.validation.minimumSize" xml:space="preserve">
+    <value>サイズ{size}は{min}より大きくしてください。</value>
+  </data>
+  <data name="contents.validation.minimumWidth" xml:space="preserve">
+    <value>幅{width}pxは{min}pxより大きくしてください。</value>
+  </data>
+  <data name="contents.validation.minItems" xml:space="preserve">
+    <value>項目は{min}個以上必要です。</value>
+  </data>
+  <data name="contents.validation.minLength" xml:space="preserve">
+    <value>{min}文字以上にしてください。</value>
+  </data>
+  <data name="contents.validation.minNormalCharacters" xml:space="preserve">
+    <value>テキストは{min}文字以上にしてください。</value>
+  </data>
+  <data name="contents.validation.minWords" xml:space="preserve">
+    <value>{min}語以上にしてください。</value>
+  </data>
+  <data name="contents.validation.mustBeEmpty" xml:space="preserve">
+    <value>値を指定することはできません。</value>
+  </data>
+  <data name="contents.validation.normalCharacterCount" xml:space="preserve">
+    <value>テキストはちょうど{count}文字にしてください。</value>
+  </data>
+  <data name="contents.validation.normalCharactersBetween" xml:space="preserve">
+    <value>テキストは{min}文字以上{max}文字以内にしてください。</value>
+  </data>
+  <data name="contents.validation.notAllowed" xml:space="preserve">
+    <value>許可されていない値です。</value>
+  </data>
+  <data name="contents.validation.pattern" xml:space="preserve">
+    <value>パターンに従ってください。</value>
+  </data>
+  <data name="contents.validation.referenceNotFound" xml:space="preserve">
+    <value>参照「{id}」が見つかりません。</value>
+  </data>
+  <data name="contents.validation.referenceToInvalidSchema" xml:space="preserve">
+    <value>参照「{id}」のスキーマが無効です。</value>
+  </data>
+  <data name="contents.validation.regexTooSlow" xml:space="preserve">
+    <value>正規表現の処理が遅すぎます。</value>
+  </data>
+  <data name="contents.validation.required" xml:space="preserve">
+    <value>このフィールドは必須です。</value>
+  </data>
+  <data name="contents.validation.unique" xml:space="preserve">
+    <value>同じ値を持つ別のコンテンツが存在します。</value>
+  </data>
+  <data name="contents.validation.uniqueObjectValues" xml:space="preserve">
+    <value>「{field}」フィールドが重複する項目を含めることはできません。</value>
+  </data>
+  <data name="contents.validation.unknownField" xml:space="preserve">
+    <value>不明な{fieldType}です。</value>
+  </data>
+  <data name="contents.validation.wordCount" xml:space="preserve">
+    <value>ちょうど{count}語にしてください。</value>
+  </data>
+  <data name="contents.validation.wordsBetween" xml:space="preserve">
+    <value>{min}語以上{max}語以内にしてください。</value>
+  </data>
+  <data name="contents.workflowErrorUpdate" xml:space="preserve">
+    <value>ステータス{status}では、ワークフローにより更新が許可されていません。</value>
+  </data>
+  <data name="dotnet_identity_DefaultEror" xml:space="preserve">
+    <value>不明なエラーが発生しました。</value>
+  </data>
+  <data name="dotnet_identity_DuplicateEmail" xml:space="preserve">
+    <value>このメールアドレスは既に使用されています。</value>
+  </data>
+  <data name="dotnet_identity_DuplicateUserName" xml:space="preserve">
+    <value>このメールアドレスは別のユーザーが使用しています。プロフィールページから、この外部ログインを自分のアカウントに追加できます。</value>
+  </data>
+  <data name="dotnet_identity_InvalidEmail" xml:space="preserve">
+    <value>メールアドレスが無効です。</value>
+  </data>
+  <data name="dotnet_identity_InvalidUserName" xml:space="preserve">
+    <value>ユーザー名「{0}」は無効です。使用できるのは英字と数字のみです。</value>
+  </data>
+  <data name="dotnet_identity_LoginAlreadyAssociated" xml:space="preserve">
+    <value>このログインを持つユーザーは既に存在します。</value>
+  </data>
+  <data name="dotnet_identity_PasswordMismatch" xml:space="preserve">
+    <value>パスワードが正しくありません。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresDigit" xml:space="preserve">
+    <value>パスワードには数字（「0」～「9」）を1文字以上含めてください。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresLower" xml:space="preserve">
+    <value>パスワードには英小文字（「a」～「z」）を1文字以上含めてください。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>パスワードには英数字以外の文字を1文字以上含めてください。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>パスワードには{0}種類以上の異なる文字を使用してください。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresUpper" xml:space="preserve">
+    <value>パスワードには英大文字（「A」～「Z」）を1文字以上含めてください。</value>
+  </data>
+  <data name="dotnet_identity_PasswordTooShort" xml:space="preserve">
+    <value>パスワードが短すぎます。</value>
+  </data>
+  <data name="dotnet_identity_PwnedError" xml:space="preserve">
+    <value>このパスワードは過去にデータ漏えいで流出しており、使用しないでください。他の場所で使ったことがある場合は、必ず変更してください。</value>
+  </data>
+  <data name="dotnet_identity_UserLockedOut" xml:space="preserve">
+    <value>ユーザーはロックされています。</value>
+  </data>
+  <data name="exceptions.domainObjectConflict" xml:space="preserve">
+    <value>エンティティ（{id}）は既に存在します。</value>
+  </data>
+  <data name="exceptions.domainObjectDeleted" xml:space="preserve">
+    <value>エンティティ（{id}）は削除されました。</value>
+  </data>
+  <data name="exceptions.domainObjectNotFound" xml:space="preserve">
+    <value>エンティティ（{id}）は存在しません。</value>
+  </data>
+  <data name="exceptions.domainObjectVersion" xml:space="preserve">
+    <value>エンティティ（{id}）に対してバージョン{expectedVersion}が要求されましたが、{currentVersion}が見つかりました。</value>
+  </data>
+  <data name="history.apps.assetScriptsConfigured" xml:space="preserve">
+    <value>アセットスクリプトを更新しました。</value>
+  </data>
+  <data name="history.apps.clientAdded" xml:space="preserve">
+    <value>クライアント{[Id]}をアプリに追加しました。</value>
+  </data>
+  <data name="history.apps.clientRevoked" xml:space="preserve">
+    <value>クライアント{[Id]}を取り消しました。</value>
+  </data>
+  <data name="history.apps.clientSecretRegenerated" xml:space="preserve">
+    <value>クライアント{[Id]}のシークレットを再生成しました。</value>
+  </data>
+  <data name="history.apps.clientUpdated" xml:space="preserve">
+    <value>クライアント{[Id]}を更新しました。</value>
+  </data>
+  <data name="history.apps.common.updated" xml:space="preserve">
+    <value>一般設定を更新しました。</value>
+  </data>
+  <data name="history.apps.contributoreAssigned" xml:space="preserve">
+    <value>{user:[Contributor]}を{[Role]}として割り当てました。</value>
+  </data>
+  <data name="history.apps.contributoreRemoved" xml:space="preserve">
+    <value>{user:[Contributor]}をアプリから削除しました。</value>
+  </data>
+  <data name="history.apps.created" xml:space="preserve">
+    <value>アプリを作成しました。</value>
+  </data>
+  <data name="history.apps.imageRemoved" xml:space="preserve">
+    <value>アプリの画像を削除しました。</value>
+  </data>
+  <data name="history.apps.imageUploaded" xml:space="preserve">
+    <value>新しいアプリの画像をアップロードしました。</value>
+  </data>
+  <data name="history.apps.languagedAdded" xml:space="preserve">
+    <value>言語{[Language]}を追加しました。</value>
+  </data>
+  <data name="history.apps.languagedRemoved" xml:space="preserve">
+    <value>言語{[Language]}を削除しました。</value>
+  </data>
+  <data name="history.apps.languagedSetToMaster" xml:space="preserve">
+    <value>マスター言語を{[Language]}に変更しました。</value>
+  </data>
+  <data name="history.apps.languagedUpdated" xml:space="preserve">
+    <value>言語{[Language]}を更新しました。</value>
+  </data>
+  <data name="history.apps.planChanged" xml:space="preserve">
+    <value>プランを{[Plan]}に変更しました。</value>
+  </data>
+  <data name="history.apps.planReset" xml:space="preserve">
+    <value>プランをリセットしました。</value>
+  </data>
+  <data name="history.apps.roleAdded" xml:space="preserve">
+    <value>ロール{[Name]}を追加しました。</value>
+  </data>
+  <data name="history.apps.roleDeleted" xml:space="preserve">
+    <value>ロール{[Name]}を削除しました。</value>
+  </data>
+  <data name="history.apps.roleUpdated" xml:space="preserve">
+    <value>ロール{[Name]}を更新しました。</value>
+  </data>
+  <data name="history.apps.settingsUpdated" xml:space="preserve">
+    <value>UI設定を更新しました。</value>
+  </data>
+  <data name="history.apps.transfered" xml:space="preserve">
+    <value>アプリを移管しました。</value>
+  </data>
+  <data name="history.apps.workflowAdded" xml:space="preserve">
+    <value>ワークフロー{[Name]}を追加しました。</value>
+  </data>
+  <data name="history.apps.workflowDeleted" xml:space="preserve">
+    <value>ワークフローを削除しました。</value>
+  </data>
+  <data name="history.apps.workflowUpdated" xml:space="preserve">
+    <value>ワークフローを更新しました。</value>
+  </data>
+  <data name="history.assets.replaced" xml:space="preserve">
+    <value>アセットを置き換えました。</value>
+  </data>
+  <data name="history.assets.updated" xml:space="preserve">
+    <value>アセットを更新しました。</value>
+  </data>
+  <data name="history.assets.uploaded" xml:space="preserve">
+    <value>アセットをアップロードしました。</value>
+  </data>
+  <data name="history.contents.created" xml:space="preserve">
+    <value>{[Schema]}のコンテンツを作成しました。</value>
+  </data>
+  <data name="history.contents.deleted" xml:space="preserve">
+    <value>{[Schema]}のコンテンツを削除しました。</value>
+  </data>
+  <data name="history.contents.draftCreated" xml:space="preserve">
+    <value>新しい下書きを作成しました。</value>
+  </data>
+  <data name="history.contents.draftDeleted" xml:space="preserve">
+    <value>下書きを削除しました。</value>
+  </data>
+  <data name="history.contents.scheduleCompleted" xml:space="preserve">
+    <value>{[Schema]}のコンテンツのステータスを{[Status]}に変更するようスケジュールしました。</value>
+  </data>
+  <data name="history.contents.scheduleFailed" xml:space="preserve">
+    <value>{[Schema]}のコンテンツのステータス変更をスケジュールできませんでした。</value>
+  </data>
+  <data name="history.contents.updated" xml:space="preserve">
+    <value>{[Schema]}のコンテンツを更新しました。</value>
+  </data>
+  <data name="history.schemas.created" xml:space="preserve">
+    <value>スキーマ{[Name]}を作成しました。</value>
+  </data>
+  <data name="history.schemas.deleted" xml:space="preserve">
+    <value>スキーマ{[Name]}を削除しました。</value>
+  </data>
+  <data name="history.schemas.fieldAdded" xml:space="preserve">
+    <value>スキーマ{[Name]}にフィールド{[Field]}を追加しました。</value>
+  </data>
+  <data name="history.schemas.fieldDeleted" xml:space="preserve">
+    <value>スキーマ{[Name]}からフィールド{[Field]}を削除しました。</value>
+  </data>
+  <data name="history.schemas.fieldDisabled" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールド{[Field]}を無効にしました。</value>
+  </data>
+  <data name="history.schemas.fieldHidden" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールド{[Field]}を非表示にしました。</value>
+  </data>
+  <data name="history.schemas.fieldLocked" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールド{[Field]}をロックしました。</value>
+  </data>
+  <data name="history.schemas.fieldShown" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールド{[Field]}を表示に戻しました。</value>
+  </data>
+  <data name="history.schemas.fieldsReordered" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールドの順序を変更しました。</value>
+  </data>
+  <data name="history.schemas.fieldUpdated" xml:space="preserve">
+    <value>スキーマ{[Name]}のフィールド{[Field]}を更新しました。</value>
+  </data>
+  <data name="history.schemas.published" xml:space="preserve">
+    <value>スキーマ{[Name]}を公開しました。</value>
+  </data>
+  <data name="history.schemas.scriptsConfigured" xml:space="preserve">
+    <value>スキーマ{[Name]}のスクリプトを設定しました。</value>
+  </data>
+  <data name="history.schemas.unpublished" xml:space="preserve">
+    <value>スキーマ{[Name]}を非公開にしました。</value>
+  </data>
+  <data name="history.schemas.updated" xml:space="preserve">
+    <value>スキーマ{[Name]}を更新しました。</value>
+  </data>
+  <data name="history.statusChanged" xml:space="preserve">
+    <value>{[Schema]}のコンテンツのステータスを{[Status]}に変更しました。</value>
+  </data>
+  <data name="history.teams.contributoreAssigned" xml:space="preserve">
+    <value>{user:[Contributor]}を{[Role]}として割り当てました。</value>
+  </data>
+  <data name="history.teams.contributoreRemoved" xml:space="preserve">
+    <value>{user:[Contributor]}をチームから削除しました。</value>
+  </data>
+  <data name="history.teams.created" xml:space="preserve">
+    <value>チーム{[Name]}を作成しました。</value>
+  </data>
+  <data name="history.teams.planChanged" xml:space="preserve">
+    <value>プランを{[Plan]}に変更しました。</value>
+  </data>
+  <data name="history.teams.planReset" xml:space="preserve">
+    <value>プランをリセットしました。</value>
+  </data>
+  <data name="history.teams.updated" xml:space="preserve">
+    <value>一般設定を更新し、名前を{[Name]}に変更しました。</value>
+  </data>
+  <data name="jobs.alreadyRunning" xml:space="preserve">
+    <value>別のジョブが既に実行中です。</value>
+  </data>
+  <data name="jobs.backup" xml:space="preserve">
+    <value>バックアップ</value>
+  </data>
+  <data name="jobs.invalidTaskName" xml:space="preserve">
+    <value>タスク名が無効です。</value>
+  </data>
+  <data name="jobs.maxReached" xml:space="preserve">
+    <value>バックアップは{max}個までです。</value>
+  </data>
+  <data name="jobs.notifyFailed" xml:space="preserve">
+    <value>ジョブ「{job}」は失敗しました。</value>
+  </data>
+  <data name="jobs.notifySuccess" xml:space="preserve">
+    <value>ジョブ「{job}」が正常に完了しました。</value>
+  </data>
+  <data name="jobs.restore" xml:space="preserve">
+    <value>復元</value>
+  </data>
+  <data name="jobs.ruleRun" xml:space="preserve">
+    <value>ルールを再実行</value>
+  </data>
+  <data name="jobs.ruleRunNamed" xml:space="preserve">
+    <value>ルール「{name}」を再実行</value>
+  </data>
+  <data name="jobs.ruleRunNamedSnapshot" xml:space="preserve">
+    <value>ルール「{name}」を状態から再実行</value>
+  </data>
+  <data name="jobs.ruleRunSnapshot" xml:space="preserve">
+    <value>ルールを状態から再実行</value>
+  </data>
+  <data name="login.githubPrivateEmail" xml:space="preserve">
+    <value>GitHubでメールアドレスが非公開に設定されています。GitHubログインを使用するには、公開に設定してください。</value>
+  </data>
+  <data name="login.test.headline" xml:space="preserve">
+    <value>テスト成功</value>
+  </data>
+  <data name="login.test.text" xml:space="preserve">
+    <value>ログインテストに成功しました。設定を保存できます。最後に、実際のログインフローでもテストすることをおすすめします。</value>
+  </data>
+  <data name="login.test.title" xml:space="preserve">
+    <value>ログインテスト</value>
+  </data>
+  <data name="rules.validation.invalidCronExpression" xml:space="preserve">
+    <value>Cron式が無効です。</value>
+  </data>
+  <data name="rules.validation.invalidCronTimezone" xml:space="preserve">
+    <value>タイムゾーンが有効なIANA識別子ではありません。</value>
+  </data>
+  <data name="rules.validation.invalidNextStepId" xml:space="preserve">
+    <value>次のステップIDが無効です。</value>
+  </data>
+  <data name="rules.validation.invalidStepId" xml:space="preserve">
+    <value>ステップIDが無効です。</value>
+  </data>
+  <data name="rules.validation.noStartStep" xml:space="preserve">
+    <value>フローに開始ステップがありません。</value>
+  </data>
+  <data name="rules.validation.noSteps" xml:space="preserve">
+    <value>フローにステップがありません。</value>
+  </data>
+  <data name="rules.validation.schemaNotFound" xml:space="preserve">
+    <value>スキーマ{id}は存在しません。</value>
+  </data>
+  <data name="schemas.dateTimeCalculatedDefaultAndDefaultError" xml:space="preserve">
+    <value>計算による既定値と既定値は同時に使用できません。</value>
+  </data>
+  <data name="schemas.duplicateFieldName" xml:space="preserve">
+    <value>フィールド「{field}」が2回追加されています。</value>
+  </data>
+  <data name="schemas.fieldCannotBeUIField" xml:space="preserve">
+    <value>フィールドをUIフィールドにすることはできません。</value>
+  </data>
+  <data name="schemas.fieldIsLocked" xml:space="preserve">
+    <value>スキーマのフィールドはロックされています。</value>
+  </data>
+  <data name="schemas.fieldNameAlreadyExists" xml:space="preserve">
+    <value>同じ名前のフィールドが既に存在します。</value>
+  </data>
+  <data name="schemas.fieldNotInSchema" xml:space="preserve">
+    <value>このフィールドはスキーマに含まれていません。</value>
+  </data>
+  <data name="schemas.fieldsNotCovered" xml:space="preserve">
+    <value>フィールドIDがすべてのフィールドを網羅していません。</value>
+  </data>
+  <data name="schemas.nameAlreadyExists" xml:space="preserve">
+    <value>同じ名前のスキーマが既に存在します。</value>
+  </data>
+  <data name="schemas.noPermission" xml:space="preserve">
+    <value>このスキーマに対する権限がありません。</value>
+  </data>
+  <data name="schemas.number.inlineEditorError" xml:space="preserve">
+    <value>ラジオエディターではインライン編集は使用できません。</value>
+  </data>
+  <data name="schemas.onlyArraysHaveNested" xml:space="preserve">
+    <value>ネストされたフィールドを持てるのは配列フィールドのみです。</value>
+  </data>
+  <data name="schemas.onylArraysInRoot" xml:space="preserve">
+    <value>ネストされたフィールドを配列フィールドにすることはできません。</value>
+  </data>
+  <data name="schemas.references.resolveError" xml:space="preserve">
+    <value>参照を解決できるのは、MaxItemsが1の場合のみです。</value>
+  </data>
+  <data name="schemas.string.inlineEditorError" xml:space="preserve">
+    <value>インライン編集を使用できるのは、ドロップダウン、スラッグ、入力フィールドのみです。</value>
+  </data>
+  <data name="schemas.stringEditorsNeedAllowedValuesError" xml:space="preserve">
+    <value>ラジオボタンまたはドロップダウンリストには、許可する値が必要です。</value>
+  </data>
+  <data name="schemas.tags.editorNeedsAllowedValues" xml:space="preserve">
+    <value>チェックボックスまたはドロップダウンリストには、許可する値が必要です。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeDisabled" xml:space="preserve">
+    <value>UIフィールドは無効にできません。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeEnabled" xml:space="preserve">
+    <value>UIフィールドは有効にできません。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeHidden" xml:space="preserve">
+    <value>UIフィールドは非表示にできません。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeShown" xml:space="preserve">
+    <value>UIフィールドは表示できません。</value>
+  </data>
+  <data name="search.contentResult" xml:space="preserve">
+    <value>{name}コンテンツ</value>
+  </data>
+  <data name="search.contentsResult" xml:space="preserve">
+    <value>{name}コンテンツ</value>
+  </data>
+  <data name="search.schemaResult" xml:space="preserve">
+    <value>{name}スキーマ</value>
+  </data>
+  <data name="setup.createUser.button" xml:space="preserve">
+    <value>ユーザーを作成</value>
+  </data>
+  <data name="setup.createUser.confirmPassword" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="setup.createUser.failure" xml:space="preserve">
+    <value>パスワード認証も、Googleなどの外部認証プロバイダーも設定されていません。設定とログを確認してください。</value>
+  </data>
+  <data name="setup.createUser.headline" xml:space="preserve">
+    <value>管理者ユーザー</value>
+  </data>
+  <data name="setup.createUser.headlineCreate" xml:space="preserve">
+    <value>管理者ユーザーを作成</value>
+  </data>
+  <data name="setup.createUser.loginHint" xml:space="preserve">
+    <value>Googleなどの外部認証プロバイダーが1つ以上設定されています。ログインページに移動してログインすると、管理者になれます。</value>
+  </data>
+  <data name="setup.createUser.loginLink" xml:space="preserve">
+    <value>ログインページへ移動</value>
+  </data>
+  <data name="setup.createUser.separator" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="setup.headline" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="setup.hint" xml:space="preserve">
+    <value>ユーザーがまだ存在しないため、この画面が表示されています。ユーザーを作成すると、このセットアップページは再度使用できなくなります。</value>
+  </data>
+  <data name="setup.madeBy" xml:space="preserve">
+    <value>開発：</value>
+  </data>
+  <data name="setup.madeByCopyright" xml:space="preserve">
+    <value>Sebastian Stehle and Contributors, 2016-2024</value>
+  </data>
+  <data name="setup.ruleAppCreation.warningAdmins" xml:space="preserve">
+    <value>現在の設定では、新しいアプリを作成できるのは管理者のみです。変更するには、環境変数に&lt;code&gt;UI__ONLYADMINSCANCREATEAPPS=false&lt;/code&gt;を設定してください。</value>
+  </data>
+  <data name="setup.ruleAppCreation.warningAll" xml:space="preserve">
+    <value>現在の設定では、すべてのユーザーが新しいアプリを作成できます。変更するには、環境変数に&lt;code&gt;UI__ONLYADMINSCANCREATEAPPS=true&lt;/code&gt;を設定してください。</value>
+  </data>
+  <data name="setup.ruleFolder.warning" xml:space="preserve">
+    <value>すべてのアセットをファイルシステムに保存する&lt;strong&gt;フォルダーアセットストア&lt;/strong&gt;を使用しています。アセットフォルダーをバックアップの対象に含めてください。Dockerを使用している場合は、ボリュームにマッピングすることも忘れないでください。</value>
+  </data>
+  <data name="setup.ruleFtp.warning" xml:space="preserve">
+    <value>&lt;strong&gt;FTPアセットストア&lt;/strong&gt;を使用しています。パフォーマンスが低いため、このストレージタイプの使用はおすすめしません。</value>
+  </data>
+  <data name="setup.ruleHttps.failure" xml:space="preserve">
+    <value> httpsでサイトにアクセスしていません。この警告が誤りの場合は、nginxなどのリバースプロキシの背後でSquidexを実行しているため、httpsモードを検出できていない可能性があります。&lt;code&gt;X-Forwarded-*&lt;/code&gt;ヘッダーでhttpヘッダーが正しく転送されていることを確認してください。</value>
+  </data>
+  <data name="setup.ruleHttps.success" xml:space="preserve">
+    <value>Squidexのインストールに安全な接続（https）でアクセスしています。</value>
+  </data>
+  <data name="setup.rules.headline" xml:space="preserve">
+    <value>システムチェックリスト</value>
+  </data>
+  <data name="setup.ruleTeamCreation.warningAdmins" xml:space="preserve">
+    <value>現在の設定では、新しいチームを作成できるのは管理者のみです。変更するには、環境変数に&lt;code&gt;UI__ONLYADMINSCANCREATETEAMS=false&lt;/code&gt;を設定してください。</value>
+  </data>
+  <data name="setup.ruleTeamCreation.warningAll" xml:space="preserve">
+    <value>現在の設定では、すべてのユーザーが新しいチームを作成できます。変更するには、環境変数に&lt;code&gt;UI__ONLYADMINSCANCREATETEAMS=true&lt;/code&gt;を設定してください。</value>
+  </data>
+  <data name="setup.ruleUrl.failure" xml:space="preserve">
+    <value>Squidexには、1つの正規URLのみでアクセスし、そのURLを環境変数&lt;code&gt;URLS__BASEURL&lt;/code&gt;に設定してください。現在のベースURL&lt;code&gt;{actual}&lt;/code&gt;は、設定されているベースURL&lt;code&gt;{configured}&lt;/code&gt;と一致していません。この変数には、Squidexインスタンスが公開されているパブリックURLを指定する必要があります。</value>
+  </data>
+  <data name="setup.ruleUrl.success" xml:space="preserve">
+    <value>環境変数&lt;code&gt;URLS__BASEURL&lt;/code&gt;は正しく設定されています。この変数には、Squidexインスタンスが公開されているパブリックURLを指定する必要があります。</value>
+  </data>
+  <data name="setup.title" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="teams.appsAssigned" xml:space="preserve">
+    <value>アプリが割り当てられているチームは削除できません。</value>
+  </data>
+  <data name="teams.authDomainNotConfigured" xml:space="preserve">
+    <value>認証ドメインが設定されていません。</value>
+  </data>
+  <data name="teams.authDomainNotVerified" xml:space="preserve">
+    <value>値が「{value}」のDNS TXTレコード「{name}」が見つかりません。</value>
+  </data>
+  <data name="teams.domainInUse" xml:space="preserve">
+    <value>このドメインは別のチームで既に使用されています。</value>
+  </data>
+  <data name="users.accessDenied.text" xml:space="preserve">
+    <value>この操作は許可されていません。アカウントがロックされている可能性があります。</value>
+  </data>
+  <data name="users.accessDenied.title" xml:space="preserve">
+    <value>アクセスが拒否されました</value>
+  </data>
+  <data name="users.consent.agree" xml:space="preserve">
+    <value>同意します</value>
+  </data>
+  <data name="users.consent.cookiesHeadline" xml:space="preserve">
+    <value>Cookieとアナリティクス</value>
+  </data>
+  <data name="users.consent.cookiesText" xml:space="preserve">
+    <value>&lt;p&gt; 私は、Squidexが、プラットフォームで最適なエクスペリエンスを提供するため、およびログイン状態を保存するためにCookieを使用することを理解し、同意します。 &lt;/p&gt;&lt;p&gt; 私は、SquidexがGoogleアナリティクス（匿名化機能付き）を導入していることを理解し、同意します。Googleアナリティクスは、ユーザーの行動に関するデータを収集・分析するウェブ解析サービスです。 &lt;/p&gt;&lt;p&gt; 私は&lt;a href="{privacyUrl}" target="_blank" rel="noopener"&gt;プライバシーポリシー&lt;/a&gt;に同意します。&lt;/p&gt;</value>
+  </data>
+  <data name="users.consent.emailHeadline" xml:space="preserve">
+    <value>自動送信メール（任意）</value>
+  </data>
+  <data name="users.consent.emailText" xml:space="preserve">
+    <value>私は、Squidexが、新機能、互換性を損なう変更、およびダウンタイムについてお知らせするメールを送信することを理解し、同意します。</value>
+  </data>
+  <data name="users.consent.headline" xml:space="preserve">
+    <value>同意が必要です</value>
+  </data>
+  <data name="users.consent.needed" xml:space="preserve">
+    <value>同意が必要です。</value>
+  </data>
+  <data name="users.consent.piiHeadline" xml:space="preserve">
+    <value>個人情報</value>
+  </data>
+  <data name="users.consent.piiText" xml:space="preserve">
+    <value>私は、Squidexが、Google、Microsoft、GitHubなどの外部認証プロバイダーから取得した以下の個人情報を収集することを理解し、同意します。 &lt;ul class="personal-information"&gt; &lt;li&gt; 基本的な個人情報（姓、名、画像）は、他のユーザーがあなたを自分の作業スペースに追加できるよう、すべてのユーザーに提供されます。 &lt;/li&gt;&lt;li&gt; これらの情報は、アカウントを匿名化するため、いつでも変更できます。 &lt;/li&gt;&lt;li&gt; ユーザーアカウントには一意の識別子が付与され、あなたが行ったすべての変更は、あなたが行ったものとして記録され、その情報が他のユーザーに提供されます。 &lt;/li&gt;&lt;/ul&gt;</value>
+  </data>
+  <data name="users.consent.title" xml:space="preserve">
+    <value>同意</value>
+  </data>
+  <data name="users.deleteYourselfError" xml:space="preserve">
+    <value>自分自身を削除することはできません。</value>
+  </data>
+  <data name="users.emailNotVerified" xml:space="preserve">
+    <value>認証プロバイダーによってメールアドレスが確認されていません。</value>
+  </data>
+  <data name="users.error.headline" xml:space="preserve">
+    <value>操作に失敗しました</value>
+  </data>
+  <data name="users.error.text" xml:space="preserve">
+    <value>問題が発生し、誠に申し訳ありません。</value>
+  </data>
+  <data name="users.error.title" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="users.errorHappened" xml:space="preserve">
+    <value>予期しない例外が発生しました。</value>
+  </data>
+  <data name="users.lockedOutText" xml:space="preserve">
+    <value>アカウントがロックされています。管理者にお問い合わせください。</value>
+  </data>
+  <data name="users.lockedOutTitle" xml:space="preserve">
+    <value>アカウントがロックされています</value>
+  </data>
+  <data name="users.lockYourselfError" xml:space="preserve">
+    <value>自分自身をロックすることはできません。</value>
+  </data>
+  <data name="users.login.custom" xml:space="preserve">
+    <value>メールアドレスを入力すると、会社のアカウントでシングルサインオン（SSO）によりログインできます。</value>
+  </data>
+  <data name="users.login.emailBusinessPlaceholder" xml:space="preserve">
+    <value>会社のメールアドレスを入力</value>
+  </data>
+  <data name="users.login.emailPlaceholder" xml:space="preserve">
+    <value>メールアドレスを入力</value>
+  </data>
+  <data name="users.login.error" xml:space="preserve">
+    <value>メールアドレスまたはパスワードが正しくありません。</value>
+  </data>
+  <data name="users.login.loginWith" xml:space="preserve">
+    <value>&lt;strong&gt;{provider}&lt;/strong&gt;で{action}</value>
+  </data>
+  <data name="users.login.passwordPlaceholder" xml:space="preserve">
+    <value>パスワードを入力</value>
+  </data>
+  <data name="users.login.separator" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="users.logout.headline" xml:space="preserve">
+    <value>ログアウトしました</value>
+  </data>
+  <data name="users.logout.text" xml:space="preserve">
+    <value>このポップアップを閉じてください。</value>
+  </data>
+  <data name="users.logout.title" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="users.noCustomDomain" xml:space="preserve">
+    <value>認証サーバーが登録されていません。</value>
+  </data>
+  <data name="users.noEmailAddress" xml:space="preserve">
+    <value>認証プロバイダーからメールアドレスを取得できません。</value>
+  </data>
+  <data name="users.profile.aboutHint" xml:space="preserve">
+    <value>ご自身についての情報をご共有ください。ユーザーの皆さまへの理解を深め、製品を改善するために役立てます。</value>
+  </data>
+  <data name="users.profile.aboutTitle" xml:space="preserve">
+    <value>あなたについて</value>
+  </data>
+  <data name="users.profile.addLoginDone" xml:space="preserve">
+    <value>ログインを追加しました。</value>
+  </data>
+  <data name="users.profile.changePassword" xml:space="preserve">
+    <value>パスワードを変更</value>
+  </data>
+  <data name="users.profile.changePasswordDone" xml:space="preserve">
+    <value>パスワードを変更しました。</value>
+  </data>
+  <data name="users.profile.clientHint" xml:space="preserve">
+    <value>クライアント資格情報を使用すると、プロフィール情報と個人の権限でAPIにアクセスできます（アプリの作成など）。</value>
+  </data>
+  <data name="users.profile.clientTitle" xml:space="preserve">
+    <value>クライアント</value>
+  </data>
+  <data name="users.profile.companyRole" xml:space="preserve">
+    <value>あなたの役割は何ですか？</value>
+  </data>
+  <data name="users.profile.companySize" xml:space="preserve">
+    <value>会社の従業員数はどのくらいですか？</value>
+  </data>
+  <data name="users.profile.confirmPassword" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="users.profile.generateClient" xml:space="preserve">
+    <value>生成</value>
+  </data>
+  <data name="users.profile.generateClientDone" xml:space="preserve">
+    <value>クライアントシークレットを生成しました。</value>
+  </data>
+  <data name="users.profile.headline" xml:space="preserve">
+    <value>プロフィールを編集</value>
+  </data>
+  <data name="users.profile.hideProfile" xml:space="preserve">
+    <value>プロフィールを他のユーザーに表示しない</value>
+  </data>
+  <data name="users.profile.loginsTitle" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="users.profile.passwordTitle" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="users.profile.pii" xml:space="preserve">
+    <value>個人情報</value>
+  </data>
+  <data name="users.profile.project" xml:space="preserve">
+    <value>どのようなプロジェクトに取り組んでいますか？</value>
+  </data>
+  <data name="users.profile.projectBackend" xml:space="preserve">
+    <value>バックエンドのデータ管理</value>
+  </data>
+  <data name="users.profile.projectCommerce" xml:space="preserve">
+    <value>Eコマースソリューション</value>
+  </data>
+  <data name="users.profile.projectLearning" xml:space="preserve">
+    <value>特になし（学習目的）</value>
+  </data>
+  <data name="users.profile.projectMobileApp" xml:space="preserve">
+    <value>モバイルアプリ</value>
+  </data>
+  <data name="users.profile.projectNewsMagazine" xml:space="preserve">
+    <value>ニュースマガジン</value>
+  </data>
+  <data name="users.profile.projectPersonalBlog" xml:space="preserve">
+    <value>個人ブログ</value>
+  </data>
+  <data name="users.profile.projectSmallBusiness" xml:space="preserve">
+    <value>小規模ビジネスのWebサイト</value>
+  </data>
+  <data name="users.profile.propertiesHint" xml:space="preserve">
+    <value>ルールやスクリプトで使用するカスタムプロパティを設定します。</value>
+  </data>
+  <data name="users.profile.propertiesTitle" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="users.profile.propertyAdd" xml:space="preserve">
+    <value>プロパティを追加</value>
+  </data>
+  <data name="users.profile.removeLoginDone" xml:space="preserve">
+    <value>ログインプロバイダーを削除しました。</value>
+  </data>
+  <data name="users.profile.roleBusinessAnalyst" xml:space="preserve">
+    <value>ビジネスアナリスト</value>
+  </data>
+  <data name="users.profile.roleBusinessOwner" xml:space="preserve">
+    <value>経営者</value>
+  </data>
+  <data name="users.profile.roleContentCreator" xml:space="preserve">
+    <value>コンテンツクリエイター</value>
+  </data>
+  <data name="users.profile.roleEmployee" xml:space="preserve">
+    <value>会社員</value>
+  </data>
+  <data name="users.profile.roleProductManager" xml:space="preserve">
+    <value>プロダクトマネージャー</value>
+  </data>
+  <data name="users.profile.roleSoftwareDeveloper" xml:space="preserve">
+    <value>ソフトウェア開発者</value>
+  </data>
+  <data name="users.profile.setPassword" xml:space="preserve">
+    <value>パスワードを設定</value>
+  </data>
+  <data name="users.profile.setPasswordDone" xml:space="preserve">
+    <value>パスワードを設定しました。</value>
+  </data>
+  <data name="users.profile.sizeLarge" xml:space="preserve">
+    <value>101-1000</value>
+  </data>
+  <data name="users.profile.sizeMedium" xml:space="preserve">
+    <value>51-100</value>
+  </data>
+  <data name="users.profile.sizeSingle" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="users.profile.sizeSmall" xml:space="preserve">
+    <value>2-10</value>
+  </data>
+  <data name="users.profile.sizeVeryLarge" xml:space="preserve">
+    <value>1000+</value>
+  </data>
+  <data name="users.profile.title" xml:space="preserve">
+    <value>プロフィール</value>
+  </data>
+  <data name="users.profile.updateProfileDone" xml:space="preserve">
+    <value>アカウントを更新しました。</value>
+  </data>
+  <data name="users.profile.updatePropertiesDone" xml:space="preserve">
+    <value>アカウントを更新しました。</value>
+  </data>
+  <data name="users.profile.uploadPicture" xml:space="preserve">
+    <value>画像をアップロード</value>
+  </data>
+  <data name="users.profile.uploadPictureDone" xml:space="preserve">
+    <value>画像をアップロードしました。</value>
+  </data>
+  <data name="users.unlockYourselfError" xml:space="preserve">
+    <value>自分自身のロックを解除することはできません。</value>
+  </data>
+  <data name="users.userLocked" xml:space="preserve">
+    <value>このユーザーはログインできません。</value>
+  </data>
+  <data name="users.userNotFound" xml:space="preserve">
+    <value>ユーザーが見つかりません。</value>
+  </data>
+  <data name="validation.between" xml:space="preserve">
+    <value>{property|upper}は{min}から{max}の間で指定してください。</value>
+  </data>
+  <data name="validation.greaterEqualsThan" xml:space="preserve">
+    <value>{property|upper}は{other|lower}以上にしてください。</value>
+  </data>
+  <data name="validation.greaterThan" xml:space="preserve">
+    <value>{property|upper}は{other|lower}より大きくしてください。</value>
+  </data>
+  <data name="validation.javascriptProperty" xml:space="preserve">
+    <value>{property|upper}はJavaScriptのプロパティ名ではありません。</value>
+  </data>
+  <data name="validation.lessEqualsThan" xml:space="preserve">
+    <value>{property|upper}は{other|lower}以下にしてください。</value>
+  </data>
+  <data name="validation.lessThan" xml:space="preserve">
+    <value>{property|upper}は{other|lower}より小さくしてください。</value>
+  </data>
+  <data name="validation.notAnImage" xml:space="preserve">
+    <value>画像が有効ではありません。</value>
+  </data>
+  <data name="validation.notAnValidSvg" xml:space="preserve">
+    <value>このSVGは悪意のあるもので、スクリプトタグを含んでいます。</value>
+  </data>
+  <data name="validation.onlyOneFile" xml:space="preserve">
+    <value>アップロードできるファイルは1つのみです。</value>
+  </data>
+  <data name="validation.required" xml:space="preserve">
+    <value>{property|upper}は必須です。</value>
+  </data>
+  <data name="validation.requiredBoth" xml:space="preserve">
+    <value>{property1|lower}または{property2|lower}を使用する場合は、両方を指定してください。</value>
+  </data>
+  <data name="validation.requiredValue" xml:space="preserve">
+    <value>値を指定してください。</value>
+  </data>
+  <data name="validation.slug" xml:space="preserve">
+    <value>{property|upper}は有効なスラッグではありません。</value>
+  </data>
+  <data name="validation.url" xml:space="preserve">
+    <value>{property|upper}は有効なURLではありません。</value>
+  </data>
+  <data name="validation.valid" xml:space="preserve">
+    <value>{property|upper}は有効な値ではありません。</value>
+  </data>
+  <data name="workflows.overlap" xml:space="preserve">
+    <value>複数のワークフローがすべてのスキーマを対象にしています。</value>
+  </data>
+  <data name="workflows.publishedIsInitial" xml:space="preserve">
+    <value>初期ステップを公開ステップにすることはできません。</value>
+  </data>
+  <data name="workflows.publishedNotDefined" xml:space="preserve">
+    <value>ワークフローには公開ステップが必要です。</value>
+  </data>
+  <data name="workflows.publishedStepNotFound" xml:space="preserve">
+    <value>遷移の遷移先が無効です。</value>
+  </data>
+  <data name="workflows.schemaOverlap" xml:space="preserve">
+    <value>スキーマ「{schema}」は複数のワークフローの対象になっています。</value>
+  </data>
+</root>

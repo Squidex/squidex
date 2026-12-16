@@ -5,7 +5,7 @@
  * Copyright (c) Squidex UG (haftungsbeschränkt). All rights reserved.
  */
 
-import { enUS, it, Locale, nl, zhCN } from 'date-fns/locale';
+import { enUS, it, ja, Locale, nl, zhCN } from 'date-fns/locale';
 
 export namespace DateHelper {
     let locale: string | null;
@@ -13,6 +13,7 @@ export namespace DateHelper {
     export const FNSLOCALES = {
         en: enUS,
         it,
+        ja,
         nl,
         zh: zhCN,
     };
