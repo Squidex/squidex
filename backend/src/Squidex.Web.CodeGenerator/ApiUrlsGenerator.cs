@@ -18,11 +18,18 @@ public sealed class ApiUrlsGenerator : IIncrementalGenerator
     private const string Helpers = """
             private static string Encode<T>(T value)
             {
-                var text = value is global::System.IFormattable formattable ?
-                    formattable.ToString(null, global::System.Globalization.CultureInfo.InvariantCulture) :
-                    value?.ToString();
+                if (value is null)
+                {
+                    throw new global::System.ArgumentNullException(nameof(value));
+                }
 
-                return global::System.Text.Encodings.Web.UrlEncoder.Default.Encode(text ?? throw new global::System.ArgumentNullException(nameof(value)));
+                var text = value.ToString();
+                if (value is global::System.IFormattable formattable)
+                {
+                    text = formattable.ToString(null, global::System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                return global::System.Text.Encodings.Web.UrlEncoder.Default.Encode(text!);
             }
 
             private static string OptionalPath(string? value, bool encodeSlashes)
@@ -33,8 +40,12 @@ public sealed class ApiUrlsGenerator : IIncrementalGenerator
                 }
 
                 var encoded = Encode(value);
+                if (!encodeSlashes)
+                {
+                    encoded = encoded.Replace("%2F", "/", global::System.StringComparison.Ordinal);
+                }
 
-                return $"/{(encodeSlashes ? encoded : encoded.Replace("%2F", "/", global::System.StringComparison.Ordinal))}";
+                return $"/{encoded}";
             }
 
             private static string AddQuery<T>(this string url, string name, T value)
@@ -44,13 +55,19 @@ public sealed class ApiUrlsGenerator : IIncrementalGenerator
                     return url;
                 }
 
-                var separator = url.Contains('?', global::System.StringComparison.Ordinal) ? '&' : '?';
+                var querySeparator = url.Contains('?', global::System.StringComparison.Ordinal) ? '&' : '?';
+                var queryValue = Encode(value);
 
-                return $"{url}{separator}{name}={(value is bool flag ? (flag ? "true" : "false") : Encode(value))}";
+                if (value is bool)
+                {
+                    queryValue = queryValue.ToLowerInvariant();
+                }
+
+                return $"{url}{querySeparator}{name}={queryValue}";
             }
         """;
 
-    private static readonly string[] RouteAttributes =
+    private static readonly string[] AttributesWithRoute =
     [
         "Microsoft.AspNetCore.Mvc.RouteAttribute",
         "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
@@ -62,9 +79,9 @@ public sealed class ApiUrlsGenerator : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var methods = FindMethods(context, RouteAttributes[0]);
+        var methods = FindMethods(context, AttributesWithRoute[0]);
 
-        foreach (var attribute in RouteAttributes.Skip(1))
+        foreach (var attribute in AttributesWithRoute.Skip(1))
         {
             methods = methods.Combine(FindMethods(context, attribute)).Select(static (x, _) => x.Left.AddRange(x.Right));
         }

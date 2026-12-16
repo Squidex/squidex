@@ -9,5 +9,4 @@
 
 namespace Squidex.Web.CodeGenerator;
 
-// Only contains strings, so that the generator does not run again when nothing relevant has changed.
 internal record struct UrlMethod(string ControllerName, string Signature, string Body);

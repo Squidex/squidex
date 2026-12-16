@@ -40,8 +40,8 @@ public class ApiUrlsTests
 
         var linkGenerator = app.Services.GetRequiredService<LinkGenerator>();
 
-        var expected = new Dictionary<string, string?>();
-        var actual = new Dictionary<string, string?>();
+        var urlsExpected = new Dictionary<string, string?>();
+        var urlsActual = new Dictionary<string, string?>();
 
         foreach (var endpoint in GetApiEndpoints(app))
         {
@@ -69,12 +69,12 @@ public class ApiUrlsTests
 
             var key = $"{action.ControllerName}.{action.ActionName}: {pattern.RawText}";
 
-            expected[key] = linkGenerator.GetPathByAction(action.ActionName, action.ControllerName, routeValues);
-            actual[key] = (string?)method.Invoke(null, methodArgs);
+            urlsExpected[key] = linkGenerator.GetPathByAction(action.ActionName, action.ControllerName, routeValues);
+            urlsActual[key] = (string?)method.Invoke(null, methodArgs);
         }
 
-        Assert.NotEmpty(actual);
-        Assert.Equal(expected, actual);
+        Assert.NotEmpty(urlsActual);
+        Assert.Equal(urlsExpected, urlsActual);
     }
 
     [Fact]
@@ -131,21 +131,19 @@ public class ApiUrlsTests
     private static IEnumerable<RouteEndpoint> GetApiEndpoints(WebApplication app)
     {
         return app.Services.GetServices<EndpointDataSource>().SelectMany(x => x.Endpoints).OfType<RouteEndpoint>()
-            .Where(x =>
-                x.Metadata.GetMetadata<ControllerActionDescriptor>() is { } action &&
-                action.ControllerTypeInfo.IsAssignableTo(typeof(ApiController)));
+            .Where(x => x.Metadata.GetMetadata<ControllerActionDescriptor>()?.ControllerTypeInfo.IsAssignableTo(typeof(ApiController)) == true);
     }
 
     private static MethodInfo FindMethod(ControllerActionDescriptor action, RoutePattern pattern)
     {
-        var controller = typeof(ApiUrls).GetNestedType(action.ControllerName);
-        Assert.True(controller != null, $"No class for {action.ControllerName}.");
+        var methodClass = typeof(ApiUrls).GetNestedType(action.ControllerName);
+        Assert.True(methodClass != null, $"No class for {action.ControllerName}.");
 
-        var name = action.ActionName == action.ControllerName ? $"Get{action.ActionName}" : action.ActionName;
+        var methodName = action.ActionName == action.ControllerName ? $"Get{action.ActionName}" : action.ActionName;
 
-        var method = controller.GetMethods().SingleOrDefault(x =>
-            x.Name == name &&
-            pattern.Parameters.All(p => x.GetParameters().Any(m => m.Name == p.Name)));
+        var method = methodClass.GetMethods()
+            .Where(x => x.Name == methodName)
+            .SingleOrDefault(x => pattern.Parameters.All(p => x.GetParameters().Any(m => m.Name == p.Name)));
         Assert.True(method != null, $"No method for {action.ControllerName}.{action.ActionName}.");
 
         return method;

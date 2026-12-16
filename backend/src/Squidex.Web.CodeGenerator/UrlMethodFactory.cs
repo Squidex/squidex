@@ -12,39 +12,39 @@ namespace Squidex.Web.CodeGenerator;
 
 internal static class UrlMethodFactory
 {
-    private const string BaseController = "Squidex.Web.ApiController";
-    private const string RouteAttribute = "Microsoft.AspNetCore.Mvc.RouteAttribute";
-    private const string FromQueryAttribute = "Microsoft.AspNetCore.Mvc.FromQueryAttribute";
+    private const string ControllerBase = "Squidex.Web.ApiController";
+    private const string AttributeRoute = "Microsoft.AspNetCore.Mvc.RouteAttribute";
+    private const string AttributeFromQuery = "Microsoft.AspNetCore.Mvc.FromQueryAttribute";
     private const string ControllerSuffix = "Controller";
 
     private static readonly SymbolDisplayFormat TypeFormat =
         SymbolDisplayFormat.FullyQualifiedFormat
             .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
-    public static UrlMethod? Create(IMethodSymbol action, string actionRoute)
+    public static UrlMethod? Create(IMethodSymbol action, string routeAction)
     {
         var controller = action.ContainingType;
 
-        var prefix = GetRoutePrefix(controller);
-        if (prefix == null || !controller.Name.EndsWith(ControllerSuffix, StringComparison.Ordinal))
+        var routePrefix = GetRoutePrefix(controller);
+        if (routePrefix == null || !controller.Name.EndsWith(ControllerSuffix, StringComparison.Ordinal))
         {
             return null;
         }
 
-        var required = new List<string>();
-        var optional = new List<string>();
+        var parametersRequired = new List<string>();
+        var parametersOptional = new List<string>();
 
-        var url = new StringBuilder();
+        var urlPath = new StringBuilder();
         var routeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         // Absolute routes ignore the prefix.
-        var route = actionRoute.StartsWith("/", StringComparison.Ordinal) ? actionRoute : $"{prefix}/{actionRoute}";
+        var routeFull = routeAction.StartsWith("/", StringComparison.Ordinal) ? routeAction : $"{routePrefix}/{routeAction}";
 
-        foreach (var segment in route.Split(['/'], StringSplitOptions.RemoveEmptyEntries))
+        foreach (var segment in routeFull.Split(['/'], StringSplitOptions.RemoveEmptyEntries))
         {
             if (segment[0] != '{')
             {
-                url.Append('/').Append(segment);
+                urlPath.Append('/').Append(segment);
                 continue;
             }
 
@@ -55,29 +55,29 @@ internal static class UrlMethodFactory
             {
                 var encodeSlashes = segment[2] != '*';
 
-                optional.Add($"string? {name} = null");
-                url.Append($"{{OptionalPath({name}, {(encodeSlashes ? "true" : "false")})}}");
+                parametersOptional.Add($"string? {name} = null");
+                urlPath.Append($"{{OptionalPath({name}, {(encodeSlashes ? "true" : "false")})}}");
             }
             else
             {
-                required.Add($"{GetParameterType(action, name)} {name}");
-                url.Append($"/{{Encode({name})}}");
+                parametersRequired.Add($"{GetParameterType(action, name)} {name}");
+                urlPath.Append($"/{{Encode({name})}}");
             }
         }
 
-        var query = new StringBuilder();
+        var urlQuery = new StringBuilder();
 
         foreach (var parameter in action.Parameters)
         {
-            if (!parameter.GetAttributes().Any(x => IsAttribute(x, FromQueryAttribute)) || routeNames.Contains(parameter.Name))
+            if (!parameter.GetAttributes().Any(x => IsAttribute(x, AttributeFromQuery)) || routeNames.Contains(parameter.Name))
             {
                 continue;
             }
 
             var type = parameter.Type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(TypeFormat).TrimEnd('?');
 
-            optional.Add($"{type}? {parameter.Name} = null");
-            query.Append($".AddQuery(\"{parameter.Name}\", {parameter.Name})");
+            parametersOptional.Add($"{type}? {parameter.Name} = null");
+            urlQuery.Append($".AddQuery(\"{parameter.Name}\", {parameter.Name})");
         }
 
         var controllerName = controller.Name.Substring(0, controller.Name.Length - ControllerSuffix.Length);
@@ -87,8 +87,8 @@ internal static class UrlMethodFactory
 
         return new UrlMethod(
             controllerName,
-            $"{methodName}({string.Join(", ", required.Concat(optional))})",
-            $"$\"{url}\"{query}");
+            $"{methodName}({string.Join(", ", parametersRequired.Concat(parametersOptional))})",
+            $"$\"{urlPath}\"{urlQuery}");
     }
 
     private static string GetParameterName(string segment)
@@ -100,7 +100,6 @@ internal static class UrlMethodFactory
     private static string GetParameterType(IMethodSymbol action, string name)
     {
         var parameter = action.Parameters.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
-
         // App and team names are nullable in many places, because they depend on the request.
         if (parameter == null || parameter.Type.SpecialType == SpecialType.System_String)
         {
@@ -114,9 +113,9 @@ internal static class UrlMethodFactory
     {
         for (var type = controller.BaseType; type != null; type = type.BaseType)
         {
-            if (type.ToDisplayString() == BaseController)
+            if (type.ToDisplayString() == ControllerBase)
             {
-                return type.GetAttributes().First(x => IsAttribute(x, RouteAttribute)).ConstructorArguments[0].Value as string;
+                return type.GetAttributes().First(x => IsAttribute(x, AttributeRoute)).ConstructorArguments[0].Value as string;
             }
         }
 

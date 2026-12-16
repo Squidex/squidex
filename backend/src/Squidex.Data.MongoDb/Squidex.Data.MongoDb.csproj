@@ -39,4 +39,7 @@
   <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" Link="stylecop.json" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Squidex.Data.Tests" />
+  </ItemGroup>
 </Project>
