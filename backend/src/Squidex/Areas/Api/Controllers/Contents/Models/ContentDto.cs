@@ -155,16 +155,14 @@ public sealed class ContentDto : Resource
 
     private ContentDto CreateLinksAsync(EnrichedContent content, Resources resources, string schema)
     {
-        var values = new { app = resources.App, schema, id = Id };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<ContentsController>(x => nameof(x.GetContent), values));
+        AddSelfLink(ApiUrls.Contents.GetContent(app, schema, Id));
 
         if (Version > 0)
         {
-            var versioned = new { app = resources.App, schema, values.id, version = Version - 1 };
-
             AddGetLink("previous",
-                resources.Url<ContentsController>(x => nameof(x.GetContentVersion), versioned));
+                ApiUrls.Contents.GetContentVersion(app, schema, Id, (int)Version - 1));
         }
 
         if (NewStatus != null)
@@ -172,7 +170,7 @@ public sealed class ContentDto : Resource
             if (resources.CanDeleteContentVersion(schema))
             {
                 AddDeleteLink("draft/delete",
-                    resources.Url<ContentsController>(x => nameof(x.DeleteVersion), values));
+                    ApiUrls.Contents.DeleteVersion(app, schema, Id));
             }
         }
         else if (Status == Status.Published)
@@ -180,7 +178,7 @@ public sealed class ContentDto : Resource
             if (resources.CanCreateContentVersion(schema))
             {
                 AddPostLink("draft/create",
-                    resources.Url<ContentsController>(x => nameof(x.CreateDraft), values));
+                    ApiUrls.Contents.CreateDraft(app, schema, Id));
             }
         }
 
@@ -188,37 +186,37 @@ public sealed class ContentDto : Resource
         {
             foreach (var next in content.NextStatuses)
             {
-                AddPutLink($"status/{next.Status}", resources.Url<ContentsController>(x => nameof(x.PutContentStatus), values), next.Color);
+                AddPutLink($"status/{next.Status}", ApiUrls.Contents.PutContentStatus(app, schema, Id), next.Color);
             }
         }
 
         if (content.ScheduleJob != null && resources.CanCancelContentStatus(schema))
         {
-            AddDeleteLink($"cancel", resources.Url<ContentsController>(x => nameof(x.DeleteContentStatus), values));
+            AddDeleteLink($"cancel", ApiUrls.Contents.DeleteContentStatus(app, schema, Id));
         }
 
         if (!content.IsSingleton && resources.CanDeleteContent(schema))
         {
             AddDeleteLink("delete",
-                resources.Url<ContentsController>(x => nameof(x.DeleteContent), values));
+                ApiUrls.Contents.DeleteContent(app, schema, Id));
         }
 
         if (!content.IsSingleton && resources.CanCreateContent(schema))
         {
             AddPostLink("clone",
-                resources.Url<ContentsController>(x => nameof(x.PostContent), values));
+                ApiUrls.Contents.PostContent(app, schema));
         }
 
         if (content.CanUpdate && resources.CanUpdateContent(schema))
         {
             AddPatchLink("patch",
-                resources.Url<ContentsController>(x => nameof(x.PatchContent), values));
+                ApiUrls.Contents.PatchContent(app, schema, Id));
         }
 
         if (content.CanUpdate && resources.CanUpdateContent(schema))
         {
             AddPutLink("update",
-                resources.Url<ContentsController>(x => nameof(x.PutContent), values));
+                ApiUrls.Contents.PutContent(app, schema, Id));
         }
 
         return this;

@@ -55,14 +55,14 @@ public sealed class AppSettingsDto : Resource
 
     private AppSettingsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppSettingsController>(x => nameof(x.GetSettings), values));
+        AddSelfLink(ApiUrls.AppSettings.GetSettings(app));
 
         if (resources.CanUpdateSettings)
         {
             AddPutLink("update",
-                resources.Url<AppSettingsController>(x => nameof(x.PutSettings), values));
+                ApiUrls.AppSettings.PutSettings(app));
         }
 
         return this;

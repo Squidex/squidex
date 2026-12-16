@@ -52,9 +52,7 @@ public sealed class TemplateDto : Resource
 
     private TemplateDto CreateLinks(Resources resources)
     {
-        var values = new { name = Name };
-
-        AddSelfLink(resources.Url<TemplatesController>(c => nameof(c.GetTemplate), values));
+        AddSelfLink(ApiUrls.Templates.GetTemplate(Name));
 
         return this;
     }

@@ -62,14 +62,14 @@ public sealed class AssetScriptsDto : Resource
 
     private AssetScriptsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppSettingsController>(x => nameof(x.GetSettings), values));
+        AddSelfLink(ApiUrls.AppSettings.GetSettings(app));
 
         if (resources.CanUpdateAssetsScripts)
         {
             AddPutLink("update",
-                resources.Url<AppAssetsController>(x => nameof(x.PutAssetScripts), values));
+                ApiUrls.AppAssets.PutAssetScripts(app));
         }
 
         return this;

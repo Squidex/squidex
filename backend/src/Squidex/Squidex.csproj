@@ -26,6 +26,7 @@
     <ProjectReference Include="..\Squidex.Infrastructure\Squidex.Infrastructure.csproj" />
     <ProjectReference Include="..\Squidex.Shared\Squidex.Shared.csproj" />
     <ProjectReference Include="..\Squidex.Web\Squidex.Web.csproj" />
+    <ProjectReference Include="..\Squidex.Web.CodeGenerator\Squidex.Web.CodeGenerator.csproj" OutputItemType="Analyzer" SetTargetFramework="TargetFramework=netstandard2.0" ReferenceOutputAssembly="false" />
   </ItemGroup>
   
   <ItemGroup>

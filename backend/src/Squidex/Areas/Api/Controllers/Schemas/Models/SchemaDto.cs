@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using NodaTime;
-using Squidex.Areas.Api.Controllers.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Collections;
@@ -147,43 +146,43 @@ public class SchemaDto : Resource
 
     protected virtual void CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, schema = Name };
+        var app = resources.App;
 
         var allowUpdate = resources.CanUpdateSchema(Name);
 
-        AddSelfLink(resources.Url<SchemasController>(x => nameof(x.GetSchema), values));
+        AddSelfLink(ApiUrls.Schemas.GetSchema(app, Name));
 
         if (resources.CanReadContent(Name) && Type != SchemaType.Component)
         {
             AddGetLink("contents",
-                resources.Url<ContentsController>(x => nameof(x.GetContents), values));
+                ApiUrls.Contents.GetContents(app, Name));
         }
 
         if (resources.CanManageIndexes(Name) && Type == SchemaType.Default)
         {
             AddGetLink("indexes",
-                resources.Url<SchemaIndexesController>(x => nameof(x.GetIndexes), values));
+                ApiUrls.SchemaIndexes.GetIndexes(app, Name));
         }
 
         if (resources.CanCreateContent(Name) && Type == SchemaType.Default)
         {
             AddPostLink("contents/create",
-                resources.Url<ContentsController>(x => nameof(x.PostContent), values));
+                ApiUrls.Contents.PostContent(app, Name));
 
             AddPostLink("contents/create/publish",
-                resources.Url<ContentsController>(x => nameof(x.PostContent), values) + "?publish=true");
+                ApiUrls.Contents.PostContent(app, Name) + "?publish=true");
         }
 
         if (resources.CanMigrateSchemaContents(Name) && Type != SchemaType.Component)
         {
             AddPostLink("contents/migrate",
-                resources.Url<SchemaContentsController>(x => nameof(x.PostContentMigration), values));
+                ApiUrls.SchemaContents.PostContentMigration(app, Name));
         }
 
         if (resources.CanExportContents(Name) && Type != SchemaType.Component)
         {
             AddPostLink("contents/export",
-                resources.Url<SchemaContentsController>(x => nameof(x.PostContentExport), values));
+                ApiUrls.SchemaContents.PostContentExport(app, Name));
         }
 
         if (resources.CanPublishSchema(Name))
@@ -191,52 +190,52 @@ public class SchemaDto : Resource
             if (IsPublished)
             {
                 AddPutLink("unpublish",
-                    resources.Url<SchemasController>(x => nameof(x.UnpublishSchema), values));
+                    ApiUrls.Schemas.UnpublishSchema(app, Name));
             }
             else
             {
                 AddPutLink("publish",
-                    resources.Url<SchemasController>(x => nameof(x.PublishSchema), values));
+                    ApiUrls.Schemas.PublishSchema(app, Name));
             }
         }
 
         if (allowUpdate)
         {
             AddPostLink("fields/add",
-                resources.Url<SchemaFieldsController>(x => nameof(x.PostField), values));
+                ApiUrls.SchemaFields.PostField(app, Name));
 
             AddPutLink("fields/order",
-                resources.Url<SchemaFieldsController>(x => nameof(x.PutSchemaFieldOrdering), values));
+                ApiUrls.SchemaFields.PutSchemaFieldOrdering(app, Name));
 
             AddPutLink("fields/ui",
-                resources.Url<SchemaFieldsController>(x => nameof(x.PutSchemaUIFields), values));
+                ApiUrls.SchemaFields.PutSchemaUIFields(app, Name));
 
             AddPutLink("update",
-                resources.Url<SchemasController>(x => nameof(x.PutSchema), values));
+                ApiUrls.Schemas.PutSchema(app, Name));
 
             AddPutLink("update/category",
-                resources.Url<SchemasController>(x => nameof(x.PutCategory), values));
+                ApiUrls.Schemas.PutCategory(app, Name));
 
             AddPutLink("update/rules",
-                resources.Url<SchemasController>(x => nameof(x.PutRules), values));
+                ApiUrls.Schemas.PutRules(app, Name));
 
             AddPutLink("update/sync",
-                resources.Url<SchemasController>(x => nameof(x.PutSchemaSync), values));
+                ApiUrls.Schemas.PutSchemaSync(app, Name));
 
             AddPutLink("update/urls",
-                resources.Url<SchemasController>(x => nameof(x.PutPreviewUrls), values));
+                ApiUrls.Schemas.PutPreviewUrls(app, Name));
         }
 
         if (resources.CanUpdateSchemaScripts(Name))
         {
             AddPutLink("update/scripts",
-                resources.Url<SchemasController>(x => nameof(x.PutScripts), values));
+                ApiUrls.Schemas.PutScripts(app, Name));
         }
 
         if (resources.CanDeleteSchema(Name))
         {
             AddDeleteLink("delete",
-                resources.Url<SchemasController>(x => nameof(x.DeleteSchema), values));
+                ApiUrls.Schemas.DeleteSchema(app, Name));
         }
 
         if (Fields != null)

@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using NodaTime;
-using Squidex.Areas.Api.Controllers.Jobs;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Reflection;
@@ -58,18 +57,16 @@ public sealed class BackupJobDto : Resource
     {
         if (resources.CanDeleteJob)
         {
-            var values = new { app = resources.App, id = Id };
+            var app = resources.App;
 
             AddDeleteLink("delete",
-                resources.Url<BackupsController>(x => nameof(x.DeleteBackup), values));
+                ApiUrls.Backups.DeleteBackup(app, Id));
         }
 
         if (resources.CanDownloadJob && Status == JobStatus.Completed && job.File != null)
         {
-            var values = new { appId = resources.AppId, id = Id };
-
             AddGetLink("download",
-                resources.Url<JobsContentController>(x => nameof(x.GetJobContent), values));
+                ApiUrls.JobsContent.GetJobContent(Id, resources.AppId));
         }
 
         return this;

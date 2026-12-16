@@ -36,18 +36,18 @@ public sealed class RuleEventDto : Resource
 
     private RuleEventDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, id = Id };
+        var app = resources.App;
 
         if (resources.CanUpdateRuleEvents)
         {
             AddPutLink("update",
-                resources.Url<RulesController>(x => nameof(x.PutEvent), values));
+                ApiUrls.Rules.PutEvent(app, Id));
         }
 
         if (resources.CanDeleteRuleEvents && FlowState.NextRun != null)
         {
             AddDeleteLink("cancel",
-                resources.Url<RulesController>(x => nameof(x.DeleteEvent), values));
+                ApiUrls.Rules.DeleteEvent(app, Id));
         }
 
         return this;

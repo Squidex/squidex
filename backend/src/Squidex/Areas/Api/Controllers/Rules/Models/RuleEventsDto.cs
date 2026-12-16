@@ -37,23 +37,21 @@ public sealed class RuleEventsDto : Resource
 
     private RuleEventsDto CreateLinks(Resources resources, DomainId? ruleId)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<RulesController>(x => nameof(x.GetEvents), values));
+        AddSelfLink(ApiUrls.Rules.GetEvents(app));
 
         if (resources.CanDeleteRuleEvents)
         {
             if (ruleId != null)
             {
-                var routeValues = new { values.app, id = ruleId };
-
                 AddDeleteLink("cancel",
-                    resources.Url<RulesController>(x => nameof(x.DeleteRuleEvents), routeValues));
+                    ApiUrls.Rules.DeleteRuleEvents(app, ruleId.Value));
             }
             else
             {
                 AddDeleteLink("cancel",
-                    resources.Url<RulesController>(x => nameof(x.DeleteEvents), values));
+                    ApiUrls.Rules.DeleteEvents(app));
             }
         }
 

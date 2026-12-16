@@ -28,9 +28,7 @@ public class TemplateDetailsDto : Resource
 
     private TemplateDetailsDto CreateLinks(string name, Resources resources)
     {
-        var values = new { name };
-
-        AddSelfLink(resources.Url<TemplatesController>(c => nameof(c.GetTemplate), values));
+        AddSelfLink(ApiUrls.Templates.GetTemplate(name));
 
         return this;
     }

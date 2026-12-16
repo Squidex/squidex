@@ -43,14 +43,14 @@ public sealed class WorkflowsDto : Resource
 
     private WorkflowsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppWorkflowsController>(x => nameof(x.GetWorkflows), values));
+        AddSelfLink(ApiUrls.AppWorkflows.GetWorkflows(app));
 
         if (resources.CanCreateWorkflow)
         {
             AddPostLink("create",
-                resources.Url<AppWorkflowsController>(x => nameof(x.PostWorkflow), values));
+                ApiUrls.AppWorkflows.PostWorkflow(app));
         }
 
         return this;

@@ -35,14 +35,14 @@ public sealed class AppLanguagesDto : Resource
 
     private AppLanguagesDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppLanguagesController>(x => nameof(x.GetLanguages), values));
+        AddSelfLink(ApiUrls.AppLanguages.GetLanguages(app));
 
         if (resources.CanCreateLanguage)
         {
             AddPostLink("create",
-                resources.Url<AppLanguagesController>(x => nameof(x.PostLanguage), values));
+                ApiUrls.AppLanguages.PostLanguage(app));
         }
 
         return this;

@@ -36,26 +36,24 @@ public sealed class AssetsDto : Resource
 
     private AssetsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AssetsController>(x => nameof(x.GetAssets), values));
+        AddSelfLink(ApiUrls.Assets.GetAssets(app));
 
         if (resources.CanCreateAsset)
         {
             AddPostLink("create",
-                resources.Url<AssetsController>(x => nameof(x.PostAsset), values));
+                ApiUrls.Assets.PostAsset(app));
         }
 
         if (resources.CanUpdateAsset)
         {
-            var tagValue = new { values.app, name = "tag" };
-
             AddPutLink("tags/rename",
-                resources.Url<AssetsController>(x => nameof(x.PutTag), tagValue));
+                ApiUrls.Assets.PutTag(app, "tag"));
         }
 
         AddGetLink("tags",
-            resources.Url<AssetsController>(x => nameof(x.GetTags), values));
+            ApiUrls.Assets.GetTags(app));
 
         return this;
     }

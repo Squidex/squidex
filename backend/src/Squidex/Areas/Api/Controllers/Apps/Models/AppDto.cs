@@ -6,13 +6,6 @@
 // ==========================================================================
 
 using NodaTime;
-using Squidex.Areas.Api.Controllers.Assets;
-using Squidex.Areas.Api.Controllers.Jobs;
-using Squidex.Areas.Api.Controllers.Ping;
-using Squidex.Areas.Api.Controllers.Plans;
-using Squidex.Areas.Api.Controllers.Rules;
-using Squidex.Areas.Api.Controllers.Schemas;
-using Squidex.Areas.Api.Controllers.ScriptLogs;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Json.Objects;
@@ -141,145 +134,143 @@ public sealed class AppDto : Resource
 
     private AppDto CreateLinks(App app, Resources resources, PermissionSet permissions, bool isContributor)
     {
-        var values = new { app = Name };
-
         AddGetLink("ping",
-            resources.Url<PingController>(x => nameof(x.GetAppPing), values));
+            ApiUrls.Ping.GetAppPing(Name));
 
         if (app.Image != null)
         {
             AddGetLink("image",
-                resources.Url<AppImageController>(x => nameof(x.GetImage), values));
+                ApiUrls.AppImage.GetImage(Name));
         }
 
         if (isContributor)
         {
             AddDeleteLink("leave",
-                resources.Url<AppContributorsController>(x => nameof(x.DeleteMyself), values));
+                ApiUrls.AppContributors.DeleteMyself(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppDelete, Name, additional: permissions))
         {
             AddDeleteLink("delete",
-                resources.Url<AppsController>(x => nameof(x.DeleteApp), values));
+                ApiUrls.Apps.DeleteApp(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppTransfer, Name, additional: permissions))
         {
             AddPutLink("transfer",
-                resources.Url<AppsController>(x => nameof(x.PutAppTeam), values));
+                ApiUrls.Apps.PutAppTeam(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppUpdate, Name, additional: permissions))
         {
             AddPutLink("update",
-                resources.Url<AppsController>(x => nameof(x.PutApp), values));
+                ApiUrls.Apps.PutApp(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppAssetsRead, Name, additional: permissions))
         {
             AddGetLink("assets",
-                resources.Url<AssetsController>(x => nameof(x.GetAssets), values));
+                ApiUrls.Assets.GetAssets(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppJobsRead, Name, additional: permissions))
         {
             AddGetLink("jobs",
-                resources.Url<JobsController>(x => nameof(x.GetJobs), values));
+                ApiUrls.Jobs.GetJobs(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppScriptLogsRead, Name, additional: permissions))
         {
             AddGetLink("script-logs",
-                resources.Url<ScriptLogsController>(x => nameof(x.GetScriptLogs), values));
+                ApiUrls.ScriptLogs.GetScriptLogs(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppClientsRead, Name, additional: permissions))
         {
             AddGetLink("clients",
-                resources.Url<AppClientsController>(x => nameof(x.GetClients), values));
+                ApiUrls.AppClients.GetClients(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppContributorsRead, Name, additional: permissions))
         {
             AddGetLink("contributors",
-                resources.Url<AppContributorsController>(x => nameof(x.GetContributors), values));
+                ApiUrls.AppContributors.GetContributors(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppLanguagesRead, Name, additional: permissions))
         {
             AddGetLink("languages",
-                resources.Url<AppLanguagesController>(x => nameof(x.GetLanguages), values));
+                ApiUrls.AppLanguages.GetLanguages(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppPartitionsRead, Name, additional: permissions))
         {
             AddGetLink("partitions",
-                resources.Url<AppPartitionsController>(x => nameof(x.GetPartitions), values));
+                ApiUrls.AppPartitions.GetPartitions(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppPlansRead, Name, additional: permissions))
         {
             AddGetLink("plans",
-                resources.Url<AppPlansController>(x => nameof(x.GetPlans), values));
+                ApiUrls.AppPlans.GetPlans(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppRolesRead, Name, additional: permissions))
         {
             AddGetLink("roles",
-                resources.Url<AppRolesController>(x => nameof(x.GetRoles), values));
+                ApiUrls.AppRoles.GetRoles(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppRulesRead, Name, additional: permissions))
         {
             AddGetLink("rules",
-                resources.Url<RulesController>(x => nameof(x.GetRules), values));
+                ApiUrls.Rules.GetRules(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppSchemasRead, Name, additional: permissions))
         {
             AddGetLink("schemas",
-                resources.Url<SchemasController>(x => nameof(x.GetSchemas), values));
+                ApiUrls.Schemas.GetSchemas(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppWorkflowsRead, Name, additional: permissions))
         {
             AddGetLink("workflows",
-                resources.Url<AppWorkflowsController>(x => nameof(x.GetWorkflows), values));
+                ApiUrls.AppWorkflows.GetWorkflows(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppSchemasCreate, Name, additional: permissions))
         {
             AddPostLink("schemas/create",
-                resources.Url<SchemasController>(x => nameof(x.PostSchema), values));
+                ApiUrls.Schemas.PostSchema(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppAssetsCreate, Name, additional: permissions))
         {
             AddPostLink("assets/create",
-                resources.Url<SchemasController>(x => nameof(x.PostSchema), values));
+                ApiUrls.Schemas.PostSchema(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppImageUpload, Name, additional: permissions))
         {
             AddPostLink("image/upload",
-                resources.Url<AppsController>(x => nameof(x.UploadImage), values));
+                ApiUrls.Apps.UploadImage(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppImageDelete, Name, additional: permissions))
         {
             AddDeleteLink("image/delete",
-                resources.Url<AppsController>(x => nameof(x.DeleteImage), values));
+                ApiUrls.Apps.DeleteImage(Name));
         }
 
         if (resources.IsAllowed(PermissionIds.AppAssetsScriptsUpdate, Name, additional: permissions))
         {
             AddDeleteLink("assets/scripts",
-                resources.Url<AppAssetsController>(x => nameof(x.GetAssetScripts), values));
+                ApiUrls.AppAssets.GetAssetScripts(Name));
         }
 
         AddGetLink("settings",
-            resources.Url<AppSettingsController>(x => nameof(x.GetSettings), values));
+            ApiUrls.AppSettings.GetSettings(Name));
 
         return this;
     }

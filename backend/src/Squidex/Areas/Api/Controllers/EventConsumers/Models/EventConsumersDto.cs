@@ -29,7 +29,7 @@ public sealed class EventConsumersDto : Resource
 
     private EventConsumersDto CreateLinks(Resources resources)
     {
-        AddSelfLink(resources.Url<EventConsumersController>(c => nameof(c.GetEventConsumers)));
+        AddSelfLink(ApiUrls.EventConsumers.GetEventConsumers());
 
         return this;
     }

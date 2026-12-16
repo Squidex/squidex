@@ -54,20 +54,18 @@ public sealed class AppLanguageDto : Resource
 
     public AppLanguageDto CreateLinks(Resources resources, App app)
     {
-        var values = new { app = resources.App, language = Iso2Code };
-
         if (!IsMaster)
         {
             if (resources.CanUpdateLanguage)
             {
                 AddPutLink("update",
-                    resources.Url<AppLanguagesController>(x => nameof(x.PutLanguage), values));
+                    ApiUrls.AppLanguages.PutLanguage(app.Name, Iso2Code));
             }
 
             if (resources.CanDeleteLanguage && app.Languages.Values.Count > 1)
             {
                 AddDeleteLink("delete",
-                    resources.Url<AppLanguagesController>(x => nameof(x.DeleteLanguage), values));
+                    ApiUrls.AppLanguages.DeleteLanguage(app.Name, Iso2Code));
             }
         }
 

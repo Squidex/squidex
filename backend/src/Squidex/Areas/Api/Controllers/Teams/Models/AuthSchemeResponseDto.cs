@@ -50,9 +50,9 @@ public class AuthSchemeResponseDto : Resource
 
     private AuthSchemeResponseDto CreateLinks(Resources resources)
     {
-        var values = new { team = resources.Team };
+        var team = resources.Team;
 
-        AddSelfLink(resources.Url<TeamsController>(x => nameof(x.GetTeamAuth), values));
+        AddSelfLink(ApiUrls.Teams.GetTeamAuth(team));
 
         if (!resources.CanChangeTeamAuth)
         {
@@ -60,12 +60,12 @@ public class AuthSchemeResponseDto : Resource
         }
 
         AddPutLink("update",
-            resources.Url<TeamsController>(x => nameof(x.PutTeamAuth), values));
+            ApiUrls.Teams.PutTeamAuth(team));
 
         if (Scheme != null && !IsVerified)
         {
             AddPostLink("verify",
-                resources.Url<TeamsController>(x => nameof(x.PostTeamAuthVerify), values));
+                ApiUrls.Teams.PostTeamAuthVerify(team));
         }
 
         return this;

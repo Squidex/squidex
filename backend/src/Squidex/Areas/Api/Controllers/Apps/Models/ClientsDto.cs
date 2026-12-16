@@ -32,14 +32,14 @@ public sealed class ClientsDto : Resource
 
     private ClientsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppClientsController>(x => nameof(x.GetClients), values));
+        AddSelfLink(ApiUrls.AppClients.GetClients(app));
 
         if (resources.CanCreateClient)
         {
             AddPostLink("create",
-                resources.Url<AppClientsController>(x => nameof(x.PostClient), values));
+                ApiUrls.AppClients.PostClient(app));
         }
 
         return this;

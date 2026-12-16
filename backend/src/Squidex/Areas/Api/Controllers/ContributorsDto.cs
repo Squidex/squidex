@@ -6,8 +6,6 @@
 // ==========================================================================
 
 using System.Text.Json.Serialization;
-using Squidex.Areas.Api.Controllers.Apps;
-using Squidex.Areas.Api.Controllers.Teams;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Teams;
 using Squidex.Domain.Apps.Entities.Billing;
@@ -91,14 +89,14 @@ public sealed class ContributorsDto : Resource
 
     private ContributorsDto CreateAppLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppContributorsController>(x => nameof(x.GetContributors), values));
+        AddSelfLink(ApiUrls.AppContributors.GetContributors(app));
 
         if (resources.CanAssignContributor && (MaxContributors < 0 || Items.Length < MaxContributors))
         {
             AddPostLink("create",
-                resources.Url<AppContributorsController>(x => nameof(x.PostContributor), values));
+                ApiUrls.AppContributors.PostContributor(app));
         }
 
         return this;
@@ -106,14 +104,14 @@ public sealed class ContributorsDto : Resource
 
     private ContributorsDto CreateTeamLinks(Resources resources)
     {
-        var values = new { team = resources.Team };
+        var team = resources.Team;
 
-        AddSelfLink(resources.Url<TeamContributorsController>(x => nameof(x.GetContributors), values));
+        AddSelfLink(ApiUrls.TeamContributors.GetContributors(team));
 
         if (resources.CanAssignTeamContributor)
         {
             AddPostLink("create",
-                resources.Url<TeamContributorsController>(x => nameof(x.PostContributor), values));
+                ApiUrls.TeamContributors.PostContributor(team));
         }
 
         return this;

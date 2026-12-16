@@ -30,14 +30,14 @@ public sealed class BackupJobsDto : Resource
 
     private BackupJobsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<BackupsController>(x => nameof(x.GetBackups), values));
+        AddSelfLink(ApiUrls.Backups.GetBackups(app));
 
         if (resources.CanCreateBackup)
         {
             AddPostLink("create",
-                resources.Url<BackupsController>(x => nameof(x.PostBackup), values));
+                ApiUrls.Backups.PostBackup(app));
         }
 
         return this;

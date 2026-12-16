@@ -42,7 +42,7 @@ public sealed class AppsDto : Resource
 
     private AppsDto CreateLinks(Resources resources)
     {
-        AddSelfLink(resources.Url<AppsController>(c => nameof(c.GetAppsV2)));
+        AddSelfLink(ApiUrls.Apps.GetAppsV2());
 
         return this;
     }

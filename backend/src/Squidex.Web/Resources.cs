@@ -178,19 +178,6 @@ public sealed class Resources(ApiController controller)
 
     public ApiController Controller { get; } = controller;
 
-    public string Url<T>(Func<T?, string> action, object? values = null) where T : ApiController
-    {
-        var url = Controller.Url(action, values);
-
-        var basePath = Controller.HttpContext.Request.PathBase;
-        if (url.StartsWith(Controller.HttpContext.Request.PathBase, StringComparison.OrdinalIgnoreCase))
-        {
-            url = url[basePath.Value!.Length..];
-        }
-
-        return url;
-    }
-
     public bool IsUser(string userId)
     {
         var subject = Controller.User.OpenIdSubject();

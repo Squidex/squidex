@@ -5,8 +5,6 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
-using Squidex.Areas.Api.Controllers.Apps;
-using Squidex.Areas.Api.Controllers.Teams;
 using Squidex.Infrastructure.Translations;
 using Squidex.Shared.Identity;
 using Squidex.Shared.Users;
@@ -69,18 +67,14 @@ public sealed class ContributorDto : Resource
 
         if (resources.CanAssignContributor)
         {
-            var values = new { app };
-
             AddPostLink("update",
-                resources.Url<AppContributorsController>(x => nameof(x.PostContributor), values));
+                ApiUrls.AppContributors.PostContributor(app));
         }
 
         if (resources.CanRevokeContributor)
         {
-            var values = new { app, id = ContributorId };
-
             AddDeleteLink("delete",
-                resources.Url<AppContributorsController>(x => nameof(x.DeleteContributor), values));
+                ApiUrls.AppContributors.DeleteContributor(app, ContributorId));
         }
 
         return this;
@@ -97,18 +91,14 @@ public sealed class ContributorDto : Resource
 
         if (resources.CanAssignTeamContributor)
         {
-            var values = new { team };
-
             AddPostLink("update",
-                resources.Url<TeamContributorsController>(x => nameof(x.PostContributor), values));
+                ApiUrls.TeamContributors.PostContributor(team));
         }
 
         if (resources.CanRevokeTeamContributor)
         {
-            var values = new { team, id = ContributorId };
-
             AddDeleteLink("delete",
-                resources.Url<TeamContributorsController>(x => nameof(x.DeleteContributor), values));
+                ApiUrls.TeamContributors.DeleteContributor(team, ContributorId));
         }
 
         return this;

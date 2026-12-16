@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using NodaTime;
-using Squidex.Areas.Api.Controllers.Plans;
 using Squidex.Domain.Apps.Core.Teams;
 using Squidex.Domain.Apps.Entities.Teams;
 using Squidex.Infrastructure;
@@ -65,42 +64,42 @@ public sealed class TeamDto : Resource
 
     private TeamDto CreateLinks(Team team, Resources resources, PermissionSet permissions, bool isContributor)
     {
-        var values = new { team = Id.ToString() };
+        var teamId = Id.ToString();
 
         if (isContributor)
         {
             AddDeleteLink("leave",
-                resources.Url<TeamContributorsController>(x => nameof(x.DeleteMyself), values));
+                ApiUrls.TeamContributors.DeleteMyself(teamId));
         }
 
-        if (resources.IsAllowed(PermissionIds.TeamUpdate, team: values.team, additional: permissions))
+        if (resources.IsAllowed(PermissionIds.TeamUpdate, team: teamId, additional: permissions))
         {
             AddPutLink("update",
-                resources.Url<TeamsController>(x => nameof(x.PutTeam), values));
+                ApiUrls.Teams.PutTeam(teamId));
         }
 
-        if (resources.IsAllowed(PermissionIds.TeamContributorsRead, team: values.team, additional: permissions))
+        if (resources.IsAllowed(PermissionIds.TeamContributorsRead, team: teamId, additional: permissions))
         {
             AddGetLink("contributors",
-                resources.Url<TeamContributorsController>(x => nameof(x.GetContributors), values));
+                ApiUrls.TeamContributors.GetContributors(teamId));
         }
 
-        if (resources.IsAllowed(PermissionIds.TeamPlansRead, team: values.team, additional: permissions))
+        if (resources.IsAllowed(PermissionIds.TeamPlansRead, team: teamId, additional: permissions))
         {
             AddGetLink("plans",
-                resources.Url<TeamPlansController>(x => nameof(x.GetTeamPlans), values));
+                ApiUrls.TeamPlans.GetTeamPlans(teamId));
         }
 
-        if (resources.IsAllowed(PermissionIds.TeamAuthRead, team: values.team, additional: permissions))
+        if (resources.IsAllowed(PermissionIds.TeamAuthRead, team: teamId, additional: permissions))
         {
             AddGetLink("auth",
-                resources.Url<TeamsController>(x => nameof(x.GetTeamAuth), values));
+                ApiUrls.Teams.GetTeamAuth(teamId));
         }
 
-        if (resources.IsAllowed(PermissionIds.TeamDelete, team: values.team, additional: permissions))
+        if (resources.IsAllowed(PermissionIds.TeamDelete, team: teamId, additional: permissions))
         {
             AddDeleteLink("delete",
-                resources.Url<TeamsController>(x => nameof(x.DeleteTeam), values));
+                ApiUrls.Teams.DeleteTeam(teamId));
         }
 
         return this;

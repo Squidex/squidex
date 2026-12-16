@@ -44,18 +44,18 @@ public sealed class AppPartitionDto : Resource
 
     private AppPartitionDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, partition = Key };
+        var app = resources.App;
 
         if (resources.CanUpdatePartitions)
         {
             AddPutLink("update",
-                resources.Url<AppPartitionsController>(x => nameof(x.PutPartition), values));
+                ApiUrls.AppPartitions.PutPartition(app, Key));
         }
 
         if (resources.CanDeletePartition)
         {
             AddDeleteLink("delete",
-                resources.Url<AppPartitionsController>(x => nameof(x.DeletePartition), values));
+                ApiUrls.AppPartitions.DeletePartition(app, Key));
         }
 
         return this;

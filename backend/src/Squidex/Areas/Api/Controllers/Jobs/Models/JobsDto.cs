@@ -5,7 +5,6 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
-using Squidex.Areas.Api.Controllers.Backups;
 using Squidex.Domain.Apps.Entities.Jobs;
 using Squidex.Web;
 
@@ -30,20 +29,20 @@ public sealed class JobsDto : Resource
 
     private JobsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<JobsController>(x => nameof(x.GetJobs), values));
+        AddSelfLink(ApiUrls.Jobs.GetJobs(app));
 
         if (resources.CanCreateBackup)
         {
             AddPostLink("create/backups",
-                resources.Url<BackupsController>(x => nameof(x.PostBackup), values));
+                ApiUrls.Backups.PostBackup(app));
         }
 
         if (resources.CanRebuildTextIndex)
         {
             AddPostLink("create/text-index",
-                resources.Url<JobsController>(x => nameof(x.PostTextIndexRebuild), values));
+                ApiUrls.Jobs.PostTextIndexRebuild(app));
         }
 
         return this;

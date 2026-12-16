@@ -42,14 +42,14 @@ public sealed class AssetFoldersDto : Resource
 
     private AssetFoldersDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AssetFoldersController>(x => nameof(x.GetAssetFolders), values));
+        AddSelfLink(ApiUrls.AssetFolders.GetAssetFolders(app));
 
         if (resources.CanUpdateAsset)
         {
             AddPostLink("create",
-                resources.Url<AssetFoldersController>(x => nameof(x.PostAssetFolder), values));
+                ApiUrls.AssetFolders.PostAssetFolder(app));
         }
 
         return this;

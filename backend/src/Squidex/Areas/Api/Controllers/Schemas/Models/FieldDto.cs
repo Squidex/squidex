@@ -106,55 +106,53 @@ public sealed class FieldDto : Resource
 
         if (allowUpdate)
         {
-            var values = new { app = resources.App, schema, id = FieldId };
+            var app = resources.App;
 
             AddPutLink("update",
-                resources.Url<SchemaFieldsController>(x => nameof(x.PutField), values));
+                ApiUrls.SchemaFields.PutField(app, schema, FieldId));
 
             if (IsHidden)
             {
                 AddPutLink("show",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.ShowField), values));
+                    ApiUrls.SchemaFields.ShowField(app, schema, FieldId));
             }
             else
             {
                 AddPutLink("hide",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.HideField), values));
+                    ApiUrls.SchemaFields.HideField(app, schema, FieldId));
             }
 
             if (IsDisabled)
             {
                 AddPutLink("enable",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.EnableField), values));
+                    ApiUrls.SchemaFields.EnableField(app, schema, FieldId));
             }
             else
             {
                 AddPutLink("disable",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.DisableField), values));
+                    ApiUrls.SchemaFields.DisableField(app, schema, FieldId));
             }
 
             if (Nested != null)
             {
-                var parentValues = new { values.app, values.schema, parentId = FieldId };
-
                 AddPostLink("fields/add",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.PostNestedField), parentValues));
+                    ApiUrls.SchemaFields.PostNestedField(app, schema, FieldId));
 
                 if (Nested.Count > 0)
                 {
                     AddPutLink("fields/order",
-                        resources.Url<SchemaFieldsController>(x => nameof(x.PutNestedFieldOrdering), parentValues));
+                        ApiUrls.SchemaFields.PutNestedFieldOrdering(app, schema, FieldId));
                 }
             }
 
             if (!IsLocked)
             {
                 AddPutLink("lock",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.LockField), values));
+                    ApiUrls.SchemaFields.LockField(app, schema, FieldId));
             }
 
             AddDeleteLink("delete",
-                resources.Url<SchemaFieldsController>(x => nameof(x.DeleteField), values));
+                ApiUrls.SchemaFields.DeleteField(app, schema, FieldId));
         }
 
         if (Nested != null)

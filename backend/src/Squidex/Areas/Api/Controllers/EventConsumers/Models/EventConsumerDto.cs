@@ -56,23 +56,21 @@ public sealed class EventConsumerDto : Resource
     {
         if (resources.CanManageEvents)
         {
-            var values = new { consumerName = Name };
-
             if (!IsResetting)
             {
                 AddPutLink("reset",
-                    resources.Url<EventConsumersController>(x => nameof(x.ResetEventConsumer), values));
+                    ApiUrls.EventConsumers.ResetEventConsumer(Name));
             }
 
             if (IsStopped)
             {
                 AddPutLink("start",
-                    resources.Url<EventConsumersController>(x => nameof(x.StartEventConsumer), values));
+                    ApiUrls.EventConsumers.StartEventConsumer(Name));
             }
             else
             {
                 AddPutLink("stop",
-                    resources.Url<EventConsumersController>(x => nameof(x.StopEventConsumer), values));
+                    ApiUrls.EventConsumers.StopEventConsumer(Name));
             }
         }
 

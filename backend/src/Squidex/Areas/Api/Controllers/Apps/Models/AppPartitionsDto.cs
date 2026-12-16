@@ -29,14 +29,14 @@ public sealed class AppPartitionsDto : Resource
 
     private AppPartitionsDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppPartitionsController>(x => nameof(x.GetPartitions), values));
+        AddSelfLink(ApiUrls.AppPartitions.GetPartitions(app));
 
         if (resources.CanCreatePartition)
         {
             AddPostLink("create",
-                resources.Url<AppPartitionsController>(x => nameof(x.PostPartition), values));
+                ApiUrls.AppPartitions.PostPartition(app));
         }
 
         return this;

@@ -29,14 +29,14 @@ public sealed class SchemasDto : Resource
 
     private SchemasDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<SchemasController>(x => nameof(x.GetSchemas), values));
+        AddSelfLink(ApiUrls.Schemas.GetSchemas(app));
 
         if (resources.CanCreateSchema)
         {
             AddPostLink("create",
-                resources.Url<SchemasController>(x => nameof(x.PostSchema), values));
+                ApiUrls.Schemas.PostSchema(app));
         }
 
         return this;

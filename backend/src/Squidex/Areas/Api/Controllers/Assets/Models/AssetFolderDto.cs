@@ -43,21 +43,21 @@ public sealed class AssetFolderDto : Resource
 
     private AssetFolderDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, id = Id };
+        var app = resources.App;
 
         if (resources.CanUpdateAsset)
         {
             AddPutLink("update",
-                resources.Url<AssetFoldersController>(x => nameof(x.PutAssetFolder), values));
+                ApiUrls.AssetFolders.PutAssetFolder(app, Id));
 
             AddPutLink("move",
-                resources.Url<AssetFoldersController>(x => nameof(x.PutAssetFolderParent), values));
+                ApiUrls.AssetFolders.PutAssetFolderParent(app, Id));
         }
 
         if (resources.CanUpdateAsset)
         {
             AddDeleteLink("delete",
-                resources.Url<AssetFoldersController>(x => nameof(x.DeleteAssetFolder), values));
+                ApiUrls.AssetFolders.DeleteAssetFolder(app, Id));
         }
 
         return this;
