@@ -78,12 +78,13 @@
                                                 <span class="truncate">{{ dimension.key }}</span>
                                             </div>
 
-                                            <div class="col">
+                                            <div class="col overflow-hidden">
                                                 @if (dimension.isLanguage) {
                                                     <span class="truncate text-muted">{{ "appPartitions.languageDimension" | sqxTranslate }}</span>
                                                 } @else {
-                                                    <span class="truncate">{{ dimension.name }}</span>
-                                                    <span class="truncate text-muted">{{ valuesSummary(dimension) }}</span>
+                                                    <span class="truncate">
+                                                        {{ dimension.name }} <span class="text-muted">{{ valuesSummary(dimension) }}</span>
+                                                    </span>
                                                 }
                                             </div>
 

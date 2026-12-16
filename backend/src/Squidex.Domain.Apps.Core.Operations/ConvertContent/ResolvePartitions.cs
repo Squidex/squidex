@@ -28,7 +28,7 @@ public sealed class ResolvePartitions(PartitionResolver partitionResolver, Parti
             return source;
         }
 
-        var key = partitioning.FindKey(requested, source.Where(x => x.Value != JsonValue.Null).Select(x => x.Key));
+        var key = partitioning.FindKey(requested, source);
         var value = key != null ? source[key] : JsonValue.Null;
 
         // The resolved value has the shape of an invariant field. The source is reused to avoid allocations.

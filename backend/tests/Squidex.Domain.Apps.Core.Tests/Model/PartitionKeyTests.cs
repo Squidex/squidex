@@ -46,6 +46,16 @@ public class PartitionKeyTests
         Assert.Equal("market=ch", sut.ToString());
     }
 
+    [Theory]
+    [InlineData("", "ch")]
+    [InlineData("mar;ket", "ch")]
+    [InlineData("mar=ket", "ch")]
+    [InlineData("market", "ch;language=de")]
+    public void Should_throw_exception_if_dimension_is_not_valid(string name, string value)
+    {
+        Assert.Throws<ArgumentException>(() => PartitionKey.Create([KeyValuePair.Create(name, value)]));
+    }
+
     [Fact]
     public void Should_be_wildcard_if_nothing_is_set()
     {
@@ -63,7 +73,7 @@ public class PartitionKeyTests
 
         Assert.Equal("*", sut.ToString());
         Assert.True(sut.IsWildcard);
-        Assert.True(sut.Dimensions.IsEmpty);
+        Assert.Empty(GetDimensions(sut));
     }
 
     [Fact]
@@ -96,7 +106,7 @@ public class PartitionKeyTests
     [Fact]
     public void Should_ignore_invalid_values_when_creating_from_values()
     {
-        var sut = PartitionKey.CreateFromValues(["*", "de", "=ch", "market=ch"]);
+        var sut = PartitionKey.CreateFromValues(["*", "de", "=ch", " =de", "market=ch; =de"]);
 
         Assert.Equal("market=ch", sut.ToString());
     }
@@ -116,8 +126,7 @@ public class PartitionKeyTests
 
         Assert.True(isValid);
         Assert.Equal("language=de;market=ch;product=pro", sut.ToString());
-        Assert.Equal(["language", "market", "product"], sut.Dimensions.ToArray().Select(x => x.Key).ToArray());
-        Assert.Equal(["de", "ch", "pro"], sut.Dimensions.ToArray().Select(x => x.Value).ToArray());
+        Assert.Equal([("language", "de"), ("market", "ch"), ("product", "pro")], GetDimensions(sut));
     }
 
     [Fact]
@@ -169,6 +178,9 @@ public class PartitionKeyTests
     [InlineData("=ch")]
     [InlineData("market=ch;market=de")]
     [InlineData("market=ch;Market=de")]
+    [InlineData("market=ch;language=de;market=de")]
+    [InlineData("market=ch;")]
+    [InlineData(";market=ch")]
     [InlineData("language=*")]
     [InlineData("language=*;market=ch")]
     public void Should_not_parse_invalid_key(string key)
@@ -197,5 +209,17 @@ public class PartitionKeyTests
 
         Assert.NotEqual(lhs, rhs);
         Assert.True(lhs != rhs);
+    }
+
+    private static List<(string Name, string Value)> GetDimensions(PartitionKey key)
+    {
+        var result = new List<(string Name, string Value)>();
+
+        foreach (var (name, value) in key)
+        {
+            result.Add((name.ToString(), value.ToString()));
+        }
+
+        return result;
     }
 }

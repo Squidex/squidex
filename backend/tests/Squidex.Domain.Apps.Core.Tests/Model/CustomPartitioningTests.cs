@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Collections;
 
@@ -178,7 +179,7 @@ public class CustomPartitioningTests
     {
         var sut = CreatePartitioning();
 
-        var actual = sut.FindKey(Requested(("market", "ch")), ["market=de", "language=de;market=ch", "en"]);
+        var actual = sut.FindKey(Requested(("market", "ch")), CreateData(["market=de", "language=de;market=ch", "en"]));
 
         Assert.Null(actual);
     }
@@ -197,7 +198,7 @@ public class CustomPartitioningTests
 
         var requested = Requested(Enumerable.Range(0, 20).Select(x => ($"d{x}", "v0")).ToArray());
 
-        Assert.Equal("d0=v5;d1=v2", sut.FindKey(requested, ["*", "d19=v0", "d0=v5;d1=v3", "d0=v5;d1=v2"]));
+        Assert.Equal("d0=v5;d1=v2", sut.FindKey(requested, CreateData(["*", "d19=v0", "d0=v5;d1=v3", "d0=v5;d1=v2"])));
     }
 
     [Fact]
@@ -228,13 +229,25 @@ public class CustomPartitioningTests
         var result = new List<string>();
 
         // Remove the best key every time to get all keys in the order of the priority.
-        while (sut.FindKey(requested, keys) is string key)
+        while (sut.FindKey(requested, CreateData(keys)) is string key)
         {
             result.Add(key);
             keys.Remove(key);
         }
 
         return result.ToArray();
+    }
+
+    private static ContentFieldData CreateData(IEnumerable<string> keys)
+    {
+        var result = new ContentFieldData();
+
+        foreach (var key in keys)
+        {
+            result.AddLocalized(key, "value");
+        }
+
+        return result;
     }
 
     private static PartitionKey Requested(params (string Key, string Value)[] values)

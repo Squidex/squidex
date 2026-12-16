@@ -33,7 +33,7 @@ public sealed class ResolveFromPreviousPartitioning(App app) : IContentFieldConv
 
     private ContentFieldData ResolveCustom(ContentFieldData source, CustomPartitioning partitioning)
     {
-        if (source.Keys.All(partitioning.Contains))
+        if (HasValidKeys(source, partitioning))
         {
             return source;
         }
@@ -86,6 +86,20 @@ public sealed class ResolveFromPreviousPartitioning(App app) : IContentFieldConv
         return result;
     }
 
+    private static bool HasValidKeys(ContentFieldData source, CustomPartitioning partitioning)
+    {
+        // The method is called for each field of each content, therefore we avoid allocations.
+        foreach (var (key, _) in source)
+        {
+            if (!partitioning.Contains(key))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private ContentFieldData ResolveLocalized(ContentFieldData source)
     {
         if (source.TryGetNonNull(languages.Master, out _))
@@ -116,20 +130,28 @@ public sealed class ResolveFromPreviousPartitioning(App app) : IContentFieldConv
     {
         language = string.Empty;
 
-        if (!PartitionKey.TryParse(key, out var partitionKey) || partitionKey.Dimensions.Length != 1)
+        if (!PartitionKey.TryParse(key, out var partitionKey))
         {
             return false;
         }
 
-        var (dimensionKey, value) = partitionKey.Dimensions[0];
-
-        if (!languages.Contains(value) || !IsLanguageDimension(dimensionKey))
+        var dimensions = partitionKey.GetEnumerator();
+        if (!dimensions.MoveNext())
         {
             return false;
         }
 
-        language = value;
-        return true;
+        var (dimensionKey, value) = dimensions.Current;
+
+        // The languages can only be restored if there is no other dimension.
+        if (dimensions.MoveNext())
+        {
+            return false;
+        }
+
+        language = value.ToString();
+
+        return languages.Contains(language) && IsLanguageDimension(dimensionKey.ToString());
     }
 
     private bool IsLanguageDimension(string key)

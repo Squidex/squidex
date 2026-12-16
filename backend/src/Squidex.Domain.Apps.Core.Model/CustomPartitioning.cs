@@ -5,14 +5,19 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Diagnostics.CodeAnalysis;
 using Squidex.Domain.Apps.Core.Apps;
+using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Infrastructure.Collections;
+using Squidex.Infrastructure.Json.Objects;
 
 namespace Squidex.Domain.Apps.Core;
 
 public sealed class CustomPartitioning : IFieldPartitioning
 {
     public const string ValuesName = "partitions";
+
+    private const int MaxStackRanks = 32;
 
     private static readonly string[] WildcardKeys = [PartitionKey.Wildcard.ToString()];
     private readonly Dictionary<string, string[]>[] dimensionsPriorities;
@@ -84,11 +89,11 @@ public sealed class CustomPartitioning : IFieldPartitioning
             return false;
         }
 
-        foreach (var (dimensionKey, value) in partitionKey.Dimensions)
+        foreach (var (dimensionKey, value) in partitionKey)
         {
             // The key must have the same casing as the dimension, so that each combination has exactly one key.
             var index = IndexOf(dimensionKey, StringComparison.Ordinal);
-            if (index < 0 || !dimensionsPriorities[index].ContainsKey(value))
+            if (index < 0 || !TryGetPriorities(index, value, out _))
             {
                 return false;
             }
@@ -102,46 +107,36 @@ public sealed class CustomPartitioning : IFieldPartitioning
         return Contains(key) ? key : null;
     }
 
-    public string? FindKey(PartitionKey requested, IEnumerable<string> keys)
+    public string? FindKey(PartitionKey requested, ContentFieldData source)
     {
-        var options = new string[dimensionsResolved.Length][];
+        var count = dimensionsResolved.Length;
 
-        Array.Fill(options, []);
-
-        foreach (var (dimensionKey, value) in requested.Dimensions)
-        {
-            // Unknown dimensions and values are ignored, because the request is the same for all fields.
-            var index = IndexOf(dimensionKey, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0 && dimensionsPriorities[index].TryGetValue(value, out var values))
-            {
-                options[index] = values;
-            }
-        }
+        // The method is called for each field of each content, therefore we avoid allocations.
+        var ranks = count <= MaxStackRanks ? stackalloc int[count] : new int[count];
 
         var resultKey = (string?)null;
-        var resultRanks = new int[options.Length];
-        var ranks = new int[options.Length];
+        var resultRanks = count <= MaxStackRanks ? stackalloc int[count] : new int[count];
 
         // Only the existing keys are compared, because the number of possible combinations grows exponentially.
-        foreach (var candidateKey in keys)
+        foreach (var (candidateKey, candidateValue) in source)
         {
-            if (!TryGetRanks(candidateKey, options, ranks))
+            if (candidateValue == JsonValue.Null || !TryGetRanks(candidateKey, requested, ranks))
             {
                 continue;
             }
 
             // The first dimension has the highest priority, therefore the ranks are compared lexicographically.
-            if (resultKey == null || ranks.AsSpan().SequenceCompareTo(resultRanks) < 0)
+            if (resultKey == null || ranks.SequenceCompareTo(resultRanks) < 0)
             {
                 resultKey = candidateKey;
-                ranks.CopyTo(resultRanks, 0);
+                ranks.CopyTo(resultRanks);
             }
         }
 
         return resultKey;
     }
 
-    private bool TryGetRanks(string candidateKey, string[][] options, int[] ranks)
+    private bool TryGetRanks(string candidateKey, PartitionKey requested, Span<int> ranks)
     {
         if (!PartitionKey.TryParse(candidateKey, out var partitionKey))
         {
@@ -149,12 +144,9 @@ public sealed class CustomPartitioning : IFieldPartitioning
         }
 
         // The requested value comes first, then its fallbacks and the wildcard last, where the dimension is omitted.
-        for (var i = 0; i < ranks.Length; i++)
-        {
-            ranks[i] = options[i].Length;
-        }
+        ranks.Fill(int.MaxValue);
 
-        foreach (var (dimensionKey, value) in partitionKey.Dimensions)
+        foreach (var (dimensionKey, value) in partitionKey)
         {
             var index = IndexOf(dimensionKey, StringComparison.Ordinal);
             if (index < 0)
@@ -162,7 +154,7 @@ public sealed class CustomPartitioning : IFieldPartitioning
                 return false;
             }
 
-            var rank = Array.IndexOf(options[index], value);
+            var rank = GetRank(index, value, requested);
             if (rank < 0)
             {
                 return false;
@@ -174,11 +166,43 @@ public sealed class CustomPartitioning : IFieldPartitioning
         return true;
     }
 
-    private int IndexOf(string dimensionKey, StringComparison comparison)
+    private int GetRank(int index, ReadOnlySpan<char> value, PartitionKey requested)
+    {
+        // Unknown dimensions and values are ignored, because the request is the same for all fields.
+        foreach (var (requestedKey, requestedValue) in requested)
+        {
+            if (!requestedKey.Equals(dimensionsResolved[index].Key, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!TryGetPriorities(index, requestedValue, out var priorities))
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < priorities.Length; i++)
+            {
+                if (value.SequenceEqual(priorities[i]))
+                {
+                    return i;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    private bool TryGetPriorities(int index, ReadOnlySpan<char> value, [MaybeNullWhen(false)] out string[] priorities)
+    {
+        return dimensionsPriorities[index].GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(value, out priorities);
+    }
+
+    private int IndexOf(ReadOnlySpan<char> dimensionKey, StringComparison comparison)
     {
         for (var i = 0; i < dimensionsResolved.Length; i++)
         {
-            if (string.Equals(dimensionsResolved[i].Key, dimensionKey, comparison))
+            if (dimensionKey.Equals(dimensionsResolved[i].Key, comparison))
             {
                 return i;
             }
