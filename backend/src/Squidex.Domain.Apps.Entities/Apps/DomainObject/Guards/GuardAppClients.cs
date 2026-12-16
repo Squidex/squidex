@@ -53,7 +53,7 @@ public static class GuardAppClients
     {
         Guard.NotNull(command);
 
-        GetClientOrThrow(app.Clients, command.Id);
+        var client = GetClientOrThrow(app.Clients, command.Id);
 
         Validate.It(e =>
         {
@@ -62,13 +62,19 @@ public static class GuardAppClients
                 e(Not.Defined("ClientId"), nameof(command.Id));
             }
         });
+
+        // The new secret is returned to the caller, who could then use the client with all of its permissions.
+        if (client != null)
+        {
+            GuardAppPermissions.MustNotExceedRole(command, app, client.Role);
+        }
     }
 
     public static void CanUpdate(UpdateClient command, App app)
     {
         Guard.NotNull(command);
 
-        GetClientOrThrow(app.Clients, command.Id);
+        var client = GetClientOrThrow(app.Clients, command.Id);
 
         Validate.It(e =>
         {
@@ -92,6 +98,15 @@ public static class GuardAppClients
                 e(Not.GreaterEqualsThan(nameof(command.ApiTrafficLimit), "0"), nameof(command.ApiTrafficLimit));
             }
         });
+
+        if (client == null || command.Role == null || command.Role == client.Role)
+        {
+            return;
+        }
+
+        // Otherwise users who can only manage clients could give a client more permissions than they have.
+        GuardAppPermissions.MustNotExceedRole(command, app, command.Role);
+        GuardAppPermissions.MustNotExceedRole(command, app, client.Role);
     }
 
     private static AppClient? GetClientOrThrow(AppClients clients, string id)

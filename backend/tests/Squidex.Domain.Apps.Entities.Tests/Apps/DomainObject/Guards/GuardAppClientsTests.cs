@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Security.Claims;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.Apps.Commands;
@@ -208,5 +209,101 @@ public class GuardAppClientsTests : GivenContext, IClassFixture<TranslationsFixt
         };
 
         GuardAppClients.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void UpdateClient_should_throw_exception_if_new_role_has_more_permissions_than_user()
+    {
+        var command = new UpdateClient { Id = "ios", Role = Role.Owner, User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Reader),
+        };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppClients.CanUpdate(command, App));
+    }
+
+    [Fact]
+    public void UpdateClient_should_throw_exception_if_old_role_has_more_permissions_than_user()
+    {
+        var command = new UpdateClient { Id = "ios", Role = Role.Reader, User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Owner),
+        };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppClients.CanUpdate(command, App));
+    }
+
+    [Fact]
+    public void UpdateClient_should_not_throw_exception_if_roles_do_not_exceed_permissions_of_user()
+    {
+        var command = new UpdateClient { Id = "ios", Role = Role.Reader, User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Reader),
+        };
+
+        GuardAppClients.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void UpdateClient_should_not_throw_exception_if_only_name_of_more_powerful_client_changes()
+    {
+        var command = new UpdateClient { Id = "ios", Name = "iOS", User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Owner),
+        };
+
+        GuardAppClients.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void UpdateClient_should_not_throw_exception_if_user_is_owner()
+    {
+        var command = new UpdateClient { Id = "ios", Role = Role.Owner, User = Mocks.FrontendUser(permissions: "squidex.apps.my-app.*") };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Reader),
+        };
+
+        GuardAppClients.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void CanRegenerateSecret_should_throw_exception_if_client_has_more_permissions_than_user()
+    {
+        var command = new RegenerateClientSecret { Id = "ios", User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Owner),
+        };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppClients.CanRegenerateSecret(command, App));
+    }
+
+    [Fact]
+    public void CanRegenerateSecret_should_not_throw_exception_if_client_does_not_exceed_permissions_of_user()
+    {
+        var command = new RegenerateClientSecret { Id = "ios", User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Reader),
+        };
+
+        GuardAppClients.CanRegenerateSecret(command, App);
+    }
+
+    private static ClaimsPrincipal ClientsManager()
+    {
+        return Mocks.FrontendUser(permissions: ["squidex.apps.my-app.clients", "squidex.apps.my-app.contents.*.read", "squidex.apps.my-app.assets.read"]);
     }
 }

@@ -89,6 +89,10 @@ public static class GuardAppRoles
                 e(Not.Defined(nameof(command.Permissions)), nameof(command.Permissions));
             }
         });
+
+        // Otherwise users who can only manage roles could give their own role all permissions.
+        GuardAppPermissions.MustNotExceedPermissions(command, app, command.Permissions);
+        GuardAppPermissions.MustNotExceedRole(command, app, command.Name);
     }
 
     private static void CheckRoleExists(Roles roles, string name)

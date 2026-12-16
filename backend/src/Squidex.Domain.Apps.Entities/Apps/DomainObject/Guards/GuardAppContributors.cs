@@ -11,7 +11,6 @@ using Squidex.Domain.Apps.Entities.Billing;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Translations;
 using Squidex.Infrastructure.Validation;
-using Squidex.Shared.Identity;
 using Squidex.Shared.Users;
 
 namespace Squidex.Domain.Apps.Entities.Apps.DomainObject.Guards;
@@ -65,11 +64,11 @@ public static class GuardAppContributors
         }
 
         // Otherwise users who can only manage contributors could make anybody an owner.
-        MustNotExceedPermissions(command, app, command.Role);
+        GuardAppPermissions.MustNotExceedRole(command, app, command.Role);
 
         if (contributors.TryGetValue(command.ContributorId, out var roleOld))
         {
-            MustNotExceedPermissions(command, app, roleOld);
+            GuardAppPermissions.MustNotExceedRole(command, app, roleOld);
         }
     }
 
@@ -105,28 +104,6 @@ public static class GuardAppContributors
             return;
         }
 
-        MustNotExceedPermissions(command, app, contributors[command.ContributorId]);
-    }
-
-    private static void MustNotExceedPermissions(AppCommand command, App app, string roleName)
-    {
-        // Internal commands do not have a user.
-        if (command.User == null)
-        {
-            return;
-        }
-
-        // Unknown roles do not grant any permissions.
-        if (!app.TryGetRole(roleName, false, out var role))
-        {
-            return;
-        }
-
-        var permissions = command.User.Claims.Permissions();
-
-        if (!role.Permissions.All(permissions.Allows))
-        {
-            throw new DomainForbiddenException(T.Get("common.errorNoPermission"));
-        }
+        GuardAppPermissions.MustNotExceedRole(command, app, contributors[command.ContributorId]);
     }
 }
