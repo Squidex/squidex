@@ -39,7 +39,8 @@ public class CachingContentQueryServiceTests : GivenContext
 
     private readonly IContentQueryService inner = A.Fake<IContentQueryService>();
     private readonly IContentEnricher contentEnricher = A.Fake<IContentEnricher>();
-    private readonly IDistributedCache distributedCache = A.Fake<IDistributedCache>(x => x.Wrapping(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()))));
+    private readonly IDistributedCache distributedStore = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+    private readonly IDistributedCache distributedCache;
     private readonly IOptions<ContentQueryCacheOptions> options = Options.Create(new ContentQueryCacheOptions { CacheDuration = TimeSpan.FromMinutes(1) });
     private readonly ICacheGenerations generations = A.Fake<ICacheGenerations>();
     private readonly CachingContentQueryService sut;
@@ -48,6 +49,8 @@ public class CachingContentQueryServiceTests : GivenContext
 
     public CachingContentQueryServiceTests()
     {
+        distributedCache = A.Fake<IDistributedCache>(x => x.Wrapping(distributedStore));
+
         content = CreateContent();
 
         A.CallTo(() => inner.GetSchemaOrThrowAsync(A<Context>._, SchemaId.Name, A<CancellationToken>._))
@@ -441,8 +444,15 @@ public class CachingContentQueryServiceTests : GivenContext
         // The hybrid cache writes to the distributed cache in the background.
         for (var i = 0; i < 500; i++)
         {
-            var numWrites = Fake.GetCalls(distributedCache).Count(x => x.Method.Name.StartsWith("Set", StringComparison.Ordinal) && x.Arguments.Get<string>(0)!.StartsWith(prefix, StringComparison.Ordinal));
-            if (numWrites >= count)
+            var keysWritten = Fake.GetCalls(distributedCache)
+                .Where(x => x.Method.Name.StartsWith("Set", StringComparison.Ordinal))
+                .Select(x => x.Arguments.Get<string>(0)!)
+                .Where(x => x.StartsWith(prefix, StringComparison.Ordinal))
+                .ToList();
+
+            // The calls are recorded before they are forwarded, therefore also check whether the entries have been stored.
+            var keysStored = keysWritten.Count(x => distributedStore.Get(x) != null);
+            if (keysStored >= count)
             {
                 return;
             }

@@ -7,6 +7,7 @@
 
 using Microsoft.Extensions.Options;
 using Squidex.AI.Implementation.OpenAI;
+using Squidex.Areas.Api.Controllers;
 using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Assets;
 using Squidex.Domain.Apps.Entities.Assets;
@@ -14,7 +15,7 @@ using Squidex.Domain.Apps.Entities.Contents;
 using Squidex.Infrastructure;
 using IGenericUrlGenerator = Squidex.Hosting.IUrlGenerator;
 
-namespace Squidex.Web.Services;
+namespace Squidex.Pipeline;
 
 public sealed class UrlGenerator(
     IGenericUrlGenerator urlGenerator,
@@ -33,7 +34,7 @@ public sealed class UrlGenerator(
             return null;
         }
 
-        return urlGenerator.BuildUrl($"api/assets/{appId.Name}/{idOrSlug}?width=100&mode=Max");
+        return urlGenerator.BuildUrl(ApiUrls.AssetContent.GetAssetContentBySlug(appId.Name, idOrSlug) + "?width=100&mode=Max");
     }
 
     public string AssetContentCDNBase()
@@ -53,17 +54,17 @@ public sealed class UrlGenerator(
 
     public string AssetContent(NamedId<DomainId> appId, DomainId assetId)
     {
-        return urlGenerator.BuildUrl($"api/assets/{appId.Name}/{assetId}");
+        return urlGenerator.BuildUrl(ApiUrls.AssetContent.GetAssetContentBySlug(appId.Name, assetId.ToString()));
     }
 
     public string AssetContent(NamedId<DomainId> appId, string idOrSlug)
     {
-        return urlGenerator.BuildUrl($"api/assets/{appId.Name}/{idOrSlug}");
+        return urlGenerator.BuildUrl(ApiUrls.AssetContent.GetAssetContentBySlug(appId.Name, idOrSlug));
     }
 
     public string AssetContent(NamedId<DomainId> appId, string idOrSlug, long version)
     {
-        return urlGenerator.BuildUrl($"api/assets/{appId.Name}/{idOrSlug}?version={version}");
+        return urlGenerator.BuildUrl(ApiUrls.AssetContent.GetAssetContentBySlug(appId.Name, idOrSlug) + $"?version={version}");
     }
 
     public string? AssetSource(NamedId<DomainId> appId, DomainId assetId, long fileVersion)
@@ -73,7 +74,13 @@ public sealed class UrlGenerator(
 
     public string AssetsUI(NamedId<DomainId> appId, string? @ref = null)
     {
-        return urlGenerator.BuildUrl($"app/{appId.Name}/assets", false) + @ref != null ? $"?ref={@ref}" : string.Empty;
+        var url = urlGenerator.BuildUrl($"app/{appId.Name}/assets", false);
+        if (@ref != null)
+        {
+            url += $"?ref={@ref}";
+        }
+
+        return url;
     }
 
     public string ClientsUI(NamedId<DomainId> appId)
@@ -168,6 +175,6 @@ public sealed class UrlGenerator(
 
     string IHttpImageEndpoint.GetUrl(string relativePath)
     {
-        return urlGenerator.BuildUrl($"ai-images/{relativePath}", false);
+        return urlGenerator.BuildUrl(ApiUrls.Translations.GetImage(relativePath), false);
     }
 }

@@ -170,7 +170,7 @@ public sealed class Resources(ApiController controller)
 
     public string? App => GetAppName();
 
-    public string? Schema => GetAppName();
+    public string? Schema => GetSchemaName();
 
     public string? Team => GetTeamId().ToString();
 

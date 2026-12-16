@@ -242,8 +242,8 @@ public sealed class SchemasOpenApiGenerator(
                 Title = $"Squidex Content API for '{appName}' App",
                 Description =
                     Resources.OpenApiContentDescription
-                        .Replace("[REDOC_LINK_NORMAL]", urlGenerator.BuildUrl($"api/content/{app.Name}/docs"), StringComparison.Ordinal)
-                        .Replace("[REDOC_LINK_SIMPLE]", urlGenerator.BuildUrl($"api/content/{app.Name}/docs/flat"), StringComparison.Ordinal),
+                        .Replace("[REDOC_LINK_NORMAL]", urlGenerator.BuildUrl(ApiUrls.ContentOpenApi.Docs(app.Name)), StringComparison.Ordinal)
+                        .Replace("[REDOC_LINK_SIMPLE]", urlGenerator.BuildUrl(ApiUrls.ContentOpenApi.DocsFlat(app.Name)), StringComparison.Ordinal),
             },
             SchemaType = NJsonSchema.SchemaType.OpenApi3,
         };

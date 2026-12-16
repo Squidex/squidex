@@ -30,7 +30,7 @@ public sealed class TranslationsController(ICommandBus commandBus, ITranslator t
     private static readonly byte[] LineEnd = Encoding.UTF8.GetBytes("\r\r");
 
     [OpenApiIgnore]
-    [HttpGet("/ai-images/{*path}")]
+    [HttpGet("/ai-images/{**path}")]
     public IActionResult GetImage(string path)
     {
         // The store is only registered when an image tool is configured.
