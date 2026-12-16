@@ -5,12 +5,14 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Security.Claims;
 using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.Apps.Commands;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Security;
 using Squidex.Infrastructure.Validation;
 
 namespace Squidex.Domain.Apps.Entities.Apps.DomainObject.Guards;
@@ -209,5 +211,62 @@ public class GuardAppRolesTests : GivenContext, IClassFixture<TranslationsFixtur
         var command = new UpdateRole { Name = roleName, Permissions = ["P1"] };
 
         GuardAppRoles.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_new_permissions_exceed_permissions_of_user()
+    {
+        App = App with
+        {
+            Roles = Roles.Empty.Add(roleName),
+        };
+
+        var command = new UpdateRole { Name = roleName, Permissions = ["*"], User = RolesManager() };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppRoles.CanUpdate(command, App));
+    }
+
+    [Fact]
+    public void CanUpdate_should_throw_exception_if_old_permissions_exceed_permissions_of_user()
+    {
+        App = App with
+        {
+            Roles = Roles.Empty.Add(roleName).Update(roleName, new PermissionSet("*")),
+        };
+
+        var command = new UpdateRole { Name = roleName, Permissions = ["contents.*.read"], User = RolesManager() };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppRoles.CanUpdate(command, App));
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_permissions_do_not_exceed_permissions_of_user()
+    {
+        App = App with
+        {
+            Roles = Roles.Empty.Add(roleName).Update(roleName, new PermissionSet("assets.read")),
+        };
+
+        var command = new UpdateRole { Name = roleName, Permissions = ["contents.*.read", "roles"], User = RolesManager() };
+
+        GuardAppRoles.CanUpdate(command, App);
+    }
+
+    [Fact]
+    public void CanUpdate_should_not_throw_exception_if_user_is_owner()
+    {
+        App = App with
+        {
+            Roles = Roles.Empty.Add(roleName),
+        };
+
+        var command = new UpdateRole { Name = roleName, Permissions = ["*"], User = Mocks.FrontendUser(permissions: "squidex.apps.my-app.*") };
+
+        GuardAppRoles.CanUpdate(command, App);
+    }
+
+    private static ClaimsPrincipal RolesManager()
+    {
+        return Mocks.FrontendUser(permissions: ["squidex.apps.my-app.roles", "squidex.apps.my-app.contents.*.read", "squidex.apps.my-app.assets.read"]);
     }
 }

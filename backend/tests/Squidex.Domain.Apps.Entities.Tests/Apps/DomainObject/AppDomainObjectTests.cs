@@ -366,7 +366,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task UpdateClient_should_create_events_and_update_client()
     {
-        var command = new UpdateClient { Id = clientId, Name = clientNewName, Role = Role.Developer };
+        var command = new UpdateClient { Id = clientId, Name = clientNewName, Role = Role.Developer, User = owner };
 
         await ExecuteCreateAsync();
         await ExecuteAttachClientAsync();
@@ -379,7 +379,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task RegenerateClientSecret_should_create_events_and_update_secret()
     {
-        var command = new RegenerateClientSecret { Id = clientId };
+        var command = new RegenerateClientSecret { Id = clientId, User = owner };
 
         await ExecuteCreateAsync();
         await ExecuteAttachClientAsync();
@@ -508,7 +508,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task UpdateRole_should_create_events_and_update_role()
     {
-        var command = new UpdateRole { Name = roleName, Permissions = ["clients.read"], Properties = JsonValue.Object() };
+        var command = new UpdateRole { Name = roleName, Permissions = ["clients.read"], Properties = JsonValue.Object(), User = owner };
 
         await ExecuteCreateAsync();
         await ExecuteAddRoleAsync();
