@@ -118,7 +118,7 @@ public class ConvertDataTests : GivenContext
         A.CallTo(() => assetRepository.QueryIdsAsync(AppId.Id, A<HashSet<DomainId>>.That.Is(id1, id2), CancellationToken))
             .Returns([id2]);
 
-        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>.That.Is(id1, id2), SearchScope.All, CancellationToken))
+        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>.That.Is(id1, id2), SearchScope.Published, CancellationToken))
             .Returns([new ContentIdStatus(id2, id2, Status.Published)]);
 
         await sut.EnrichAsync(ApiContext, [content], SchemaProvider(), CancellationToken);
@@ -157,12 +157,89 @@ public class ConvertDataTests : GivenContext
         A.CallTo(() => assetRepository.QueryIdsAsync(AppId.Id, A<HashSet<DomainId>>.That.Is(id1, id2), CancellationToken))
             .Returns([]);
 
-        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>.That.Is(id1, id2), SearchScope.All, CancellationToken))
+        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>.That.Is(id1, id2), SearchScope.Published, CancellationToken))
             .Returns([]);
 
         await sut.EnrichAsync(ApiContext, [content], SchemaProvider(), CancellationToken);
 
         Assert.Equal(expected, content.Data);
+    }
+
+    [Fact]
+    public async Task Should_only_query_ids_by_field_type()
+    {
+        var idAsset = DomainId.NewGuid();
+        var idContent = DomainId.NewGuid();
+
+        var source =
+            new ContentData()
+                .AddField("references",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array(idContent)))
+                .AddField("assets",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array(idAsset)));
+
+        var content = CreateContent() with
+        {
+            Data = source,
+        };
+
+        var expected =
+            new ContentData()
+                .AddField("references",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array(idContent)))
+                .AddField("assets",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array(idAsset)))
+                .AddField("array",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array()));
+
+        A.CallTo(() => assetRepository.QueryIdsAsync(AppId.Id, A<HashSet<DomainId>>.That.Is(idAsset), CancellationToken))
+            .Returns([idAsset]);
+
+        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>.That.Is(idContent), SearchScope.Published, CancellationToken))
+            .Returns([new ContentIdStatus(idContent, idContent, Status.Published)]);
+
+        await sut.EnrichAsync(ApiContext, [content], SchemaProvider(), CancellationToken);
+
+        Assert.Equal(expected, content.Data);
+    }
+
+    [Fact]
+    public async Task Should_not_query_contents_if_content_has_only_assets()
+    {
+        var content = CreateContent() with { Data = BuildTestData("assets", DomainId.NewGuid()) };
+
+        await sut.EnrichAsync(ApiContext, [content], SchemaProvider(), CancellationToken);
+
+        A.CallTo(() => assetRepository.QueryIdsAsync(AppId.Id, A<HashSet<DomainId>>._, CancellationToken))
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(contentRepository)
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_not_query_assets_if_content_has_only_references()
+    {
+        var content = CreateContent() with { Data = BuildTestData("references", DomainId.NewGuid()) };
+
+        await sut.EnrichAsync(ApiContext, [content], SchemaProvider(), CancellationToken);
+
+        A.CallTo(() => contentRepository.QueryIdsAsync(App, A<HashSet<DomainId>>._, SearchScope.Published, CancellationToken))
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(assetRepository)
+            .MustNotHaveHappened();
+    }
+
+    private static ContentData BuildTestData(string field, DomainId id)
+    {
+        return new ContentData()
+            .AddField(field,
+                new ContentFieldData()
+                    .AddInvariant(JsonValue.Array(id)));
     }
 
     private static ContentData BuildTestData(DomainId id1, DomainId id2)

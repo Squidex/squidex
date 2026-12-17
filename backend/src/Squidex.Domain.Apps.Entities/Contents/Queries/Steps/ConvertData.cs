@@ -62,7 +62,8 @@ public sealed class ConvertData(
 
         using (Telemetry.Activities.StartActivity("ConvertData/CleanReferencesAsync"))
         {
-            var ids = new HashSet<DomainId>();
+            var idsAssets = new HashSet<DomainId>();
+            var idsContents = new HashSet<DomainId>();
 
             foreach (var group in contents.GroupBy(x => x.SchemaId.Id))
             {
@@ -70,39 +71,47 @@ public sealed class ConvertData(
 
                 foreach (var content in group)
                 {
-                    content.Data.AddReferencedIds(schema, ids, components);
+                    content.Data.AddReferencedIds(schema, idsAssets, idsContents, components);
                 }
             }
 
-            if (ids.Count > 0)
+            if (idsAssets.Count > 0 || idsContents.Count > 0)
             {
-                var (assets, refContents) = await AsyncHelper.WhenAll(
-                    QueryAssetIdsAsync(context, ids, ct),
-                    QueryContentIdsAsync(context, ids, ct));
+                var (validAssets, validContents) = await AsyncHelper.WhenAll(
+                    QueryAssetIdsAsync(context, idsAssets, ct),
+                    QueryContentIdsAsync(context, idsContents, ct));
 
-                var foundIds = assets.Union(refContents).ToHashSet();
-
-                return new ValueReferencesConverter(foundIds);
+                return new ValueReferencesConverter(validAssets, validContents);
             }
         }
 
         return null;
     }
 
-    private async Task<IEnumerable<DomainId>> QueryContentIdsAsync(Context context, HashSet<DomainId> ids,
+    private async Task<HashSet<DomainId>> QueryContentIdsAsync(Context context, HashSet<DomainId> ids,
         CancellationToken ct)
     {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
         var result = await contentRepository.QueryIdsAsync(context.App, ids, context.Scope(), ct);
 
-        return result.Select(x => x.Id);
+        return result.Select(x => x.Id).ToHashSet();
     }
 
-    private async Task<IEnumerable<DomainId>> QueryAssetIdsAsync(Context context, HashSet<DomainId> ids,
+    private async Task<HashSet<DomainId>> QueryAssetIdsAsync(Context context, HashSet<DomainId> ids,
         CancellationToken ct)
     {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
         var result = await assetRepository.QueryIdsAsync(context.App.Id, ids, ct);
 
-        return result;
+        return result.ToHashSet();
     }
 
     private ContentConverter GenerateConverter(Context context, ResolvedComponents components, Schema schema, HashSet<string>? fieldNames, ValueReferencesConverter? cleanReferences)

@@ -17,15 +17,15 @@ internal sealed class ReferencesCleaner : IFieldPropertiesVisitor<JsonValue, Ref
 {
     private static readonly ReferencesCleaner Instance = new ReferencesCleaner();
 
-    public record struct Args(JsonValue Value, ISet<DomainId> ValidIds);
+    public record struct Args(JsonValue Value, ISet<DomainId> ValidAssets, ISet<DomainId> ValidContents);
 
     private ReferencesCleaner()
     {
     }
 
-    public static JsonValue Cleanup(IField field, JsonValue value, HashSet<DomainId> validIds)
+    public static JsonValue Cleanup(IField field, JsonValue value, HashSet<DomainId> validAssets, HashSet<DomainId> validContents)
     {
-        var args = new Args(value, validIds);
+        var args = new Args(value, validAssets, validContents);
 
         return field.RawProperties.Accept(Instance, args);
     }
@@ -37,12 +37,12 @@ internal sealed class ReferencesCleaner : IFieldPropertiesVisitor<JsonValue, Ref
 
     public JsonValue Visit(AssetsFieldProperties properties, Args args)
     {
-        return CleanIds(args);
+        return CleanIds(args, args.ValidAssets);
     }
 
     public JsonValue Visit(ReferencesFieldProperties properties, Args args)
     {
-        return CleanIds(args);
+        return CleanIds(args, args.ValidContents);
     }
 
     public JsonValue Visit(BooleanFieldProperties properties, Args args)
@@ -105,7 +105,7 @@ internal sealed class ReferencesCleaner : IFieldPropertiesVisitor<JsonValue, Ref
         return args.Value;
     }
 
-    private static JsonValue CleanIds(Args args)
+    private static JsonValue CleanIds(Args args, ISet<DomainId> validIds)
     {
         if (args.Value.Value is JsonArray array)
         {
@@ -113,7 +113,7 @@ internal sealed class ReferencesCleaner : IFieldPropertiesVisitor<JsonValue, Ref
 
             for (var i = 0; i < result.Count; i++)
             {
-                if (!IsValidReference(result[i], args))
+                if (!IsValidReference(result[i], validIds))
                 {
                     if (ReferenceEquals(result, array))
                     {
@@ -131,8 +131,8 @@ internal sealed class ReferencesCleaner : IFieldPropertiesVisitor<JsonValue, Ref
         return args.Value;
     }
 
-    private static bool IsValidReference(JsonValue item, Args args)
+    private static bool IsValidReference(JsonValue item, ISet<DomainId> validIds)
     {
-        return item.Value is string s && args.ValidIds.Contains(DomainId.Create(s));
+        return item.Value is string s && validIds.Contains(DomainId.Create(s));
     }
 }
