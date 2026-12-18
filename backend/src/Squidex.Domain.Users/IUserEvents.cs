@@ -21,6 +21,11 @@ public interface IUserEvents
         return Task.CompletedTask;
     }
 
+    Task OnUserAccessChangedAsync(IUser user)
+    {
+        return Task.CompletedTask;
+    }
+
     Task OnUserDeletedAsync(IUser user)
     {
         return Task.CompletedTask;

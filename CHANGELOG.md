@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+* **Security**: The rule actions for Discourse, Elasticsearch, Email, OpenSearch, Slack and Typesense, OIDC servers of teams and the restore of backups use the SSRF protection. **Breaking**: Internal hosts must be added to `ssrf:whiteListedHosts` and redirects are only followed if `ssrf:allowAutoRedirect` is enabled.
+* **Security**: Clients can only be created or opened for anonymous access by users who have all permissions of the client. The secret is empty in API responses if the client has more permissions than the user.
+* **Security**: User managers can only grant permissions they have and only update users who do not have more permissions. Full administrators are not affected.
+* **Security**: Users are signed out everywhere when they are locked or deleted, or when their password or permissions change.
+* **Security**: The dashboard of an app can only be saved with the `settings` permission.
+* **Security**: The users endpoint returns permissions and the lock status only to user managers and the user itself.
+* **Security**: The size of remote watermark images is limited by `assets:maxSize` and `assets:maxResizeDimension`.
+* **Content**: The HTML of rich text fields encodes text and does not contain script links anymore.
+
+### Fixed
+
+* **Security**: Escape field names in SQL queries.
+* **Security**: Only redirect to local or trusted URLs after the login.
+* **Security**: The test page for OIDC requires a login.
+* **Security**: The access token is not part of the URL for collaboration anymore.
+
 ## [7.24.0] - 2026-09-28
 
 ### Added

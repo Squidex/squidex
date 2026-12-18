@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Squidex.Areas.Api.Controllers.UI.Models;
@@ -18,7 +19,7 @@ using Squidex.Web;
 
 namespace Squidex.Areas.Api.Controllers.UI;
 
-public sealed class UIController(ICommandBus commandBus, IOptions<MyUIOptions> uiOptions, IAppUISettings appUISettings) : ApiController(commandBus)
+public sealed partial class UIController(ICommandBus commandBus, IOptions<MyUIOptions> uiOptions, IAppUISettings appUISettings) : ApiController(commandBus)
 {
     private static readonly DomainId SharedKey = DomainId.Create("__shared");
     private static readonly Permission CreateAppPermission = new Permission(PermissionIds.AdminAppCreate);
@@ -115,6 +116,11 @@ public sealed class UIController(ICommandBus commandBus, IOptions<MyUIOptions> u
     [ApiPermission]
     public async Task<IActionResult> PutSetting(string app, string key, [FromBody] UpdateSettingDto request)
     {
+        if (!CanUpdateShared(key))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         await appUISettings.SetAsync(AppId, null, key, request.Value, HttpContext.RequestAborted);
 
         return NoContent();
@@ -166,6 +172,11 @@ public sealed class UIController(ICommandBus commandBus, IOptions<MyUIOptions> u
     [ApiPermission]
     public async Task<IActionResult> DeleteSetting(string app, string key)
     {
+        if (!CanUpdateShared(key))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         await appUISettings.RemoveAsync(AppId, null, key, HttpContext.RequestAborted);
 
         return NoContent();
@@ -187,4 +198,13 @@ public sealed class UIController(ICommandBus commandBus, IOptions<MyUIOptions> u
 
         return NoContent();
     }
+
+    private bool CanUpdateShared(string key)
+    {
+        // All contributors can share queries, but other settings like the dashboard affect all users of the app.
+        return SharedQueryRegex().IsMatch(key) || Resources.CanUpdateSettings;
+    }
+
+    [GeneratedRegex("^(assets|schemas\\.[^.]+)\\.queries\\.[^.]+$")]
+    private static partial Regex SharedQueryRegex();
 }

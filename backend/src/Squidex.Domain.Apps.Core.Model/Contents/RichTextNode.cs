@@ -16,6 +16,7 @@ public sealed class RichTextNode : INode
 {
     private readonly RichTextMark mark = new RichTextMark();
     private State currentState;
+    private bool isHtml;
 
     internal struct State
     {
@@ -40,7 +41,7 @@ public sealed class RichTextNode : INode
 
     public string? Text
     {
-        get => currentState.Text;
+        get => isHtml ? EncodeHtml(currentState.Text) : currentState.Text;
     }
 
     public static bool TryCreate(JsonValue source, RichTextOptions options, out RichTextNode node)
@@ -195,11 +196,18 @@ public sealed class RichTextNode : INode
         var sb = DefaultPools.StringBuilder.Get();
         try
         {
+            // The writer only encodes attributes.
+            isHtml = true;
+            mark.IsHtml = true;
+
             HtmlWriterVisitor.Render(this, sb, new HtmlWriterOptions { Indentation = indentation });
             return sb.ToString();
         }
         finally
         {
+            isHtml = false;
+            mark.IsHtml = false;
+
             DefaultPools.StringBuilder.Return(sb);
         }
     }
@@ -216,5 +224,13 @@ public sealed class RichTextNode : INode
         {
             DefaultPools.StringBuilder.Return(sb);
         }
+    }
+
+    private static string? EncodeHtml(string? text)
+    {
+        return text?
+            .Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal);
     }
 }

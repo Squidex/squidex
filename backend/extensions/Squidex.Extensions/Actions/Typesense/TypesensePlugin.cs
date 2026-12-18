@@ -7,6 +7,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Squidex.Hosting.Ssrf;
 using Squidex.Infrastructure.Plugins;
 
 namespace Squidex.Extensions.Actions.Typesense;
@@ -15,7 +16,8 @@ public sealed class TypesensePlugin : IPlugin
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration config)
     {
-        services.AddHttpClient("TypesenseAction");
+        services.AddHttpClient("TypesenseAction")
+            .EnableSsrfProtection();
 
         services.AddFlowStep<TypesenseFlowStep>();
 #pragma warning disable CS0618 // Type or member is obsolete

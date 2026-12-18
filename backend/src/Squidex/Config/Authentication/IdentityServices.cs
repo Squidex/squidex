@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Areas.IdentityServer.Config;
 using Squidex.Domain.Users;
 using Squidex.Hosting.Ssrf;
 using Squidex.Shared.Users;
@@ -19,6 +20,9 @@ public static class IdentityServices
             "identity");
 
         services.AddHttpClient("Users")
+            .EnableSsrfProtection();
+
+        services.AddHttpClient(DynamicSchemeProvider.HttpClientName)
             .EnableSsrfProtection();
 
         services.AddSingletonAs<DefaultUserResolver>()

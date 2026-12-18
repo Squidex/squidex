@@ -28,9 +28,20 @@ public abstract class IdentityServerController : Controller
             return Redirect("~/../");
         }
 
+        // Rejects URLs like //host, which are relative for .NET but lead to another host in the browser.
+        if (Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
+        if (!Uri.TryCreate(returnUrl, UriKind.Absolute, out var uri) || !uri.Scheme.StartsWith("http", StringComparison.Ordinal))
+        {
+            return Redirect("~/../");
+        }
+
         var urlGenerator = HttpContext.RequestServices.GetRequiredService<IUrlGenerator>();
 
-        if (urlGenerator.IsAllowedHost(returnUrl))
+        if (urlGenerator.IsAllowedHost(uri))
         {
             return Redirect(returnUrl);
         }

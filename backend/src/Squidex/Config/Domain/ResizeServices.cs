@@ -11,6 +11,8 @@ using Squidex.Assets.ImageMagick;
 #endif
 using Squidex.Assets.ImageSharp;
 using Squidex.Assets.Remote;
+using Squidex.Hosting.Ssrf;
+using Squidex.Pipeline;
 
 namespace Squidex.Config.Domain;
 
@@ -18,6 +20,12 @@ public static class ResizeServices
 {
     public static void AddSquidexImageResizing(this IServiceCollection services, IConfiguration config)
     {
+        services.AddTransient<RemoteImageLimitHandler>();
+
+        // The client is used to download the images for watermarks, which can be any URL.
+        services.AddHttpClient(SsrfClient.Name)
+            .AddHttpMessageHandler<RemoteImageLimitHandler>();
+
         services.AddSingletonAs<ImageSharpThumbnailGenerator>()
             .AsSelf();
 

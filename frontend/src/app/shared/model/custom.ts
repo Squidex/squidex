@@ -85,6 +85,10 @@ export class AppDto extends generated.AppDto {
         return this.compute('canUpdateImage', () => hasAnyLink(this._links, 'image/upload'));
     }
 
+    public get canUpdateSettings() {
+        return this.compute('canUpdateSettings', () => hasAnyLink(this._links, 'settings/update'));
+    }
+
     public get canUpdateTeam() {
         return this.compute('canUpdateTeam', () => hasAnyLink(this._links, 'transfer'));
     }

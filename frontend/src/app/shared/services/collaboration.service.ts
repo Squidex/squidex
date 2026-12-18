@@ -35,7 +35,9 @@ export class CollaborationService {
         this.profile = this.authService.user!;
 
         this.providerFactory = (name, doc) => {
-            const websocket = new WebsocketProvider(this.basePath, `api/${name}?access_token=${this.profile.accessToken}`, doc);
+            const websocket = new WebsocketProvider(this.basePath, `api/${name}`, doc, {
+                protocols: ['access_token', this.profile.accessToken],
+            });
 
             return { doc, awareness: websocket.awareness, destroy: () => websocket.destroy() };
         };

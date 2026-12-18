@@ -56,9 +56,9 @@ public sealed record OpenSearchFlowStep : FlowStep, IConvertibleToAction
     [Editor(FlowStepEditor.Text)]
     public string? Delete { get; set; }
 
-    private static readonly ClientPool<(Uri Host, string? Username, string? Password), OpenSearchLowLevelClient> Clients = new(key =>
+    private static readonly ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), OpenSearchLowLevelClient> Clients = new ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), OpenSearchLowLevelClient>(key =>
     {
-        var config = new ConnectionConfiguration(key.Host);
+        var config = new ConnectionConfiguration(new SingleNodeConnectionPool(key.Host), new OpenSearchConnection(key.HandlerFactory));
 
         if (!string.IsNullOrEmpty(key.Username) && !string.IsNullOrWhiteSpace(key.Password))
         {
@@ -130,7 +130,9 @@ public sealed record OpenSearchFlowStep : FlowStep, IConvertibleToAction
                 executionContext.Log(message, response.Body);
             }
 
-            var client = await Clients.GetClientAsync((Host, Username, Password));
+            var handlerFactory = executionContext.Resolve<IHttpMessageHandlerFactory>();
+
+            var client = await Clients.GetClientAsync((Host, Username, Password, handlerFactory));
             if (Document != null)
             {
                 var response = await client.IndexAsync<StringResponse>(IndexName, id, Document, ctx: ct);

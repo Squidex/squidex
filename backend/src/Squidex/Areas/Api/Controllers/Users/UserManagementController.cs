@@ -10,8 +10,10 @@ using Squidex.Areas.Api.Controllers.Users.Models;
 using Squidex.Domain.Users;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Commands;
+using Squidex.Infrastructure.Security;
 using Squidex.Infrastructure.Translations;
 using Squidex.Shared;
+using Squidex.Shared.Identity;
 using Squidex.Web;
 
 namespace Squidex.Areas.Api.Controllers.Users;
@@ -81,6 +83,8 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
     [ApiPermission(PermissionIds.AdminUsersCreate)]
     public async Task<IActionResult> PostUser([FromBody] CreateUserDto request)
     {
+        CheckPermissions(request.Permissions);
+
         var user = await userService.CreateAsync(request.Email, request.ToValues(), ct: HttpContext.RequestAborted);
 
         var response = UserDto.FromDomain(user, Resources);
@@ -102,6 +106,17 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
     [ApiPermission(PermissionIds.AdminUsersUpdate)]
     public async Task<IActionResult> PutUser(string id, [FromBody] UpdateUserDto request)
     {
+        var existing = await userService.FindByIdAsync(id, HttpContext.RequestAborted);
+
+        if (existing == null)
+        {
+            return NotFound();
+        }
+
+        // Otherwise the caller could set the password of a user with more permissions.
+        CheckPermissions(existing.Claims.Permissions().ToIds());
+        CheckPermissions(request.Permissions);
+
         var user = await userService.UpdateAsync(id, request.ToValues(), ct: HttpContext.RequestAborted);
 
         var response = UserDto.FromDomain(user, Resources);
@@ -180,5 +195,21 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
         await userService.DeleteAsync(id, HttpContext.RequestAborted);
 
         return NoContent();
+    }
+
+    private void CheckPermissions(IEnumerable<string>? permissions)
+    {
+        var current = Context.UserPermissions;
+
+        // Administrators can grant all permissions.
+        if (permissions == null || current.Allows(new Permission(PermissionIds.Admin)))
+        {
+            return;
+        }
+
+        if (!permissions.Where(x => !string.IsNullOrWhiteSpace(x)).All(x => current.Allows(new Permission(x))))
+        {
+            throw new DomainForbiddenException(T.Get("common.errorNoPermission"));
+        }
     }
 }

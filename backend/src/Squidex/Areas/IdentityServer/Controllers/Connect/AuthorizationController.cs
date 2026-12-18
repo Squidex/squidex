@@ -60,7 +60,7 @@ public class AuthorizationController(
                     OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
             }
 
-            if (!await SignInManager.CanSignInAsync((IdentityUser)user.Identity))
+            if (user.IsLocked || !await SignInManager.CanSignInAsync((IdentityUser)user.Identity))
             {
                 return Forbid(
                     new AuthenticationProperties(new Dictionary<string, string?>
@@ -146,6 +146,20 @@ public class AuthorizationController(
         {
             ThrowHelper.InvalidOperationException("The user details cannot be retrieved.");
             return default!;
+        }
+
+        // The cookie of the user is still valid after the user has been locked.
+        if (user.IsLocked)
+        {
+            await SignInManager.SignOutAsync();
+
+            return Forbid(
+                new AuthenticationProperties(new Dictionary<string, string?>
+                {
+                    [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.AccessDenied,
+                    [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is locked.",
+                }),
+                OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         var principal = await CreatePrincipalAsync(request, user);
