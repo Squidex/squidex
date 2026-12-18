@@ -57,7 +57,7 @@ public sealed class CachingContentQueryService(
         static bool ChangesContents(ICommand command)
         {
             // Queries remove references to deleted assets.
-            return command is ContentCommand and not ValidateContent and not EnrichContentDefaults or DeleteAsset;
+            return command is (ContentCommand and not ValidateContent and not EnrichContentDefaults) or DeleteAsset;
         }
 
         // A new generation changes all cache keys of the app on all nodes.

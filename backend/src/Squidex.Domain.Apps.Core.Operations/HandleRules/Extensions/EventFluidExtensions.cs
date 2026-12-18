@@ -16,29 +16,29 @@ namespace Squidex.Domain.Apps.Core.HandleRules.Extensions;
 
 public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExtension
 {
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.Filters.AddFilter("contentUrl", ContentUrl);
-        options.Filters.AddFilter("assetContentUrl", AssetContentUrl);
-        options.Filters.AddFilter("assetContentAppUrl", AssetContentUrl);
-        options.Filters.AddFilter("assetContentSlugUrl", AssetContentSlugUrl);
+        options.AddFilter("contentUrl", ContentUrl);
+        options.AddFilter("assetContentUrl", AssetContentUrl);
+        options.AddFilter("assetContentAppUrl", AssetContentUrl);
+        options.AddFilter("assetContentSlugUrl", AssetContentSlugUrl);
     }
 
     private ValueTask<FluidValue> ContentUrl(FluidValue input, FilterArguments arguments, TemplateContext context)
     {
         FluidValue TryResolveId(TemplateContext context, DomainId id)
         {
-            if (context.GetValue("event")?.ToObjectValue() is EnrichedContentEvent contentEvent)
+            if (context.GetValue("event")?.ToObjectValue(context) is EnrichedContentEvent contentEvent)
             {
                 var url = urlGenerator.ContentUI(contentEvent.AppId, contentEvent.SchemaId, id);
 
-                return new StringValue(url);
+                return StringValue.Create(url);
             }
 
             return EmptyValue.Instance;
         }
 
-        var value = input.ToObjectValue();
+        var value = input.ToObjectValue(context);
 
         switch (value)
         {
@@ -52,7 +52,7 @@ public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExt
                 {
                     var result = urlGenerator.ContentUI(contentEvent.AppId, contentEvent.SchemaId, contentEvent.Id);
 
-                    return new StringValue(result);
+                    return StringValue.Create(result);
                 }
         }
 
@@ -63,17 +63,17 @@ public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExt
     {
         FluidValue TryResolveId(TemplateContext context, string id)
         {
-            if (context.GetValue("event")?.ToObjectValue() is EnrichedEvent enrichedEvent)
+            if (context.GetValue("event")?.ToObjectValue(context) is EnrichedEvent enrichedEvent)
             {
                 var result = urlGenerator.AssetContent(enrichedEvent.AppId, id);
 
-                return new StringValue(result);
+                return StringValue.Create(result);
             }
 
             return EmptyValue.Instance;
         }
 
-        var value = input.ToObjectValue();
+        var value = input.ToObjectValue(context);
 
         switch (value)
         {
@@ -87,7 +87,7 @@ public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExt
                 {
                     var result = urlGenerator.AssetContent(assetEvent.AppId, assetEvent.Id.ToString());
 
-                    return new StringValue(result);
+                    return StringValue.Create(result);
                 }
         }
 
@@ -98,17 +98,17 @@ public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExt
     {
         FluidValue TryResolveSlug(TemplateContext context, string slug)
         {
-            if (context.GetValue("event")?.ToObjectValue() is EnrichedEvent enrichedEvent)
+            if (context.GetValue("event")?.ToObjectValue(context) is EnrichedEvent enrichedEvent)
             {
                 var result = urlGenerator.AssetContent(enrichedEvent.AppId, slug.Slugify());
 
-                return new StringValue(result);
+                return StringValue.Create(result);
             }
 
             return EmptyValue.Instance;
         }
 
-        var value = input.ToObjectValue();
+        var value = input.ToObjectValue(context);
 
         switch (value)
         {
@@ -119,7 +119,7 @@ public sealed class EventFluidExtensions(IUrlGenerator urlGenerator) : IFluidExt
                 {
                     var result = urlGenerator.AssetContent(assetEvent.AppId, assetEvent.FileName.Slugify());
 
-                    return new StringValue(result);
+                    return StringValue.Create(result);
                 }
         }
 

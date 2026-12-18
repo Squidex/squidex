@@ -14,10 +14,10 @@ namespace Squidex.Domain.Apps.Entities.Contents.GraphQL.Types;
 
 internal sealed class FieldTypeWithSchemaId : FieldType
 {
-    required public DomainId SchemaId { get; set; }
+    public required DomainId SchemaId { get; set; }
 }
 
 internal sealed class FieldTypeWithSchemaNamedId : FieldType
 {
-    required public NamedId<DomainId> SchemaId { get; set; }
+    public required NamedId<DomainId> SchemaId { get; set; }
 }

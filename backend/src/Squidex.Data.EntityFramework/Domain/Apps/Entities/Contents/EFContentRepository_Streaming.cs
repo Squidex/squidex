@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Infrastructure;
@@ -40,7 +41,7 @@ public sealed partial class EFContentRepository<TContext, TContentContext>
                 .Where(x => x.IndexedAppId == appId)
                 .WhereIf(schemaIds, s => x => s.Contains(x.IndexedSchemaId))
                 .Select(x => x.Id)
-                .ToAsyncEnumerable();
+                .AsAsyncEnumerable();
 
         await foreach (var id in query.WithCancellation(ct))
         {
@@ -72,7 +73,7 @@ public sealed partial class EFContentRepository<TContext, TContentContext>
                 .Where(x => !x.IsDeleted)
                 .WhereIf(schemaIds, s => x => s.Contains(x.IndexedSchemaId))
                 .Select(x => x)
-                .ToAsyncEnumerable();
+                .AsAsyncEnumerable();
 
         await foreach (var entity in query.WithCancellation(ct))
         {
@@ -98,7 +99,7 @@ public sealed partial class EFContentRepository<TContext, TContentContext>
                 .WhereIf(schemaIds, s => x => s.Contains(x.IndexedSchemaId))
                 .WhereIf(ids, i => x => i.Contains(x.Id))
                 .Select(x => x)
-                .ToAsyncEnumerable();
+                .AsAsyncEnumerable();
 
         await foreach (var entity in query.WithCancellation(ct))
         {
@@ -128,7 +129,7 @@ public sealed partial class EFContentRepository<TContext, TContentContext>
                 .Where(x => !x.T.IsDeleted && x.T.Id != references)
                 .Select(x => x.T).Distinct()
                 .Take(take)
-                .ToAsyncEnumerable();
+                .AsAsyncEnumerable();
 
         await foreach (var entity in query.WithCancellation(ct))
         {
@@ -152,7 +153,7 @@ public sealed partial class EFContentRepository<TContext, TContentContext>
         var query =
             dbContext.Set<T>()
                 .Where(x => x.ScheduledAt != null && x.ScheduledAt < now && !x.IsDeleted)
-                .ToAsyncEnumerable();
+                .AsAsyncEnumerable();
 
         await foreach (var entity in query.WithCancellation(ct))
         {

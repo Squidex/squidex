@@ -6,9 +6,9 @@
 // ==========================================================================
 
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Algolia.Search.Clients;
-using Newtonsoft.Json.Linq;
 using Squidex.Domain.Apps.Core.HandleRules;
 using Squidex.Domain.Apps.Core.Rules.Deprecated;
 using Squidex.Flows;
@@ -29,11 +29,9 @@ namespace Squidex.Extensions.Actions.Algolia;
 public record AlgoliaFlowStep : FlowStep, IConvertibleToAction
 #pragma warning restore CS0618 // Type or member is obsolete
 {
-    private static readonly ClientPool<(string AppId, string ApiKey, string IndexName), ISearchIndex> Clients = new ClientPool<(string AppId, string ApiKey, string IndexName), ISearchIndex>(key =>
+    private static readonly ClientPool<(string AppId, string ApiKey), SearchClient> Clients = new ClientPool<(string AppId, string ApiKey), SearchClient>(key =>
     {
-        var client = new SearchClient(key.AppId, key.ApiKey);
-
-        return client.InitIndex(key.IndexName);
+        return new SearchClient(key.AppId, key.ApiKey);
     });
 
     [LocalizedRequired]
@@ -118,16 +116,16 @@ public record AlgoliaFlowStep : FlowStep, IConvertibleToAction
         {
             var serializer = executionContext.Resolve<IJsonSerializer>();
 
-            var index = await Clients.GetClientAsync((AppId, ApiKey, IndexName));
+            var client = await Clients.GetClientAsync((AppId, ApiKey));
             if (Document != null)
             {
-                var response = await index.SaveObjectsAsync([new JRaw(Document)], null, ct, true);
+                var response = await client.SaveObjectsAsync(IndexName, [JsonNode.Parse(Document)!], cancellationToken: ct);
 
                 executionContext.Log($"Document with ID '{id}' upserted", serializer.Serialize(response, true));
             }
             else
             {
-                var response = await index.DeleteObjectAsync(id, null, ct);
+                var response = await client.DeleteObjectAsync(IndexName, id, cancellationToken: ct);
 
                 executionContext.Log($"Document with ID '{id}' deleted", serializer.Serialize(response, true));
             }

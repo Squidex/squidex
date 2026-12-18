@@ -67,9 +67,9 @@ public sealed class ClientWrapper
                     }
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
-                throw new InvalidOperationException("Cannot connect to test system.");
+                throw new InvalidOperationException("Cannot connect to test system.", ex);
             }
 
             Console.WriteLine("Connected to server.");

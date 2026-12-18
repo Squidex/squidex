@@ -11,5 +11,5 @@ namespace Squidex.Domain.Apps.Entities.Contents.GraphQL.Types;
 
 internal sealed class FieldTypeWithSourceName : FieldType
 {
-    required public string SourceName { get; set; }
+    public required string SourceName { get; set; }
 }

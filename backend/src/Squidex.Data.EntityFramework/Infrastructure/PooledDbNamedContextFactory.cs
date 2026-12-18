@@ -19,7 +19,7 @@ public sealed class PooledDbNamedContextFactory<TContext>(
     Action<DbContextOptionsBuilder<TContext>, string> configure)
     : IDbContextNamedFactory<TContext>, IAsyncDisposable where TContext : DbContext
 {
-    private readonly ConcurrentDictionary<string, DbContextPool<TContext>> pools = new ();
+    private readonly ConcurrentDictionary<string, DbContextPool<TContext>> pools = new();
 
     public async ValueTask DisposeAsync()
     {

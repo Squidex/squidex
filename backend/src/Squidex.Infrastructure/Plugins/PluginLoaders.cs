@@ -23,6 +23,9 @@ public static class PluginLoaders
                 return PluginLoader.CreateFromAssemblyFile(candidate.FullName, config =>
                 {
                     config.PreferSharedTypes = true;
+
+                    // Some libraries reference assemblies that are only needed at build time and therefore not deployed.
+                    config.IsLazyLoaded = true;
                     config.SharedAssemblies.AddRange(sharedAssemblies);
                 });
             }

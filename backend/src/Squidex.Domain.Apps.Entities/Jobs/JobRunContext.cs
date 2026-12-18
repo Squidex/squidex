@@ -18,11 +18,11 @@ public sealed class JobRunContext : IDisposable
     private readonly SimpleState<JobsState> state;
     private readonly IClock clock;
 
-    required public RefToken Actor { get; init; }
+    public required RefToken Actor { get; init; }
 
-    required public Job Job { get; init; }
+    public required Job Job { get; init; }
 
-    required public DomainId OwnerId { get; init; }
+    public required DomainId OwnerId { get; init; }
 
     public CancellationToken CancellationToken => cancellationLinked.Token;
 

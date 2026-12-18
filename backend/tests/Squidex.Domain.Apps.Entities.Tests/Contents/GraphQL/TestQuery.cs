@@ -20,7 +20,7 @@ public sealed class TestQuery
 {
     private static readonly GraphQLSerializer Serializer = new GraphQLSerializer(TestUtils.DefaultOptions());
 
-    required public string Query { get; set; }
+    public required string Query { get; set; }
 
     public object? Variables { get; set; }
 

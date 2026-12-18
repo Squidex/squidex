@@ -57,7 +57,7 @@ public sealed partial record SignalRFlowStep : FlowStep, IConvertibleToAction
     [Expression(ExpressionFallback.Envelope)]
     public string? Payload { get; set; }
 
-    private static readonly ClientPool<(string ConnectionString, string HubName), ServiceManager> Clients = new (key =>
+    private static readonly ClientPool<(string ConnectionString, string HubName), ServiceManager> Clients = new(key =>
     {
         var serviceManager = new ServiceManagerBuilder()
             .WithOptions(option =>

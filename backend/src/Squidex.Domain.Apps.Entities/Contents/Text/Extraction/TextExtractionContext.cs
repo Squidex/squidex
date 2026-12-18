@@ -15,9 +15,9 @@ public sealed class TextExtractionContext : IDisposable
 {
     private readonly Dictionary<object, object?> items = [];
 
-    required public NamedId<DomainId> AppId { get; init; }
+    public required NamedId<DomainId> AppId { get; init; }
 
-    required public NamedId<DomainId> SchemaId { get; init; }
+    public required NamedId<DomainId> SchemaId { get; init; }
 
     public Schema? Schema { get; init; }
 

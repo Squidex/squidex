@@ -210,7 +210,7 @@ public static class ServiceExtensions
 
         var derivate = config.GetValue<MongoDerivate>("store:mongoDb:derivate");
 
-        var atlasOptions = config.GetSection("store:mongoDb:atlas").Get<AtlasOptions>() ?? new ();
+        var atlasOptions = config.GetSection("store:mongoDb:atlas").Get<AtlasOptions>() ?? new();
         if (atlasOptions.IsConfigured() && atlasOptions.FullTextEnabled)
         {
             services.Configure<AtlasOptions>(config.GetSection("store:mongoDb:atlas"));

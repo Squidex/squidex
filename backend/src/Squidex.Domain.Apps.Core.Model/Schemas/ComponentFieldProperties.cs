@@ -14,13 +14,13 @@ public sealed record ComponentFieldProperties : FieldProperties
 {
     public DomainId SchemaId
     {
-        init
-        {
-            SchemaIds = value != default ? ReadonlyList.Create(value) : null;
-        }
         get
         {
             return SchemaIds?.FirstOrDefault() ?? default;
+        }
+        init
+        {
+            SchemaIds = value != default ? ReadonlyList.Create(value) : null;
         }
     }
 

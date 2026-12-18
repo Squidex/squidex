@@ -142,7 +142,7 @@ public class GuardTeamContributorsTests : GivenContext, IClassFixture<Translatio
     }
 
     [Fact]
-    public async Task CanAssign_should_not_throw_exception_if_contributor_max_reached_but_ígnored()
+    public async Task CanAssign_should_not_throw_exception_if_contributor_max_reached_but_ignored()
     {
         var command = new AssignContributor { ContributorId = "3", IgnorePlans = true };
 

@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <NeutralLanguage>en</NeutralLanguage>
@@ -30,37 +30,37 @@
   </ItemGroup>
   
   <ItemGroup>
-    <PackageReference Include="AspNet.Security.OAuth.GitHub" Version="10.0.0" />
+    <PackageReference Include="AspNet.Security.OAuth.GitHub" Version="11.0.1" />
     <PackageReference Include="Google.Cloud.Trace.V2" Version="3.7.0" />
-    <PackageReference Include="GraphQL" Version="8.8.4" />
-    <PackageReference Include="GraphQL.MicrosoftDI" Version="8.8.4" />
-    <PackageReference Include="GraphQL.SystemTextJson" Version="8.8.4" />
-    <PackageReference Include="Meziantou.Analyzer" Version="3.0.50">
+    <PackageReference Include="GraphQL" Version="8.8.5" />
+    <PackageReference Include="GraphQL.MicrosoftDI" Version="8.8.5" />
+    <PackageReference Include="GraphQL.SystemTextJson" Version="8.8.5" />
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.16" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="10.0.16" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
-    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.CodeAnalysis.RulesetToEditorconfigConverter" Version="4.14.0" />
     <PackageReference Include="Microsoft.Data.Edm" Version="5.8.5" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.5.0" />
-    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.19.2" />
-    <PackageReference Include="Microsoft.OData.Core" Version="8.4.3" />
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageReference Include="Microsoft.OData.Core" Version="8.5.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageReference Include="NetTopologySuite.IO.GeoJSON4STJ" Version="4.0.0" />
-    <PackageReference Include="NJsonSchema" Version="11.6.1" />
-    <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.3.1" />
-    <PackageReference Include="NSwag.AspNetCore" Version="14.7.1" />
+    <PackageReference Include="NJsonSchema" Version="11.6.2" />
+    <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.4.0" />
+    <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
     <PackageReference Include="OpenCover" Version="4.7.1221" PrivateAssets="all" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.2" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.1" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
     <PackageReference Include="RefactoringEssentials" Version="5.6.0" PrivateAssets="all" />
-    <PackageReference Include="ReportGenerator" Version="5.5.6" PrivateAssets="all" />
+    <PackageReference Include="ReportGenerator" Version="5.6.3" PrivateAssets="all" />
     <PackageReference Include="Squidex.Assets.Azure" Version="8.0.10" />
     <PackageReference Include="Squidex.Assets.GoogleCloud" Version="8.0.10" />
     <PackageReference Include="Squidex.Assets.FTP" Version="8.0.10" />
@@ -71,21 +71,21 @@
     <PackageReference Include="Squidex.Hosting" Version="8.0.10" />
     <PackageReference Include="Squidex.Messaging.All" Version="8.0.10" />
     <PackageReference Include="Squidex.Messaging.Subscriptions" Version="8.0.10" />
-    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" />
-    <PackageReference Include="YDotNet" Version="0.6.0" />
-    <PackageReference Include="YDotNet.Native" Version="0.6.0" />
-    <PackageReference Include="YDotNet.Server" Version="0.6.0" />
-    <PackageReference Include="YDotNet.Server.Redis" Version="0.6.0" />
-    <PackageReference Include="YDotNet.Server.WebSockets" Version="0.6.0" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180" PrivateAssets="all" />
+    <PackageReference Include="YDotNet" Version="0.7.0" />
+    <PackageReference Include="YDotNet.Native" Version="0.7.0" />
+    <PackageReference Include="YDotNet.Server" Version="0.7.0" />
+    <PackageReference Include="YDotNet.Server.Redis" Version="0.7.0" />
+    <PackageReference Include="YDotNet.Server.WebSockets" Version="0.7.0" />
   </ItemGroup>
 	
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IncludeMagick)' == 'true'">
     <PackageReference Include="Squidex.Assets.ImageMagick" Version="8.0.10" />
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.16.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IncludeKafka)' == 'true'">

@@ -17,7 +17,7 @@ public sealed class KafkaPlugin : IPlugin
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration config)
     {
-        var options = config.GetSection("kafka").Get<KafkaProducerOptions>() ?? new ();
+        var options = config.GetSection("kafka").Get<KafkaProducerOptions>() ?? new();
 
         if (options.IsProducerConfigured())
         {

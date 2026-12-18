@@ -16,20 +16,20 @@ namespace Squidex.Domain.Apps.Core.Templates.Extensions;
 
 public sealed class ContentFluidExtension : IFluidExtension
 {
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.ValueConverters.Add(source =>
+        options.AddValueConverter(source =>
         {
             switch (source)
             {
                 case ContentData d:
-                    return new ObjectValue(d);
+                    return ObjectValue.Create(d);
                 case ContentFieldData f:
-                    return new ObjectValue(f);
+                    return ObjectValue.Create(f);
                 case JsonArray a:
-                    return new JsonArrayFluidValue(a, options);
+                    return new JsonArrayFluidValue(a);
                 case JsonObject o:
-                    return new ObjectValue(o);
+                    return ObjectValue.Create(o);
                 case JsonValue v:
                     switch (v.Value)
                     {
@@ -38,13 +38,13 @@ public sealed class ContentFluidExtension : IFluidExtension
                         case bool b:
                             return BooleanValue.Create(b);
                         case double n:
-                            return NumberValue.Create((decimal)n);
+                            return NumberValue.Create(n.ToRoundedDecimal());
                         case string s:
                             return StringValue.Create(s);
                         case JsonArray a:
-                            return new JsonArrayFluidValue(a, options);
+                            return new JsonArrayFluidValue(a);
                         case JsonObject o:
-                            return new ObjectValue(o);
+                            return ObjectValue.Create(o);
                     }
 
                     ThrowHelper.InvalidOperationException();
@@ -54,19 +54,19 @@ public sealed class ContentFluidExtension : IFluidExtension
             return null;
         });
 
-        options.MemberAccessStrategy.Register<ContentData>("*", new DelegateAccessor<ContentData, object?>((source, name, context) =>
+        options.ConfigureMemberAccess(x => x.Register<ContentData>("*", new DelegateAccessor<ContentData, object?>((source, name, context) =>
         {
             return source.GetValueOrDefault(name);
-        }));
+        })));
 
-        options.MemberAccessStrategy.Register<ContentFieldData>("*", new DelegateAccessor<ContentFieldData, object?>((source, name, context) =>
+        options.ConfigureMemberAccess(x => x.Register<ContentFieldData>("*", new DelegateAccessor<ContentFieldData, object?>((source, name, context) =>
         {
             return source.GetValueOrDefault(name);
-        }));
+        })));
 
-        options.MemberAccessStrategy.Register<JsonObject>("*", new DelegateAccessor<JsonObject, object?>((source, name, context) =>
+        options.ConfigureMemberAccess(x => x.Register<JsonObject>("*", new DelegateAccessor<JsonObject, object?>((source, name, context) =>
         {
             return source.GetValueOrDefault(name);
-        }));
+        })));
     }
 }

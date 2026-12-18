@@ -19,7 +19,7 @@ public class DateTimeFluidExtension : IFluidExtension
     {
         if (arguments.Count == 1)
         {
-            return FormatDateCore(input, x => Format(arguments, x));
+            return FormatDateCore(input, context, x => Format(arguments, context, x));
         }
 
         return input;
@@ -27,35 +27,35 @@ public class DateTimeFluidExtension : IFluidExtension
 
     private static readonly FilterDelegate FormatTimestamp = (input, arguments, context) =>
     {
-        return FormatDateCore(input, x => NumberValue.Create(x.ToUnixTimeMilliseconds()));
+        return FormatDateCore(input, context, x => NumberValue.Create(x.ToUnixTimeMilliseconds()));
     };
 
     private static readonly FilterDelegate FormatTimestampSec = (input, arguments, context) =>
     {
-        return FormatDateCore(input, x => NumberValue.Create(x.ToUnixTimeMilliseconds() / 1000));
+        return FormatDateCore(input, context, x => NumberValue.Create(x.ToUnixTimeMilliseconds() / 1000));
     };
 
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.Filters.AddFilter("format_date", FormatDate);
-        options.Filters.AddFilter("timestamp", FormatTimestamp);
-        options.Filters.AddFilter("timestamp_sec", FormatTimestampSec);
+        options.AddFilter("format_date", FormatDate);
+        options.AddFilter("timestamp", FormatTimestamp);
+        options.AddFilter("timestamp_sec", FormatTimestampSec);
     }
 
-    private static ValueTask<FluidValue> FormatDateCore(FluidValue input, Func<DateTimeOffset, FluidValue> formatter)
+    private static ValueTask<FluidValue> FormatDateCore(FluidValue input, TemplateContext context, Func<DateTimeOffset, FluidValue> formatter)
     {
         switch (input)
         {
             case DateTimeValue dateTime:
                 {
-                    var value = (DateTimeOffset)dateTime.ToObjectValue();
+                    var value = (DateTimeOffset)dateTime.ToObjectValue(context);
 
                     return formatter(value);
                 }
 
             case StringValue stringValue:
                 {
-                    var value = stringValue.ToStringValue();
+                    var value = stringValue.ToStringValue(context);
 
                     var instant = InstantPattern.ExtendedIso.Parse(value);
 
@@ -69,7 +69,7 @@ public class DateTimeFluidExtension : IFluidExtension
 
             case ObjectValue objectValue:
                 {
-                    var value = objectValue.ToObjectValue();
+                    var value = objectValue.ToObjectValue(context);
 
                     if (value is Instant instant)
                     {
@@ -83,10 +83,10 @@ public class DateTimeFluidExtension : IFluidExtension
         return input;
     }
 
-    private static FluidValue Format(FilterArguments arguments, DateTimeOffset value)
+    private static FluidValue Format(FilterArguments arguments, TemplateContext context, DateTimeOffset value)
     {
-        var formatted = value.ToString(arguments.At(0).ToStringValue(), CultureInfo.InvariantCulture);
+        var formatted = value.ToString(arguments.At(0).ToStringValue(context), CultureInfo.InvariantCulture);
 
-        return new StringValue(formatted);
+        return StringValue.Create(formatted);
     }
 }

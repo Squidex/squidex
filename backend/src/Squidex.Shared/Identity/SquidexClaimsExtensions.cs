@@ -92,7 +92,7 @@ public static partial class SquidexClaimsExtensions
     {
         var value = user.GetClaimValue(SquidexClaimTypes.TotalApps);
 
-        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result);
+        _ = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result);
 
         return result;
     }

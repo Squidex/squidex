@@ -173,12 +173,12 @@ internal sealed class JsonTypeVisitor : IFieldVisitor<JsonSchemaProperty?, JsonT
 
         if (field.Properties.MinValue != null)
         {
-            property.Minimum = (decimal)field.Properties.MinValue.Value;
+            property.Minimum = field.Properties.MinValue.Value.ToRoundedDecimal();
         }
 
         if (field.Properties.MaxValue != null)
         {
-            property.Maximum = (decimal)field.Properties.MaxValue.Value;
+            property.Maximum = field.Properties.MaxValue.Value.ToRoundedDecimal();
         }
 
         return property;

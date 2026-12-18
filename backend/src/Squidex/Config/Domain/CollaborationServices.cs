@@ -18,7 +18,7 @@ public static class CollaborationServices
 {
     public static void AddSquidexCollaborations(this IServiceCollection services, IConfiguration config)
     {
-        var emailOptions = config.GetSection("email:smtp").Get<SmtpOptions>() ?? new ();
+        var emailOptions = config.GetSection("email:smtp").Get<SmtpOptions>() ?? new();
 
         if (emailOptions.IsConfigured())
         {

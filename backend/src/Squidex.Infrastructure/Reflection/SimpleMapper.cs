@@ -18,9 +18,9 @@ public static class SimpleMapper
 {
     internal readonly record struct MappingContext
     {
-        required public CultureInfo Culture { get; init; }
+        public required CultureInfo Culture { get; init; }
 
-        required public bool NullableAsOptional { get; init; }
+        public required bool NullableAsOptional { get; init; }
     }
 
     internal interface IPropertyMapper<TSource, TTarget>

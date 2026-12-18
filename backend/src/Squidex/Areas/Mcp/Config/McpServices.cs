@@ -18,7 +18,7 @@ public static class McpServices
     {
         services.AddMcpServer(options =>
             {
-                options.ServerInfo = new () { Name = "Squidex", Version = typeof(McpServices).Assembly.GetName().Version?.ToString() ?? "1.0" };
+                options.ServerInfo = new() { Name = "Squidex", Version = typeof(McpServices).Assembly.GetName().Version?.ToString() ?? "1.0" };
             })
             .WithHttpTransport()
             .WithTools<SchemaTools>()

@@ -70,8 +70,8 @@ public static class Tokenizer
         if (query.Length > 2 && query[2] == ':')
         {
             textLanguage = query[..2];
-            textReader.Read();
-            textReader.Read();
+            _ = textReader.Read();
+            _ = textReader.Read();
         }
 
         return Word(textReader, textLanguage);

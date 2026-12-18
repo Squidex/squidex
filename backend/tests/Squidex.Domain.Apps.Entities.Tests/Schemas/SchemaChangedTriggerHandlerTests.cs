@@ -24,7 +24,7 @@ public class SchemaChangedTriggerHandlerTests : GivenContext
     private readonly IScriptEngine scriptEngine = A.Fake<IScriptEngine>();
     private readonly IRuleTriggerHandler sut;
 
-    public static readonly TheoryData<SchemaEvent, EnrichedSchemaEventType> TestEvents = new ()
+    public static readonly TheoryData<SchemaEvent, EnrichedSchemaEventType> TestEvents = new()
     {
         { TestUtils.CreateEvent<SchemaCreated>(), EnrichedSchemaEventType.Created },
         { TestUtils.CreateEvent<SchemaUpdated>(), EnrichedSchemaEventType.Updated },

@@ -145,6 +145,9 @@ dotnet_diagnostic.SA1118.severity = none
 # SA1127: Generic type constraints should be on their own line
 dotnet_diagnostic.SA1127.severity = none
 
+# SA1143: Conditional expressions must be formatted consistently
+dotnet_diagnostic.SA1143.severity = none
+
 # SA1201: Elements should appear in the correct order
 dotnet_diagnostic.SA1201.severity = none
 
@@ -154,11 +157,26 @@ dotnet_diagnostic.SA1202.severity = none
 # SA1204: Static elements should appear before instance elements
 dotnet_diagnostic.SA1204.severity = none
 
+# SA1304: Non-private readonly fields should begin with upper-case letter
+dotnet_diagnostic.SA1304.severity = none
+
+# SA1315: Parameter should match an inherited parameter name
+dotnet_diagnostic.SA1315.severity = none
+
+# SA1316: Tuple element names should use correct casing
+dotnet_diagnostic.SA1316.severity = none
+
 # SA1402: File may only contain a single type
 dotnet_diagnostic.SA1402.severity = none
 
 # SA1413: Use trailing comma in multi-line initializers
 dotnet_diagnostic.SA1413.severity = none
+
+# SA1414: Tuple types in signatures should have element names
+dotnet_diagnostic.SA1414.severity = none
+
+# SA1504: All accessors should be single-line or multi-line
+dotnet_diagnostic.SA1504.severity = none
 
 # SA1515: Single-line comment should be preceded by blank line
 dotnet_diagnostic.SA1515.severity = none
@@ -174,6 +192,9 @@ dotnet_diagnostic.SA1601.severity = none
 
 # SA1602: Enumeration items should be documented
 dotnet_diagnostic.SA1602.severity = none
+
+# SA1611: Element parameters should be documented
+dotnet_diagnostic.SA1611.severity = none
 
 # SA1615: Element return value should be documented
 dotnet_diagnostic.SA1615.severity = none

@@ -134,7 +134,7 @@ public class PartitionKeyTests
     {
         var key = "language=de;market=ch";
 
-        PartitionKey.TryParse(key, out var sut);
+        _ = PartitionKey.TryParse(key, out var sut);
 
         Assert.Same(key, sut.ToString());
     }
@@ -142,7 +142,7 @@ public class PartitionKeyTests
     [Fact]
     public void Should_be_equal_if_parsed_and_created()
     {
-        PartitionKey.TryParse("market=ch;language=de", out var parsed);
+        _ = PartitionKey.TryParse("market=ch;language=de", out var parsed);
 
         var created = PartitionKey.Create([KeyValuePair.Create("language", "de"), KeyValuePair.Create("market", "ch")]);
 

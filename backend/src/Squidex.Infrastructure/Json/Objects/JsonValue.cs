@@ -224,6 +224,8 @@ public readonly struct JsonValue : IEquatable<JsonValue>
                 return Create(typed);
             case double typed:
                 return Create(typed);
+            case decimal typed:
+                return Create((double)typed);
             case int typed:
                 return Create(typed);
             case long typed:

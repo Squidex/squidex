@@ -143,17 +143,17 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             return default;
         }
 
-        return new (new ListGraphType(new NonNullGraphType(type)), JsonComponents, null);
+        return new(new ListGraphType(new NonNullGraphType(type)), JsonComponents, null);
     }
 
     public FieldGraphSchema Visit(IField<AssetsFieldProperties> field, FieldInfo args)
     {
-        return new (SharedTypes.AssetsList, Assets, null);
+        return new(SharedTypes.AssetsList, Assets, null);
     }
 
     public FieldGraphSchema Visit(IField<BooleanFieldProperties> field, FieldInfo args)
     {
-        return new (Scalars.Boolean, JsonBoolean, null);
+        return new(Scalars.Boolean, JsonBoolean, null);
     }
 
     public FieldGraphSchema Visit(IField<ComponentFieldProperties> field, FieldInfo args)
@@ -165,7 +165,7 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             return default;
         }
 
-        return new (type, JsonScalar, null);
+        return new(type, JsonScalar, null);
     }
 
     public FieldGraphSchema Visit(IField<ComponentsFieldProperties> field, FieldInfo args)
@@ -177,12 +177,12 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             return default;
         }
 
-        return new (new ListGraphType(new NonNullGraphType(type)), JsonComponents, null);
+        return new(new ListGraphType(new NonNullGraphType(type)), JsonComponents, null);
     }
 
     public FieldGraphSchema Visit(IField<DateTimeFieldProperties> field, FieldInfo args)
     {
-        return new (Scalars.DateTime, JsonDateTime, null);
+        return new(Scalars.DateTime, JsonDateTime, null);
     }
 
     public FieldGraphSchema Visit(IField<JsonFieldProperties> field, FieldInfo args)
@@ -191,20 +191,20 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
 
         if (schema.Length > 0)
         {
-            return new (schema[0], JsonScalar, null);
+            return new(schema[0], JsonScalar, null);
         }
 
-        return new (Scalars.Json, JsonPath, ContentActions.Json.Arguments);
+        return new(Scalars.Json, JsonPath, ContentActions.Json.Arguments);
     }
 
     public FieldGraphSchema Visit(IField<GeolocationFieldProperties> field, FieldInfo args)
     {
-        return new (Scalars.Json, JsonPath, ContentActions.Json.Arguments);
+        return new(Scalars.Json, JsonPath, ContentActions.Json.Arguments);
     }
 
     public FieldGraphSchema Visit(IField<NumberFieldProperties> field, FieldInfo args)
     {
-        return new (Scalars.Float, JsonNumber, null);
+        return new(Scalars.Float, JsonNumber, null);
     }
 
     public FieldGraphSchema Visit(IField<StringFieldProperties> field, FieldInfo args)
@@ -225,7 +225,7 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             }
         }
 
-        return new (type, JsonString, null);
+        return new(type, JsonString, null);
     }
 
     public FieldGraphSchema Visit(IField<TagsFieldProperties> field, FieldInfo args)
@@ -242,7 +242,7 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             }
         }
 
-        return new (type, JsonStrings, null);
+        return new(type, JsonStrings, null);
     }
 
     public FieldGraphSchema Visit(IField<ReferencesFieldProperties> field, FieldInfo args)
@@ -254,12 +254,12 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
             return default;
         }
 
-        return new (new ListGraphType(new NonNullGraphType(type)), References, null);
+        return new(new ListGraphType(new NonNullGraphType(type)), References, null);
     }
 
     public FieldGraphSchema Visit(IField<RichTextFieldProperties> field, FieldInfo args)
     {
-        return new (builder.GetRichText(args, field.Properties), RichText, null);
+        return new(builder.GetRichText(args, field.Properties), RichText, null);
     }
 
     public FieldGraphSchema Visit(IField<UIFieldProperties> field, FieldInfo args)
@@ -269,7 +269,7 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
 
     public FieldGraphSchema Visit(IField<UserInfoFieldProperties> field, FieldInfo args)
     {
-        return new (Scalars.Json, JsonPath, ContentActions.Json.Arguments);
+        return new(Scalars.Json, JsonPath, ContentActions.Json.Arguments);
     }
 
     private IGraphType? ResolveReferences(FieldInfo fieldInfo, ReadonlyList<DomainId>? schemaIds)

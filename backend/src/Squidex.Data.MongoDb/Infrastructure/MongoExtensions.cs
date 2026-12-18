@@ -212,7 +212,7 @@ public static class MongoExtensions
         var versionString = document["version"].AsString;
         var versionMajor = versionString.Split('.')[0];
 
-        int.TryParse(versionMajor, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result);
+        _ = int.TryParse(versionMajor, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result);
         return result;
     }
 
