@@ -40,7 +40,6 @@ public sealed class RemoteImageLimitHandler(IOptions<AssetOptions> assetOptions)
         await content.LoadIntoBufferAsync(Math.Min(maxSize, int.MaxValue), ct);
 
         var maxDimension = (long)assetOptions.MaxResizeDimension;
-
         if (maxDimension <= 0)
         {
             return;
