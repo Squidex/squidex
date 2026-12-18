@@ -83,6 +83,10 @@
       Href: {Scrubbed},
       Method: GET
     },
+    settings/update: {
+      Href: {Scrubbed},
+      Method: PUT
+    },
     transfer: {
       Href: {Scrubbed},
       Method: PUT
