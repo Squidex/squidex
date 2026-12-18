@@ -10,7 +10,7 @@ namespace Squidex.Areas.Api.Controllers.Plans.Models;
 public enum PlansLockedReason
 {
     /// <summary>
-    /// The user can change the plan
+    /// The user can change the plan.
     /// </summary>
     None,
 
@@ -20,7 +20,7 @@ public enum PlansLockedReason
     NotOwner,
 
     /// <summary>
-    /// The user does not have permission to change the plan
+    /// The user does not have permission to change the plan.
     /// </summary>
     NoPermission,
 

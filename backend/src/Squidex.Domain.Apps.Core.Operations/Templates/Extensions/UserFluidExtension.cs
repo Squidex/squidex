@@ -15,9 +15,9 @@ namespace Squidex.Domain.Apps.Core.Templates.Extensions;
 
 public sealed class UserFluidExtension : IFluidExtension
 {
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.MemberAccessStrategy.Register<IUser>(new DelegateAccessor<IUser, FluidValue>((source, name, context) =>
+        options.ConfigureMemberAccess(x => x.Register<IUser>(new DelegateAccessor<IUser, FluidValue>((source, name, context) =>
         {
             switch (name)
             {
@@ -39,6 +39,6 @@ public sealed class UserFluidExtension : IFluidExtension
                         return NilValue.Instance;
                     }
             }
-        }));
+        })));
     }
 }

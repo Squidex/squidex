@@ -54,7 +54,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
     {
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "get_schema", new ()
+        var result = await CallAsync(mcp, "get_schema", new()
         {
             ["schema"] = _.SchemaName,
         });
@@ -74,7 +74,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the content item.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_contents", new ()
+        var result = await CallAsync(mcp, "query_contents", new()
         {
             ["schema"] = _.SchemaName,
             ["query"] = JsonConvert.SerializeObject(new
@@ -104,7 +104,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the content items with filter and sorting.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_contents", new ()
+        var result = await CallAsync(mcp, "query_contents", new()
         {
             ["schema"] = _.SchemaName,
             ["odata"] = $"$filter=data/{TestEntityData.StringField}/iv eq '{value}'&$orderby=data/{TestEntityData.NumberField}/iv desc",
@@ -125,7 +125,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the content item.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_contents", new ()
+        var result = await CallAsync(mcp, "query_contents", new()
         {
             ["schema"] = _.SchemaName,
             ["query"] = JsonConvert.SerializeObject(new
@@ -149,7 +149,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the content item.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_contents", new ()
+        var result = await CallAsync(mcp, "query_contents", new()
         {
             ["schema"] = _.SchemaName,
             ["query"] = JsonConvert.SerializeObject(new
@@ -174,7 +174,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Get the content item.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "get_content", new ()
+        var result = await CallAsync(mcp, "get_content", new()
         {
             ["schema"] = _.SchemaName,
             ["id"] = content.Id,
@@ -221,7 +221,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Get the asset.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "get_asset", new ()
+        var result = await CallAsync(mcp, "get_asset", new()
         {
             ["id"] = asset.Id,
         });
@@ -241,7 +241,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the asset.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_assets", new ()
+        var result = await CallAsync(mcp, "query_assets", new()
         {
             ["query"] = JsonConvert.SerializeObject(new
             {
@@ -264,7 +264,7 @@ public class McpTests(McpFixture fixture) : IClassFixture<McpFixture>
         // STEP 2: Query the asset.
         await using var mcp = await _.CreateMcpClientAsync();
 
-        var result = await CallAsync(mcp, "query_assets", new ()
+        var result = await CallAsync(mcp, "query_assets", new()
         {
             ["odata"] = $"$filter=id eq '{asset.Id}'",
         });

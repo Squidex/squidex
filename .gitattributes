@@ -64,3 +64,4 @@
 
 *.sh  text eol=lf
 *.yml text eol=lf
+*.verified.txt text eol=lf

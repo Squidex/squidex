@@ -18,7 +18,7 @@ public sealed class StringFluidExtension : IFluidExtension
     {
         if (input is StringValue value)
         {
-            var result = value.ToStringValue().Slugify();
+            var result = value.ToStringValue(context).Slugify();
 
             return StringValue.Create(result);
         }
@@ -28,42 +28,42 @@ public sealed class StringFluidExtension : IFluidExtension
 
     private static readonly FilterDelegate Escape = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().JsonEscape());
+        return StringValue.Create(input.ToStringValue(context).JsonEscape());
     };
 
     private static readonly FilterDelegate Markdown2Text = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().Markdown2Text());
+        return StringValue.Create(input.ToStringValue(context).Markdown2Text());
     };
 
     private static readonly FilterDelegate Html2Text = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().Html2Text());
+        return StringValue.Create(input.ToStringValue(context).Html2Text());
     };
 
     private static readonly FilterDelegate Trim = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().Trim());
+        return StringValue.Create(input.ToStringValue(context).Trim());
     };
 
     private static readonly FilterDelegate MD5 = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().ToMD5());
+        return StringValue.Create(input.ToStringValue(context).ToMD5());
     };
 
     private static readonly FilterDelegate Sha256 = (input, arguments, context) =>
     {
-        return StringValue.Create(input.ToStringValue().ToSha256());
+        return StringValue.Create(input.ToStringValue(context).ToSha256());
     };
 
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.Filters.AddFilter("escape", Escape);
-        options.Filters.AddFilter("html2text", Html2Text);
-        options.Filters.AddFilter("markdown2text", Markdown2Text);
-        options.Filters.AddFilter("md5", MD5);
-        options.Filters.AddFilter("sha256", Sha256);
-        options.Filters.AddFilter("slugify", Slugify);
-        options.Filters.AddFilter("trim", Trim);
+        options.AddFilter("escape", Escape);
+        options.AddFilter("html2text", Html2Text);
+        options.AddFilter("markdown2text", Markdown2Text);
+        options.AddFilter("md5", MD5);
+        options.AddFilter("sha256", Sha256);
+        options.AddFilter("slugify", Slugify);
+        options.AddFilter("trim", Trim);
     }
 }

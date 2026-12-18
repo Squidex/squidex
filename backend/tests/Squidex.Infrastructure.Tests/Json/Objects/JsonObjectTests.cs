@@ -174,6 +174,7 @@ public class JsonObjectTests
             JsonValue.Create(12.5),
             JsonValue.Create((object?)12.5),
             JsonValue.Create((object?)12.5f),
+            JsonValue.Create((object?)12.5m),
             12.5,
         };
 

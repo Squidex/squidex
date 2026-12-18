@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-dotnet@v6.0.0
         if: steps.focus.outputs.area == 'backend'
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
 
       - uses: actions/setup-node@v7.1.0
         if: steps.focus.outputs.area == 'frontend'

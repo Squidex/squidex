@@ -17,7 +17,7 @@ public sealed class EFTextIndexGeoEntity
 {
     [Key]
     [MaxLength(400)]
-    required public string Id { get; set; }
+    public required string Id { get; set; }
 
     public DomainId AppId { get; set; }
 

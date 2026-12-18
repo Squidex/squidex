@@ -13,22 +13,21 @@ namespace Squidex.Domain.Apps.Core.Templates;
 
 public sealed class FluidTemplateEngine : ITemplateEngine
 {
-    private readonly TemplateOptions options = new TemplateOptions();
     private readonly CustomFluidParser parser = new CustomFluidParser();
+    private readonly TemplateOptions options;
 
     public FluidTemplateEngine(IEnumerable<IFluidExtension> extensions)
     {
-        options.MemberAccessStrategy = new UnsafeMemberAccessStrategy
-        {
-            MemberNameStrategy = MemberNameStrategies.CamelCase,
-        };
+        var builder =
+            new TemplateOptionsBuilder()
+                .WithModelNamesComparer(StringComparer.OrdinalIgnoreCase);
 
         foreach (var extension in extensions)
         {
-            extension.RegisterLanguageExtensions(parser, options);
+            extension.RegisterLanguageExtensions(parser, builder);
         }
 
-        options.ValueConverters.Add(value =>
+        builder.AddValueConverter(value =>
         {
             if (value is RefTokenType tokenType)
             {
@@ -37,11 +36,13 @@ public sealed class FluidTemplateEngine : ITemplateEngine
 
             if (value?.GetType().IsEnum == true)
             {
-                return new StringValue(value.ToString());
+                return StringValue.Create(value.ToString());
             }
 
             return null;
         });
+
+        options = builder.Build();
     }
 
     public async Task<string> RenderAsync(string template, TemplateVars variables)

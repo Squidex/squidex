@@ -14,7 +14,7 @@ public static class AuthenticationServices
 {
     public static void AddSquidexAuthentication(this IServiceCollection services, IConfiguration config)
     {
-        var identityOptions = config.GetSection("identity").Get<MyIdentityOptions>() ?? new ();
+        var identityOptions = config.GetSection("identity").Get<MyIdentityOptions>() ?? new();
 
         services.AddAuthentication()
             .AddSquidexCookies(config)
@@ -28,7 +28,7 @@ public static class AuthenticationServices
 
     public static AuthenticationBuilder AddSquidexCookies(this AuthenticationBuilder builder, IConfiguration config)
     {
-        var urlsOptions = config.GetSection("urls").Get<UrlOptions>() ?? new ();
+        var urlsOptions = config.GetSection("urls").Get<UrlOptions>() ?? new();
 
         builder.Services.ConfigureApplicationCookie(options =>
         {

@@ -32,6 +32,10 @@ public sealed record ReferencesFieldProperties : FieldProperties
 
     public DomainId SchemaId
     {
+        get
+        {
+            return SchemaIds?.FirstOrDefault() ?? default;
+        }
         init
         {
             if (value != default)
@@ -42,10 +46,6 @@ public sealed record ReferencesFieldProperties : FieldProperties
             {
                 SchemaIds = null;
             }
-        }
-        get
-        {
-            return SchemaIds?.FirstOrDefault() ?? default;
         }
     }
 

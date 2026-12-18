@@ -10,6 +10,7 @@ using Squidex.Domain.Apps.Core.Rules.EnrichedEvents;
 using Squidex.Domain.Apps.Core.Templates;
 using Squidex.Domain.Apps.Core.Templates.Extensions;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Json.Objects;
 
 namespace Squidex.Domain.Apps.Core.Operations.Templates;
 
@@ -216,6 +217,30 @@ public class FluidTemplateEngineTests
         var actual = await RenderAsync(template, value);
 
         Assert.Equal("HelloWorld".ToSha256(), actual);
+    }
+
+    [Theory]
+    [InlineData("{{ e.data.price.iv }}", "19.99")]
+    [InlineData("{{ e.data.tags.iv[0] }}", "a")]
+    [InlineData("{{ e.data.tags.iv.size }}", "2")]
+    [InlineData("{% for tag in e.data.tags.iv %}{{ tag }};{% endfor %}", "a;0.1;")]
+    public async Task Should_render_content_data(string template, string expected)
+    {
+        var value = new
+        {
+            Data =
+                new ContentData()
+                    .AddField("price",
+                        new ContentFieldData()
+                            .AddInvariant(19.99))
+                    .AddField("tags",
+                        new ContentFieldData()
+                            .AddInvariant(new JsonArray().Add("a").Add(0.1))),
+        };
+
+        var actual = await RenderAsync(template, value);
+
+        Assert.Equal(expected, actual);
     }
 
     [Fact]

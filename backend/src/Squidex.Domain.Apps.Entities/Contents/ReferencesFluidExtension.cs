@@ -22,7 +22,7 @@ namespace Squidex.Domain.Apps.Entities.Contents;
 
 public sealed class ReferencesFluidExtension(IServiceProvider serviceProvider) : IFluidExtension
 {
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
         AddReferenceFilter(options);
 
@@ -31,9 +31,9 @@ public sealed class ReferencesFluidExtension(IServiceProvider serviceProvider) :
             ResolveReference);
     }
 
-    private async ValueTask<Completion> ResolveReference(ValueTuple<Expression, Expression> arguments, TextWriter writer, TextEncoder encoder, TemplateContext context)
+    private async ValueTask<Completion> ResolveReference((Expression Name, Expression Id) arguments, IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
-        if (context.GetValue("event")?.ToObjectValue() is not EnrichedEvent enrichedEvent)
+        if (context.GetValue("event")?.ToObjectValue(context) is not EnrichedEvent enrichedEvent)
         {
             return Completion.Normal;
         }
@@ -41,11 +41,11 @@ public sealed class ReferencesFluidExtension(IServiceProvider serviceProvider) :
         var (nameArg, idArg) = arguments;
 
         var contentId = await idArg.EvaluateAsync(context);
-        var content = await ResolveContentAsync(serviceProvider, enrichedEvent.AppId.Id, contentId);
+        var content = await ResolveContentAsync(serviceProvider, enrichedEvent.AppId.Id, contentId, context);
 
         if (content != null)
         {
-            var name = (await nameArg.EvaluateAsync(context)).ToStringValue();
+            var name = (await nameArg.EvaluateAsync(context)).ToStringValue(context);
 
             context.SetValue(name, content);
         }
@@ -53,27 +53,27 @@ public sealed class ReferencesFluidExtension(IServiceProvider serviceProvider) :
         return Completion.Normal;
     }
 
-    private void AddReferenceFilter(TemplateOptions options)
+    private void AddReferenceFilter(TemplateOptionsBuilder options)
     {
-        options.Filters.AddFilter("reference", async (input, arguments, context) =>
+        options.AddFilter("reference", async (input, arguments, context) =>
         {
-            if (context.GetValue("event")?.ToObjectValue() is EnrichedEvent enrichedEvent)
+            if (context.GetValue("event")?.ToObjectValue(context) is EnrichedEvent enrichedEvent)
             {
-                var content = await ResolveContentAsync(serviceProvider, enrichedEvent.AppId.Id, input);
+                var content = await ResolveContentAsync(serviceProvider, enrichedEvent.AppId.Id, input, context);
 
                 if (content == null)
                 {
                     return NilValue.Instance;
                 }
 
-                return FluidValue.Create(content, options);
+                return FluidValue.Create(content, context.Options);
             }
 
             return NilValue.Instance;
         });
     }
 
-    private static async Task<Content?> ResolveContentAsync(IServiceProvider serviceProvider, DomainId appId, FluidValue id)
+    private static async Task<Content?> ResolveContentAsync(IServiceProvider serviceProvider, DomainId appId, FluidValue id, TemplateContext context)
     {
         var appProvider = serviceProvider.GetRequiredService<IAppProvider>();
 
@@ -84,7 +84,7 @@ public sealed class ReferencesFluidExtension(IServiceProvider serviceProvider) :
             return null;
         }
 
-        var domainId = DomainId.Create(id.ToStringValue());
+        var domainId = DomainId.Create(id.ToStringValue(context));
 
         var contentQuery = serviceProvider.GetRequiredService<IContentQueryService>();
 

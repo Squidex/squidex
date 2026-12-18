@@ -162,7 +162,7 @@ public sealed class HttpJintExtension(IHttpClientFactory httpClientFactory) : IJ
 
                 foreach (var (name, value) in GetNonEmptyProperties(body))
                 {
-                    formValues.Add(new (name, value));
+                    formValues.Add(new(name, value));
                 }
 
                 request.Content = new FormUrlEncodedContent(formValues);

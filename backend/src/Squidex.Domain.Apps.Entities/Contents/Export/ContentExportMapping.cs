@@ -19,7 +19,7 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
 {
     private const string DataField = "data";
 
-    private static readonly Dictionary<string, Func<EnrichedContent, JsonValue>> MetaFields = new (StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, Func<EnrichedContent, JsonValue>> MetaFields = new(StringComparer.OrdinalIgnoreCase)
     {
         ["id"] = x => x.Id,
         ["created"] = x => x.Created,

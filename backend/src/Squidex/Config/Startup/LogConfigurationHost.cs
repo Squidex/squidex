@@ -68,7 +68,7 @@ public sealed class LogConfigurationHost(IConfiguration configuration, ISemantic
                     }
                     else if (formattedValue.Length > MaxValueLength)
                     {
-                        formattedValue = formattedValue[.. (MaxValueLength - 3)] + "...";
+                        formattedValue = formattedValue[..(MaxValueLength - 3)] + "...";
                     }
 
                     c.WriteProperty(lowerKey, formattedValue);

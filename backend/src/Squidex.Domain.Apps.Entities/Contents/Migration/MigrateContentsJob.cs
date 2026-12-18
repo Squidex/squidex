@@ -29,17 +29,17 @@ public sealed class MigrateContentsJob(
 {
     private sealed class MigrationContext
     {
-        required public JobRunContext Run { get; init; }
+        public required JobRunContext Run { get; init; }
 
-        required public App App { get; init; }
+        public required App App { get; init; }
 
-        required public Schema Schema { get; init; }
+        public required Schema Schema { get; init; }
 
-        required public ContentConverter Converter { get; init; }
+        public required ContentConverter Converter { get; init; }
 
-        required public bool MigrateDraft { get; init; }
+        public required bool MigrateDraft { get; init; }
 
-        required public bool MigratePublished { get; init; }
+        public required bool MigratePublished { get; init; }
     }
 
     public const string TaskName = "migrateContents";

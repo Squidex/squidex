@@ -41,7 +41,7 @@ public sealed class DatabaseMigrator<TContext>(
 
             cts.Token.ThrowIfCancellationRequested();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
             var connectionString = dbContext.Database.GetConnectionString();
 
@@ -52,7 +52,7 @@ public sealed class DatabaseMigrator<TContext>(
                 hostName = "Unknown";
             }
 
-            throw new InvalidOperationException($"Failed to connect to database <{hostName}>");
+            throw new InvalidOperationException($"Failed to connect to database <{hostName}>", ex);
         }
 
         await MigrateAsync(dbContext, ct);

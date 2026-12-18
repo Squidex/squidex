@@ -11,7 +11,7 @@ namespace Squidex.Domain.Apps.Core.Templates;
 
 public interface IFluidExtension
 {
-    void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
     }
 

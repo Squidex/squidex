@@ -15,17 +15,17 @@ public class StringWordsFluidExtension : IFluidExtension
 {
     private static readonly FilterDelegate WordCount = (input, arguments, context) =>
     {
-        return NumberValue.Create(input.ToStringValue().WordCount());
+        return NumberValue.Create(input.ToStringValue(context).WordCount());
     };
 
     private static readonly FilterDelegate CharacterCount = (input, arguments, context) =>
     {
-        return NumberValue.Create(input.ToStringValue().CharacterCount());
+        return NumberValue.Create(input.ToStringValue(context).CharacterCount());
     };
 
-    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptions options)
+    public void RegisterLanguageExtensions(CustomFluidParser parser, TemplateOptionsBuilder options)
     {
-        options.Filters.AddFilter("word_count", WordCount);
-        options.Filters.AddFilter("character_count", CharacterCount);
+        options.AddFilter("word_count", WordCount);
+        options.AddFilter("character_count", CharacterCount);
     }
 }

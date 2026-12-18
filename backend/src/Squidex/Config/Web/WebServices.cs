@@ -102,6 +102,7 @@ public static class WebServices
 
         services.AddResponseCompression();
 
+#pragma warning disable ASPDEPR003 // Type or member is obsolete
         services.AddMvc(options =>
         {
             // Never change this order here.
@@ -126,11 +127,12 @@ public static class WebServices
 #endif
         .AddSquidexPlugins(config)
         .AddSquidexSerializers();
+#pragma warning restore ASPDEPR003 // Type or member is obsolete
     }
 
     public static void AddSquidexGraphQL(this IServiceCollection services, IConfiguration config)
     {
-        var graphQLOptions = config.GetSection("graphql").Get<GraphQLOptions>() ?? new ();
+        var graphQLOptions = config.GetSection("graphql").Get<GraphQLOptions>() ?? new();
 
         services.AddGraphQL(builder =>
         {

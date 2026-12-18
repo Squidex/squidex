@@ -28,7 +28,7 @@ public sealed class RuleQueueWriter(IFlowManager<FlowEventContext> flowManager, 
         // We do not want to handle events without a job in the normal flow.
         if (result.Job == null ||
             result.Rule == null ||
-            result.SkipReason is not(SkipReason.None or SkipReason.Disabled))
+            result.SkipReason is not (SkipReason.None or SkipReason.Disabled))
         {
             return false;
         }

@@ -14,7 +14,7 @@ using Squidex.Infrastructure.Caching;
 
 namespace Squidex.Domain.Apps.Entities.Contents.GraphQL.Cache;
 
-record struct CacheableId<T>(T Id, TimeSpan CacheDuration = default);
+internal record struct CacheableId<T>(T Id, TimeSpan CacheDuration = default);
 
 internal class CachingBatchDataLoader<TKey, T>(
     IQueryCache<TKey, T> queryCache,

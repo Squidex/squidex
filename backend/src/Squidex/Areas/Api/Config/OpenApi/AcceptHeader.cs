@@ -77,9 +77,9 @@ public class AcceptHeader
 
     public abstract class BaseAttribute(string name, string description, JsonObjectType schemaType = JsonObjectType.String) : OpenApiOperationProcessorAttribute(typeof(Processor), name, description, schemaType)
     {
-#pragma warning disable IDE1006 // Naming Styles
+#pragma warning disable IDE1006, SA1300 // Naming Styles
         public record Processor(string name, string description, JsonObjectType schemaType) : IOperationProcessor
-#pragma warning restore IDE1006 // Naming Styles
+#pragma warning restore IDE1006, SA1300 // Naming Styles
         {
             public bool Process(OperationProcessorContext context)
             {

@@ -11,5 +11,5 @@ namespace Squidex.Domain.Apps.Entities;
 
 public sealed class AppChatContext : ChatContext
 {
-    required public Context BaseContext { get; init; }
+    public required Context BaseContext { get; init; }
 }

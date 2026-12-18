@@ -20,15 +20,15 @@ public sealed class DocumentDbTextIndex(IMongoDatabase database, string shardKey
 {
     private record struct SearchOperation
     {
-        required public App App { get; init; }
+        public required App App { get; init; }
 
-        required public List<(DomainId Id, double Score)> Results { get; init; }
+        public required List<(DomainId Id, double Score)> Results { get; init; }
 
-        required public string SearchTerms { get; init; }
+        public required string SearchTerms { get; init; }
 
-        required public int Take { get; set; }
+        public required int Take { get; set; }
 
-        required public SearchScope SearchScope { get; init; }
+        public required SearchScope SearchScope { get; init; }
     }
 
     protected override async Task SetupCollectionAsync(IMongoCollection<MongoTextIndexEntity<string>> collection,

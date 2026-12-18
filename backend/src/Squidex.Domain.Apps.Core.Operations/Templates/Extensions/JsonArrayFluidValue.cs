@@ -5,7 +5,6 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
-using System.Globalization;
 using System.Text.Encodings.Web;
 using Fluid;
 using Fluid.Values;
@@ -13,7 +12,7 @@ using Squidex.Infrastructure.Json.Objects;
 
 namespace Squidex.Domain.Apps.Core.Templates.Extensions;
 
-public sealed class JsonArrayFluidValue(JsonArray value, TemplateOptions options) : FluidValue
+public sealed class JsonArrayFluidValue(JsonArray value) : FluidValue
 {
     private readonly JsonArray value = value;
 
@@ -24,22 +23,22 @@ public sealed class JsonArrayFluidValue(JsonArray value, TemplateOptions options
         return other is JsonArrayFluidValue array && array.value.Equals(value);
     }
 
-    public override bool ToBooleanValue()
+    public override bool ToBooleanValue(TemplateContext context)
     {
         return true;
     }
 
-    public override decimal ToNumberValue()
+    public override decimal ToNumberValue(TemplateContext context)
     {
         return 0;
     }
 
-    public override object ToObjectValue()
+    public override object ToObjectValue(TemplateContext context)
     {
-        return new ObjectValue(value);
+        return ObjectValue.Create(value);
     }
 
-    public override string ToStringValue()
+    public override string ToStringValue(TemplateContext context)
     {
         return value.ToString()!;
     }
@@ -54,7 +53,7 @@ public sealed class JsonArrayFluidValue(JsonArray value, TemplateOptions options
             case "first":
                 if (value.Count > 0)
                 {
-                    return Create(value[0], options);
+                    return Create(value[0], context.Options);
                 }
 
                 break;
@@ -62,7 +61,7 @@ public sealed class JsonArrayFluidValue(JsonArray value, TemplateOptions options
             case "last":
                 if (value.Count > 0)
                 {
-                    return Create(value[^1], options);
+                    return Create(value[^1], context.Options);
                 }
 
                 break;
@@ -73,33 +72,27 @@ public sealed class JsonArrayFluidValue(JsonArray value, TemplateOptions options
 
     public override ValueTask<FluidValue> GetIndexAsync(FluidValue index, TemplateContext context)
     {
-        var i = (int)index.ToNumberValue();
+        var i = (int)index.ToNumberValue(context);
 
         if (i >= 0 && i < value.Count)
         {
-            return Create(value[i], options);
+            return Create(value[i], context.Options);
         }
 
         return NilValue.Instance;
     }
 
-    public override IEnumerable<FluidValue> Enumerate(TemplateContext context)
+    public override async IAsyncEnumerable<FluidValue> EnumerateAsync(TemplateContext context)
     {
         foreach (var item in value)
         {
-            yield return Create(item, options);
+            yield return Create(item, context.Options);
         }
     }
 
-    public override ValueTask WriteToAsync(TextWriter writer, TextEncoder encoder, CultureInfo cultureInfo)
+    public override ValueTask WriteToAsync(IFluidOutput output, TextEncoder encoder, TemplateContext context)
     {
-        writer.Write(value);
+        output.Write(value.ToString()!);
         return default;
-    }
-
-    [Obsolete("Made obsolete in base library.")]
-    public override void WriteTo(TextWriter writer, TextEncoder encoder, CultureInfo cultureInfo)
-    {
-        writer.Write(value);
     }
 }

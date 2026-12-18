@@ -70,11 +70,11 @@ public partial class SchemaDomainObject
                 break;
 
             case SchemaScriptsConfigured e:
-                newSnapshot = newSnapshot.SetScripts(e.Scripts ?? new ());
+                newSnapshot = newSnapshot.SetScripts(e.Scripts ?? new());
                 break;
 
             case SchemaPreviewUrlsConfigured e:
-                newSnapshot = newSnapshot.SetPreviewUrls(e.PreviewUrls ?? new ());
+                newSnapshot = newSnapshot.SetPreviewUrls(e.PreviewUrls ?? new());
                 break;
 
             case SchemaFieldRulesConfigured e:

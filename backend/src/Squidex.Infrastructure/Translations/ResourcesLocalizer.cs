@@ -60,7 +60,7 @@ public sealed class ResourcesLocalizer(ResourceManager resourceManager) : ILocal
 
                 indexOfEnd += indexOfStart;
 
-                sb.Append(span[.. (indexOfStart - 1)]);
+                sb.Append(span[..(indexOfStart - 1)]);
 
                 var variable = span[indexOfStart..indexOfEnd];
                 var shouldLower = false;

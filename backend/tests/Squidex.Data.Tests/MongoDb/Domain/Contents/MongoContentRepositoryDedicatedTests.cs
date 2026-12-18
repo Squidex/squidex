@@ -23,7 +23,7 @@ public class MongoContentRepositoryDedicatedTests(MongoFixture fixture) : Conten
     {
         var sut =
             new MongoContentRepository(
-                fixture.Database,
+                fixture.Client.GetDatabase("TestDedicated"),
                 AppProvider,
                 string.Empty,
                 Options.Create(new ContentsOptions { OptimizeForSelfHosting = true }),
