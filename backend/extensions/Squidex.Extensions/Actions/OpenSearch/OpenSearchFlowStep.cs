@@ -56,7 +56,7 @@ public sealed record OpenSearchFlowStep : FlowStep, IConvertibleToAction
     [Editor(FlowStepEditor.Text)]
     public string? Delete { get; set; }
 
-    private static readonly ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), OpenSearchLowLevelClient> Clients = new ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), OpenSearchLowLevelClient>(key =>
+    private static readonly ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), OpenSearchLowLevelClient> Clients = new(key =>
     {
         var config = new ConnectionConfiguration(new SingleNodeConnectionPool(key.Host), new OpenSearchConnection(key.HandlerFactory));
 

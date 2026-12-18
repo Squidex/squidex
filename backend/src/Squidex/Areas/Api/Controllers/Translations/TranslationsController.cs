@@ -13,6 +13,7 @@ using Squidex.AI;
 using Squidex.Areas.Api.Controllers.Translations.Models;
 using Squidex.Domain.Apps.Entities;
 using Squidex.Infrastructure.Commands;
+using Squidex.Infrastructure.Security;
 using Squidex.Shared;
 using Squidex.Text.Translations;
 using Squidex.Web;
@@ -85,7 +86,7 @@ public sealed class TranslationsController(ICommandBus commandBus, ITranslator t
         {
             LoadHistory = true,
             Configuration = request.Configuration,
-            ConversationId = request.ConversationId,
+            ConversationId = AppChatConversation.ScopeId(request.ConversationId, User.UserOrClientId()),
             Prompt = request.Prompt,
         };
 

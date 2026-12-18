@@ -56,7 +56,7 @@ public sealed record ElasticSearchFlowStep : FlowStep, IConvertibleToAction
     [Editor(FlowStepEditor.Text)]
     public string? Delete { get; set; }
 
-    private static readonly ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), ElasticLowLevelClient> Clients = new ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), ElasticLowLevelClient>(key =>
+    private static readonly ClientPool<(Uri Host, string? Username, string? Password, IHttpMessageHandlerFactory HandlerFactory), ElasticLowLevelClient> Clients = new(key =>
     {
         var config = new ConnectionConfiguration(new SingleNodeConnectionPool(key.Host), new ElasticSearchConnection(key.HandlerFactory));
 
