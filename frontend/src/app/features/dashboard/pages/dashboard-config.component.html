@@ -25,7 +25,9 @@
 
         <div class="dropdown-divider"></div>
         <button class="dropdown-item" (click)="startExpertMode()" type="button">{{ "common.expertMode" | sqxTranslate }}</button>
-        <button class="dropdown-item" (click)="saveConfig()" type="button">{{ "common.save" | sqxTranslate }}</button>
+        @if (app().canUpdateSettings) {
+            <button class="dropdown-item" (click)="saveConfig()" type="button">{{ "common.save" | sqxTranslate }}</button>
+        }
         <div class="dropdown-divider"></div>
         <button
             class="dropdown-item dropdown-item-delete"

@@ -67,7 +67,7 @@ public class DynamicApplicationStore(IServiceProvider serviceProvider) : InMemor
 
             var user = await userService.FindByIdAsync(clientId);
 
-            if (user == null)
+            if (user == null || user.IsLocked)
             {
                 return null;
             }

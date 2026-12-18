@@ -123,6 +123,8 @@ public sealed class Resources(ApiController controller)
 
     public bool CanCreateUser => Can(PermissionIds.AdminUsersCreate);
 
+    public bool CanDeleteUser => Can(PermissionIds.AdminUsersDelete);
+
     public bool CanLockUser => Can(PermissionIds.AdminUsersLock);
 
     public bool CanUnlockUser => Can(PermissionIds.AdminUsersUnlock);

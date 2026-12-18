@@ -99,7 +99,10 @@ export class DashboardConfigComponent {
 
     protected resetConfig() {
         this.setConfig(Types.clone(this.configDefaults()));
-        this.saveConfig();
+
+        if (this.app().canUpdateSettings) {
+            this.saveConfig();
+        }
     }
 
     protected saveConfig() {

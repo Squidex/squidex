@@ -8,10 +8,12 @@
 using System.ComponentModel.DataAnnotations;
 using MailKit;
 using MailKit.Net.Smtp;
+using Microsoft.Extensions.Options;
 using MimeKit;
 using MimeKit.Text;
 using Squidex.Domain.Apps.Core.Rules.Deprecated;
 using Squidex.Flows;
+using Squidex.Hosting.Ssrf;
 using Squidex.Infrastructure.Reflection;
 using Squidex.Infrastructure.Validation;
 
@@ -82,7 +84,9 @@ internal sealed record EmailFlowStep : FlowStep, IConvertibleToAction
 
         using var smtpClient = new SmtpClient();
 
-        await smtpClient.ConnectAsync(ServerHost, ServerPort, cancellationToken: ct);
+        var ssrfOptions = executionContext.Resolve<IOptions<SsrfOptions>>().Value;
+
+        await smtpClient.ConnectProtectedAsync(ServerHost, ServerPort, ssrfOptions, ct);
 
         if (!string.IsNullOrWhiteSpace(ServerUsername) && !string.IsNullOrWhiteSpace(ServerPassword))
         {

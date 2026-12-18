@@ -23,6 +23,7 @@ namespace Squidex.Areas.IdentityServer.Config;
 
 public sealed class DynamicSchemeProvider(
     IAppProvider appProvider,
+    IHttpClientFactory httpClientFactory,
     IHttpContextAccessor httpContextAccessor,
     IDistributedCache dynamicCache,
     IJsonSerializer jsonSerializer,
@@ -30,6 +31,7 @@ public sealed class DynamicSchemeProvider(
     IOptions<AuthenticationOptions> options)
     : AuthenticationSchemeProvider(options), IOptionsMonitor<DynamicOpenIdConnectOptions>
 {
+    public const string HttpClientName = "DynamicOidc";
     private static readonly string[] UrlPrefixes = ["signin-", "signout-callback-", "signout-"];
 
     public DynamicOpenIdConnectOptions CurrentValue => null!;
@@ -200,6 +202,8 @@ public sealed class DynamicSchemeProvider(
                 OidcOnSignoutRedirectUrl = config.SignoutRedirectUrl,
             }, isTeamScheme, config.Domain ?? string.Empty, false),
             Authority = config.Authority,
+            // The authority is defined by the user, therefore use the client with SSRF protection.
+            Backchannel = httpClientFactory.CreateClient(HttpClientName),
             CallbackPath = new PathString($"/signin-{name}"),
             ClientId = config.ClientId,
             ClientSecret = config.ClientSecret,

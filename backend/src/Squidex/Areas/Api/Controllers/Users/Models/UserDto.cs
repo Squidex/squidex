@@ -30,12 +30,12 @@ public sealed class UserDto : Resource
     public string DisplayName { get; set; }
 
     /// <summary>
-    /// Determines if the user is locked.
+    /// Determines if the user is locked. Only available for user managers and the user itself.
     /// </summary>
     public bool IsLocked { get; set; }
 
     /// <summary>
-    /// Additional permissions for the user.
+    /// Additional permissions for the user. Only available for user managers and the user itself.
     /// </summary>
     public IEnumerable<string> Permissions { get; set; }
 
@@ -44,7 +44,16 @@ public sealed class UserDto : Resource
         var result = SimpleMapper.Map(user, new UserDto());
 
         result.DisplayName = user.Claims.DisplayName()!;
-        result.Permissions = user.Claims.Permissions().ToIds();
+
+        if (resources.Controller is UserManagementController || resources.CanReadUsers || resources.Controller.IsUser(user.Id))
+        {
+            result.Permissions = user.Claims.Permissions().ToIds();
+        }
+        else
+        {
+            result.Permissions = [];
+            result.IsLocked = false;
+        }
 
         return result.CreateLinks(resources);
     }
@@ -74,8 +83,11 @@ public sealed class UserDto : Resource
                     ApiUrls.UserManagement.UnlockUser(Id));
             }
 
-            AddDeleteLink("delete",
-                ApiUrls.UserManagement.DeleteUser(Id));
+            if (resources.CanDeleteUser)
+            {
+                AddDeleteLink("delete",
+                    ApiUrls.UserManagement.DeleteUser(Id));
+            }
         }
 
         if (resources.CanUpdateUser)

@@ -147,17 +147,12 @@ public class PostgresDialect : SqlDialect
 
     protected override string FormatField(PropertyPath path, bool isJson)
     {
-        var baseField = path[0];
         if (isJson && path.Count > 1)
         {
             return path.JsonPath(true);
         }
 
-        if (baseField == "__element" || baseField.Contains("->", StringComparison.Ordinal))
-        {
-            return baseField;
-        }
-
-        return $"\"{baseField}\"";
+        // The name can be defined by the user, for example with the search fields of a schema.
+        return $"\"{path[0].Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
     }
 }

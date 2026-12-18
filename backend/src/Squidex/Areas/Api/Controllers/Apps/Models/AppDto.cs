@@ -272,6 +272,12 @@ public sealed class AppDto : Resource
         AddGetLink("settings",
             ApiUrls.AppSettings.GetSettings(Name));
 
+        if (resources.IsAllowed(PermissionIds.AppUpdateSettings, Name, additional: permissions))
+        {
+            AddPutLink("settings/update",
+                ApiUrls.AppSettings.PutSettings(Name));
+        }
+
         return this;
     }
 }

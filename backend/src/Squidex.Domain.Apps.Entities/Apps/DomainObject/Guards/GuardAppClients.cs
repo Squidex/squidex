@@ -32,6 +32,9 @@ public static class GuardAppClients
                 e(T.Get("apps.clients.idAlreadyExists"));
             }
         });
+
+        // The secret is returned to the caller, who could then use the client with all of its permissions.
+        GuardAppPermissions.MustNotExceedRole(command, app, command.Role ?? Role.Editor);
     }
 
     public static void CanRevoke(RevokeClient command, App app)
@@ -99,13 +102,21 @@ public static class GuardAppClients
             }
         });
 
-        if (client == null || command.Role == null || command.Role == client.Role)
+        if (client == null)
         {
             return;
         }
 
-        // Otherwise users who can only manage clients could give a client more permissions than they have.
-        GuardAppPermissions.MustNotExceedRole(command, app, command.Role);
+        var isRoleChanged = command.Role != null && command.Role != client.Role;
+        var isAnonymousEnabled = command.AllowAnonymous == true && !client.AllowAnonymous;
+
+        if (!isRoleChanged && !isAnonymousEnabled)
+        {
+            return;
+        }
+
+        // Otherwise users who can only manage clients could use a client with more permissions than they have.
+        GuardAppPermissions.MustNotExceedRole(command, app, command.Role ?? client.Role);
         GuardAppPermissions.MustNotExceedRole(command, app, client.Role);
     }
 

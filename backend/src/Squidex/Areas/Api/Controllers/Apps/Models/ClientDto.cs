@@ -19,7 +19,7 @@ public sealed class ClientDto : Resource
     public string Id { get; set; }
 
     /// <summary>
-    /// The client secret.
+    /// The client secret. Empty, if the client has more permissions than the current user.
     /// </summary>
     public string Secret { get; set; }
 
@@ -48,9 +48,16 @@ public sealed class ClientDto : Resource
     /// </summary>
     public bool AllowAnonymous { get; set; }
 
-    public static ClientDto FromClient(string id, AppClient client)
+    public static ClientDto FromClient(string id, AppClient client, App app, Resources resources)
     {
-        return SimpleMapper.Map(client, new ClientDto { Id = id });
+        var result = SimpleMapper.Map(client, new ClientDto { Id = id });
+
+        if (app.TryGetRole(client.Role, false, out var role) && !role.Permissions.All(resources.Context.UserPermissions.Allows))
+        {
+            result.Secret = string.Empty;
+        }
+
+        return result;
     }
 
     public ClientDto CreateLinks(Resources resources)

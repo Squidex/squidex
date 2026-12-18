@@ -191,6 +191,7 @@ public sealed class MySqlDialect : SqlDialect
             return $"JSON_VALUE({path.JsonPath()})";
         }
 
-        return $"`{path[0]}`";
+        // The name can be defined by the user, for example with the search fields of a schema.
+        return $"`{path[0].Replace("`", "``", StringComparison.Ordinal)}`";
     }
 }

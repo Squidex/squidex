@@ -418,6 +418,50 @@ public class DefaultUserServiceTests
     }
 
     [Fact]
+    public async Task Update_should_notify_if_password_changed()
+    {
+        var identity = CreateIdentity(found: true);
+
+        await sut.UpdateAsync(identity.Id, new UserValues { Password = "password" }, true);
+
+        A.CallTo(() => userEvents.OnUserAccessChangedAsync(A<IUser>.That.Matches(x => x.Identity == identity)))
+            .MustHaveHappened();
+    }
+
+    [Fact]
+    public async Task Update_should_not_notify_about_access_if_only_name_changed()
+    {
+        var identity = CreateIdentity(found: true);
+
+        await sut.UpdateAsync(identity.Id, new UserValues { DisplayName = "New Name" });
+
+        A.CallTo(() => userEvents.OnUserAccessChangedAsync(A<IUser>._))
+            .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Lock_should_notify_about_access()
+    {
+        var identity = CreateIdentity(found: true);
+
+        await sut.LockAsync(identity.Id);
+
+        A.CallTo(() => userEvents.OnUserAccessChangedAsync(A<IUser>.That.Matches(x => x.Identity == identity)))
+            .MustHaveHappened();
+    }
+
+    [Fact]
+    public async Task SetPassword_should_notify_about_access()
+    {
+        var identity = CreateIdentity(found: true);
+
+        await sut.SetPasswordAsync(identity.Id, "password");
+
+        A.CallTo(() => userEvents.OnUserAccessChangedAsync(A<IUser>.That.Matches(x => x.Identity == identity)))
+            .MustHaveHappened();
+    }
+
+    [Fact]
     public async Task SetPassword_should_throw_exception_if_not_found()
     {
         var password = "password";

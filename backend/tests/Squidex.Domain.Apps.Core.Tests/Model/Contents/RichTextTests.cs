@@ -54,6 +54,54 @@ public class RichTextTests
         Assert.Equal(Sanitize(expected), Sanitize(node.ToText()));
     }
 
+    [Fact]
+    public void Should_encode_text_in_html_only()
+    {
+        var text = CreateParagraph("<img src=x onerror=alert(1)> & more");
+
+        Assert.Equal("<p>&lt;img src=x onerror=alert(1)&gt; &amp; more</p>", Sanitize(text.ToHtml(0)));
+        Assert.Equal("<img src=x onerror=alert(1)> & more", Sanitize(text.ToText()));
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData(" JavaScript:alert(1)")]
+    [InlineData("java\tscript:alert(1)")]
+    [InlineData("data:text/html,x")]
+    public void Should_not_write_script_links(string href)
+    {
+        var html = CreateParagraph("link", href).ToHtml(0);
+
+        Assert.DoesNotContain("href", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("https://squidex.io")]
+    [InlineData("/relative")]
+    [InlineData("mailto:hello@squidex.io")]
+    public void Should_write_normal_links(string href)
+    {
+        var html = CreateParagraph("link", href).ToHtml(0);
+
+        Assert.Contains($"href=\"{href}\"", html, StringComparison.Ordinal);
+    }
+
+    private static RichTextNode CreateParagraph(string text, string? href = null)
+    {
+        var textNode = JsonValue.Object().Add("type", "text").Add("text", text);
+
+        if (href != null)
+        {
+            var link = JsonValue.Object().Add("type", "link").Add("attrs", JsonValue.Object().Add("href", href));
+
+            textNode.Add("marks", JsonValue.Array(link));
+        }
+
+        var paragraph = JsonValue.Object().Add("type", "paragraph").Add("content", JsonValue.Array(textNode));
+
+        return RichTextNode.Create(paragraph, SquidexRichText.Options);
+    }
+
     private static string Sanitize(string source)
     {
         return source.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();

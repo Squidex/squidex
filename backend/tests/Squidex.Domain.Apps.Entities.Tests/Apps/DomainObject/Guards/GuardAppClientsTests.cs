@@ -302,6 +302,48 @@ public class GuardAppClientsTests : GivenContext, IClassFixture<TranslationsFixt
         GuardAppClients.CanRegenerateSecret(command, App);
     }
 
+    [Fact]
+    public void CanAttach_should_throw_exception_if_default_role_has_more_permissions_than_user()
+    {
+        var command = new AttachClient { Id = "ios", User = ClientsManager() };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppClients.CanAttach(command, App));
+    }
+
+    [Fact]
+    public void CanAttach_should_not_throw_exception_if_role_does_not_exceed_permissions_of_user()
+    {
+        var command = new AttachClient { Id = "ios", Role = Role.Reader, User = ClientsManager() };
+
+        GuardAppClients.CanAttach(command, App);
+    }
+
+    [Fact]
+    public void UpdateClient_should_throw_exception_if_anonymous_access_enabled_for_more_powerful_client()
+    {
+        var command = new UpdateClient { Id = "ios", AllowAnonymous = true, User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Owner),
+        };
+
+        Assert.Throws<DomainForbiddenException>(() => GuardAppClients.CanUpdate(command, App));
+    }
+
+    [Fact]
+    public void UpdateClient_should_not_throw_exception_if_anonymous_access_enabled_for_less_powerful_client()
+    {
+        var command = new UpdateClient { Id = "ios", AllowAnonymous = true, User = ClientsManager() };
+
+        App = App with
+        {
+            Clients = AppClients.Empty.Add("ios", "secret", Role.Reader),
+        };
+
+        GuardAppClients.CanUpdate(command, App);
+    }
+
     private static ClaimsPrincipal ClientsManager()
     {
         return Mocks.FrontendUser(permissions: ["squidex.apps.my-app.clients", "squidex.apps.my-app.contents.*.read", "squidex.apps.my-app.assets.read"]);

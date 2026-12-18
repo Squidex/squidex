@@ -8,6 +8,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Migrations.OldActions;
+using Squidex.Hosting.Ssrf;
 using Squidex.Infrastructure.Plugins;
 
 namespace Squidex.Extensions.Actions.Slack;
@@ -19,7 +20,7 @@ public sealed class SlackPlugin : IPlugin
         services.AddHttpClient("SlackAction", options =>
         {
             options.Timeout = TimeSpan.FromSeconds(2);
-        });
+        }).EnableSsrfProtection();
 
         services.AddFlowStep<SlackFlowStep>();
 #pragma warning disable CS0618 // Type or member is obsolete

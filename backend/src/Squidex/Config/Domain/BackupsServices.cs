@@ -12,6 +12,7 @@ using Squidex.Domain.Apps.Entities.Backup;
 using Squidex.Domain.Apps.Entities.Contents;
 using Squidex.Domain.Apps.Entities.Rules;
 using Squidex.Domain.Apps.Entities.Schemas;
+using Squidex.Hosting.Ssrf;
 
 namespace Squidex.Config.Domain;
 
@@ -25,7 +26,7 @@ public static class BackupsServices
         services.AddHttpClient("Backup", options =>
         {
             options.Timeout = TimeSpan.FromHours(1);
-        });
+        }).EnableSsrfProtection();
 
         services.AddSingletonAs<TempFolderBackupArchiveLocation>()
             .As<IBackupArchiveLocation>();

@@ -51,6 +51,9 @@ public static class IdentityServerServices
         services.AddScopedAs<UserClaimsPrincipalFactoryWithEmail>()
             .As<IUserClaimsPrincipalFactory<IdentityUser>>();
 
+        services.AddSingletonAs<UserTokenRevoker>()
+            .As<IUserEvents>();
+
         services.AddSingletonAs<ApiPermissionUnifier>()
             .As<IClaimsTransformation>();
 

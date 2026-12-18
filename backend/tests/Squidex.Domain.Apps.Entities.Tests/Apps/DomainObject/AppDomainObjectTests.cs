@@ -400,7 +400,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     [Fact]
     public async Task AttachClient_should_create_events_and_add_client()
     {
-        var command = new AttachClient { Id = clientId };
+        var command = new AttachClient { Id = clientId, User = owner };
 
         await ExecuteCreateAsync();
 
@@ -611,7 +611,7 @@ public class AppDomainObjectTests : HandlerTestBase<App>
 
     private Task ExecuteAttachClientAsync()
     {
-        return PublishAsync(sut, new AttachClient { Id = clientId });
+        return PublishAsync(sut, new AttachClient { Id = clientId, User = owner });
     }
 
     private Task ExecuteAddRoleAsync()

@@ -12,7 +12,10 @@ namespace Squidex.Domain.Apps.Core.Contents;
 
 internal sealed class RichTextMark : IMark
 {
+    private static readonly string[] ScriptSchemes = ["javascript:", "vbscript:", "data:"];
     private JsonObject? attrs;
+
+    public bool IsHtml { get; set; }
 
     public string Type { get; private set; } = string.Empty;
 
@@ -50,6 +53,21 @@ internal sealed class RichTextMark : IMark
 
     public string GetStringAttr(string name, string defaultValue = "")
     {
-        return attrs.GetStringAttr(name, defaultValue);
+        var value = attrs.GetStringAttr(name, defaultValue);
+
+        if (IsHtml && name == "href" && IsScript(value))
+        {
+            return defaultValue;
+        }
+
+        return value;
+    }
+
+    private static bool IsScript(string url)
+    {
+        // Browsers ignore control characters and white spaces in the scheme.
+        var normalized = string.Concat(url.Where(x => !char.IsControl(x) && !char.IsWhiteSpace(x)));
+
+        return ScriptSchemes.Any(x => normalized.StartsWith(x, StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -219,12 +219,12 @@ public sealed class DefaultUserService(
         return resolved;
     }
 
-    public Task<IUser> SetPasswordAsync(string id, string password, string? oldPassword = null,
+    public async Task<IUser> SetPasswordAsync(string id, string password, string? oldPassword = null,
         CancellationToken ct = default)
     {
         Guard.NotNullOrEmpty(id);
 
-        return ForUserAsync(id, async user =>
+        var resolved = await ForUserAsync(id, async user =>
         {
             if (await userManager.HasPasswordAsync(user))
             {
@@ -235,6 +235,10 @@ public sealed class DefaultUserService(
                 await userManager.AddPasswordAsync(user, password).Throw(log);
             }
         });
+
+        await NotifyAccessChangedAsync(resolved);
+
+        return resolved;
     }
 
     public async Task<IUser> UpdateAsync(string id, UserValues values, bool silent = false,
@@ -267,6 +271,11 @@ public sealed class DefaultUserService(
 
         var resolved = await ResolveAsync(user);
 
+        if (HasAccessChanged(values, resolved, oldUser))
+        {
+            await NotifyAccessChangedAsync(resolved);
+        }
+
         if (!silent)
         {
             foreach (var events in userEvents)
@@ -286,12 +295,16 @@ public sealed class DefaultUserService(
         return resolved;
     }
 
-    public Task<IUser> LockAsync(string id,
+    public async Task<IUser> LockAsync(string id,
         CancellationToken ct = default)
     {
         Guard.NotNullOrEmpty(id);
 
-        return ForUserAsync(id, user => userManager.SetLockoutEndDateAsync(user, LockoutDate()).Throw(log));
+        var resolved = await ForUserAsync(id, user => userManager.SetLockoutEndDateAsync(user, LockoutDate()).Throw(log));
+
+        await NotifyAccessChangedAsync(resolved);
+
+        return resolved;
     }
 
     public Task<IUser> UnlockAsync(string id,
@@ -338,6 +351,14 @@ public sealed class DefaultUserService(
         await userManager.DeleteAsync(user).Throw(log);
     }
 
+    private async Task NotifyAccessChangedAsync(IUser user)
+    {
+        foreach (var events in userEvents)
+        {
+            await events.OnUserAccessChangedAsync(user);
+        }
+    }
+
     private async Task<IUser> ForUserAsync(string id, Func<IdentityUser, Task> action)
     {
         var user = await GetUserAsync(id);
@@ -380,6 +401,16 @@ public sealed class DefaultUserService(
         }
 
         return new UserWithClaims(user, claims.ToList());
+    }
+
+    private static bool HasAccessChanged(UserValues values, IUser user, IUser oldUser)
+    {
+        if (!string.IsNullOrWhiteSpace(values.Password))
+        {
+            return true;
+        }
+
+        return !user.Claims.Permissions().ToIds().ToHashSet().SetEquals(oldUser.Claims.Permissions().ToIds());
     }
 
     private static bool HasConsentGiven(UserValues values, IUser? oldUser)

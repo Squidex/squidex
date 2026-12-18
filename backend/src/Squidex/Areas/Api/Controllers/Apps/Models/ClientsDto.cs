@@ -22,7 +22,7 @@ public sealed class ClientsDto : Resource
         var result = new ClientsDto
         {
             Items = app.Clients
-                .Select(x => ClientDto.FromClient(x.Key, x.Value))
+                .Select(x => ClientDto.FromClient(x.Key, x.Value, app, resources))
                 .Select(x => x.CreateLinks(resources))
                 .ToArray(),
         };
