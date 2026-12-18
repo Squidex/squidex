@@ -140,6 +140,13 @@ public static class PermissionIds
     public const string AppLanguagesUpdate = "squidex.apps.{app}.languages.update";
     public const string AppLanguagesDelete = "squidex.apps.{app}.languages.delete";
 
+    // App Partitions
+    public const string AppPartitions = "squidex.apps.{app}.partitions";
+    public const string AppPartitionsRead = "squidex.apps.{app}.partitions.read";
+    public const string AppPartitionsCreate = "squidex.apps.{app}.partitions.create";
+    public const string AppPartitionsUpdate = "squidex.apps.{app}.partitions.update";
+    public const string AppPartitionsDelete = "squidex.apps.{app}.partitions.delete";
+
     // App Roles
     public const string AppRoles = "squidex.apps.{app}.roles";
     public const string AppRolesRead = "squidex.apps.{app}.roles.read";

@@ -84,18 +84,16 @@ public sealed class JobDto : Resource
     {
         if (resources.CanDeleteJob)
         {
-            var values = new { app = resources.App, id = Id };
+            var app = resources.App;
 
             AddDeleteLink("delete",
-                resources.Url<JobsController>(x => nameof(x.DeleteJob), values));
+                ApiUrls.Jobs.DeleteJob(app, Id));
         }
 
         if (resources.CanDownloadJob && Status == JobStatus.Completed && job.File != null)
         {
-            var values = new { appId = resources.AppId, id = Id };
-
             AddGetLink("download",
-                resources.Url<JobsContentController>(x => nameof(x.GetJobContent), values));
+                ApiUrls.JobsContent.GetJobContent(Id, resources.AppId));
         }
 
         return this;

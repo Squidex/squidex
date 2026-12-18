@@ -52,7 +52,7 @@ export class PatchContentForm extends SignalForm<Record<string, any>, any> {
 
         super(createPatchModel(editableFields), path => {
             for (const field of editableFields) {
-                const validators = [...FieldsValidators.create(field, language.isOptional)];
+                const validators = [...FieldsValidators.create(field, field.isLocalizable && language.isOptional)];
 
                 validate((path as SchemaPathTree<Record<string, any>>)[field.name], ctx => {
                     return toErrors(validators, ctx.value());
@@ -69,11 +69,7 @@ export class PatchContentForm extends SignalForm<Record<string, any>, any> {
         for (const field of this.editableFields) {
             const fieldValue = sanitizeValue(value[field.name]);
 
-            if (field.isLocalizable) {
-                request[field.name] = { [this.language.iso2Code]: fieldValue };
-            } else {
-                request[field.name] = { iv: fieldValue };
-            }
+            request[field.name] = { [field.getPartitionKey(this.language)]: fieldValue };
         }
 
         return request;

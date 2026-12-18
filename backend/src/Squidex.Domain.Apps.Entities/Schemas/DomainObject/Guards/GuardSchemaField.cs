@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Schemas.Commands;
 using Squidex.Infrastructure;
@@ -16,7 +17,7 @@ namespace Squidex.Domain.Apps.Entities.Schemas.DomainObject.Guards;
 
 public static class GuardSchemaField
 {
-    public static void CanAdd(AddField command, Schema schema)
+    public static void CanAdd(AddField command, Schema schema, AppPartitions partitions)
     {
         Guard.NotNull(command);
 
@@ -49,7 +50,7 @@ public static class GuardSchemaField
             }
             else
             {
-                if (command.ParentFieldId == null && !command.Partitioning.IsValidPartitioning())
+                if (command.ParentFieldId == null && !command.Partitioning.IsValidPartitioning(partitions))
                 {
                     e(Not.Valid("Partitioning"), nameof(command.Partitioning));
                 }

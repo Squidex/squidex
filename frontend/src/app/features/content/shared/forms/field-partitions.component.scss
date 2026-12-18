@@ -1,0 +1,18 @@
+@import 'mixins';
+@import 'vars';
+
+.partition-field {
+    align-items: center;
+    margin-top: 0;
+    margin-bottom: .5rem;
+}
+
+.partition {
+    border-left: 2px solid $color-border;
+    margin-bottom: 1rem;
+    padding-left: 1rem;
+}
+
+.partition-add {
+    margin-top: .75rem;
+}

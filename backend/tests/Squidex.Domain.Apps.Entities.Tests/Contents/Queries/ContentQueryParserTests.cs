@@ -8,11 +8,13 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.Contents.Text;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Collections;
 using Squidex.Infrastructure.Json.Objects;
 using Squidex.Infrastructure.Queries;
 using Squidex.Infrastructure.Validation;
@@ -30,11 +32,52 @@ public class ContentQueryParserTests : GivenContext
 
         Schema = Schema
             .AddString(1, "firstName", Partitioning.Invariant)
-            .AddGeolocation(2, "geo", Partitioning.Invariant);
+            .AddGeolocation(2, "geo", Partitioning.Invariant)
+            .AddString(3, "price", Partitioning.FromString("regional"));
+
+        var dimension = new AppPartitionDimension("market", Values: ReadonlyList.Create(new AppPartitionValue("ch")));
+
+        App = App with
+        {
+            Partitions = AppPartitions.Empty.Add("regional").Update("regional", null, ReadonlyList.Create(dimension)),
+        };
 
         var cache = new MemoryCache(Options.Create(new MemoryCacheOptions()));
 
         sut = new ContentQueryParser(AppProvider, textIndex, options, cache, TestUtils.DefaultSerializer);
+    }
+
+    [Fact]
+    public async Task Should_map_invariant_to_wildcard_of_custom_partition_for_odata()
+    {
+        var query = Q.Empty.WithODataQuery("$filter=data/price/iv eq 'ABC'&$orderby=data/price/iv asc");
+
+        var q = await sut.ParseAsync(ApiContext, query, Schema, CancellationToken);
+
+        Assert.Equal("Filter: data.price.* == 'ABC'; Take: 30; Sort: data.price.* Ascending, id Ascending", q!.Query.ToString());
+    }
+
+    [Theory]
+    [InlineData("*")]
+    [InlineData("market=ch")]
+    public async Task Should_parse_json_query_with_custom_partition_key(string key)
+    {
+        var query = Q.Empty.WithJsonQuery($"{{ \"filter\": {{ \"path\": \"data.price.{key}\", \"op\": \"eq\", \"value\": \"ABC\" }} }}");
+
+        var q = await sut.ParseAsync(ApiContext, query, Schema, CancellationToken);
+
+        Assert.Equal($"Filter: data.price.{key} == 'ABC'; Take: 30; Sort: lastModified Descending, id Ascending", q!.Query.ToString());
+    }
+
+    [Theory]
+    [InlineData("iv")]
+    [InlineData("market=unknown")]
+    [InlineData("other=ch")]
+    public async Task Should_throw_if_custom_partition_key_is_not_valid(string key)
+    {
+        var query = Q.Empty.WithJsonQuery($"{{ \"filter\": {{ \"path\": \"data.price.{key}\", \"op\": \"eq\", \"value\": \"ABC\" }} }}");
+
+        await Assert.ThrowsAsync<ValidationException>(() => sut.ParseAsync(ApiContext, query, Schema, CancellationToken));
     }
 
     [Fact]

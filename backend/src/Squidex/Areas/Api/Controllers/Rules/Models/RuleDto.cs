@@ -120,26 +120,26 @@ public sealed class RuleDto : Resource
 
     private RuleDto CreateLinks(Resources resources, EnrichedRule rule, bool canRun, IRuleRunnerService ruleRunnerService)
     {
-        var values = new { app = resources.App, id = Id };
+        var app = resources.App;
 
         if (resources.CanDisableRule)
         {
             if (IsEnabled)
             {
                 AddPutLink("disable",
-                    resources.Url<RulesController>(x => nameof(x.DisableRule), values));
+                    ApiUrls.Rules.DisableRule(app, Id));
             }
             else
             {
                 AddPutLink("enable",
-                    resources.Url<RulesController>(x => nameof(x.EnableRule), values));
+                    ApiUrls.Rules.EnableRule(app, Id));
             }
         }
 
         if (resources.CanUpdateRule)
         {
             AddPutLink("update",
-                resources.Url<RulesController>(x => nameof(x.PutRule), values));
+                ApiUrls.Rules.PutRule(app, Id));
         }
 
         if (resources.CanRunRuleEvents)
@@ -147,34 +147,32 @@ public sealed class RuleDto : Resource
             if (rule.Trigger is ManualTrigger)
             {
                 AddPutLink("trigger",
-                    resources.Url<RulesController>(x => nameof(x.TriggerRule), values));
+                    ApiUrls.Rules.TriggerRule(app, Id));
             }
 
             if (canRun && ruleRunnerService.CanRunRule(rule))
             {
                 AddPutLink("run",
-                    resources.Url<RulesController>(x => nameof(x.PutRuleRun), values));
+                    ApiUrls.Rules.PutRuleRun(app, Id));
             }
 
             if (canRun && ruleRunnerService.CanRunFromSnapshots(rule))
             {
-                var snaphshotValues = new { values.app, values.id, fromSnapshots = true };
-
                 AddPutLink("run/snapshots",
-                    resources.Url<RulesController>(x => nameof(x.PutRuleRun), snaphshotValues));
+                    ApiUrls.Rules.PutRuleRun(app, Id, fromSnapshots: true));
             }
         }
 
         if (resources.CanReadRuleEvents)
         {
             AddGetLink("logs",
-                resources.Url<RulesController>(x => nameof(x.GetEvents), values));
+                ApiUrls.Rules.GetEvents(app, Id));
         }
 
         if (resources.CanDeleteRule)
         {
             AddDeleteLink("delete",
-                resources.Url<RulesController>(x => nameof(x.DeleteRule), values));
+                ApiUrls.Rules.DeleteRule(app, Id));
         }
 
         return this;

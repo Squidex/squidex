@@ -1,0 +1,142 @@
+u@let partitionValue = partition();
+<div class="table-items-row table-items-row-expandable" attr.data-testid="partition_{{ partitionValue.key }}">
+    <div class="table-items-row-summary row gx-2 align-items-center">
+        <div class="col-2">
+            <span class="truncate">{{ partitionValue.key }}</span>
+        </div>
+
+        <div class="col">
+            <span class="truncate">{{ partitionValue.name }}</span>
+        </div>
+
+        <div class="col">
+            <span class="truncate text-muted">{{ dimensionsSummary() }}</span>
+        </div>
+
+        <div class="col-auto">
+            <div class="float-end">
+                <button
+                    class="btn btn-outline-secondary btn-expand me-1"
+                    attr.aria-label="{{ 'common.options' | sqxTranslate }}"
+                    [class.expanded]="isEditing()"
+                    (click)="toggleEditing()"
+                    type="button">
+                    <span class="hidden">{{ "common.settings" | sqxTranslate }}</span> <i class="icon-settings"></i>
+                </button>
+                <button
+                    class="btn btn-text-danger"
+                    attr.aria-label="{{ 'common.delete' | sqxTranslate }}"
+                    confirmRememberKey="deletePartition"
+                    confirmText="i18n:appPartitions.deleteConfirmText"
+                    confirmTitle="i18n:appPartitions.deleteConfirmTitle"
+                    [disabled]="!partitionValue.canDelete"
+                    (sqxConfirmClick)="delete()"
+                    type="button">
+                    <i class="icon-bin3"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isEditing()) {
+        <div class="table-items-row-details">
+            <form (ngSubmit)="save()">
+                <div class="table-items-row-details-tabs clearfix">
+                    <div class="float-end">
+                        <button class="btn btn-text-secondary" (click)="toggleEditing()" type="button">
+                            {{ "common.cancel" | sqxTranslate }}
+                        </button>
+                        @if (isEditable()) {
+                            <button class="btn btn-primary ms-1" type="submit">{{ "common.save" | sqxTranslate }}</button>
+                        }
+                    </div>
+                </div>
+
+                <div class="table-items-row-details-tab">
+                    <sqx-form-row [for]="editForm.form.name" label="common.name" [prefix]="partitionValue.key">
+                        <input class="form-control" id="{{ partitionValue.key }}_name" [formField]="editForm.form.name" placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
+                    </sqx-form-row>
+
+                    <sqx-form-row for="dimensions" hideError hint="appPartitions.dimensionsHint" label="appPartitions.dimensions" [prefix]="partitionValue.key">
+                        @let dimensions = editForm.model().dimensions;
+                        @if (dimensions.length > 0) {
+                            <div
+                                class="dimensions"
+                                cdkDropList
+                                [cdkDropListDisabled]="!isEditable()"
+                                (cdkDropListDropped)="editForm.moveDimension($event.previousIndex, $event.currentIndex)">
+                                @for (dimension of dimensions; track $index; let d = $index) {
+                                    <div class="dimension table-drag" cdkDrag cdkDragLockAxis="y">
+                                        <div class="row g-0 align-items-center">
+                                            @if (isEditable()) {
+                                                <div class="col-auto">
+                                                    <i class="icon-drag2 drag-handle me-1" cdkDragHandle></i>
+                                                </div>
+                                            }
+
+                                            <div class="col-3">
+                                                <span class="truncate">{{ dimension.key }}</span>
+                                            </div>
+
+                                            <div class="col overflow-hidden">
+                                                @if (dimension.isLanguage) {
+                                                    <span class="truncate text-muted">{{ "appPartitions.languageDimension" | sqxTranslate }}</span>
+                                                } @else {
+                                                    <span class="truncate">
+                                                        {{ dimension.name }} <span class="text-muted">{{ valuesSummary(dimension) }}</span>
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <div class="col-auto">
+                                                <button
+                                                    class="btn btn-text-secondary btn-sm"
+                                                    attr.aria-label="{{ 'common.edit' | sqxTranslate }}"
+                                                    (click)="editDimension(d)"
+                                                    title="i18n:common.edit"
+                                                    type="button">
+                                                    <i class="icon-pencil"></i>
+                                                </button>
+                                                @if (isEditable()) {
+                                                    <button
+                                                        class="btn btn-text-danger btn-sm"
+                                                        attr.aria-label="{{ 'common.delete' | sqxTranslate }}"
+                                                        [disabled]="dimensions.length === 1"
+                                                        (click)="editForm.removeDimension(d)"
+                                                        type="button">
+                                                        <i class="icon-bin3"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (isEditable()) {
+                            <div class="d-flex gap-1 mt-2">
+                                <button class="btn btn-outline-success" (click)="editDimension(dimensions.length)" type="button">
+                                    <i class="icon-add"></i> {{ "appPartitions.addDimension" | sqxTranslate }}
+                                </button>
+
+                                @if (!editForm.hasLanguage()) {
+                                    <button class="btn btn-outline-success" (click)="editForm.addLanguageDimension()" type="button">
+                                        <i class="icon-add"></i> {{ "appPartitions.addLanguageDimension" | sqxTranslate }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </sqx-form-row>
+                </div>
+            </form>
+        </div>
+    }
+
+    <sqx-partition-dimension-dialog
+        (apply)="applyDimension($event)"
+        (dialogClose)="dimensionDialog.hide()"
+        [dimension]="editForm.model().dimensions[dimensionIndex()]"
+        [isEditable]="isEditable()"
+        *sqxModal="dimensionDialog" />
+</div>

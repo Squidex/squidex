@@ -74,6 +74,7 @@ public sealed class ContentsController(
     [AcceptHeader.Fields]
     [AcceptHeader.Flatten]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [AcceptHeader.NoSlowTotal]
     [AcceptHeader.NoTotal]
     [AcceptHeader.Unpublished]
@@ -108,6 +109,7 @@ public sealed class ContentsController(
     [AcceptHeader.Fields]
     [AcceptHeader.Flatten]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [AcceptHeader.NoSlowTotal]
     [AcceptHeader.NoTotal]
     [AcceptHeader.Unpublished]
@@ -143,6 +145,7 @@ public sealed class ContentsController(
     [AcceptHeader.Fields]
     [AcceptHeader.Flatten]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [AcceptHeader.Unpublished]
     public async Task<IActionResult> GetContent(string app, string schema, DomainId id, long version = EtagVersion.Any)
     {
@@ -207,6 +210,7 @@ public sealed class ContentsController(
     [AcceptHeader.Fields]
     [AcceptHeader.Flatten]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [AcceptHeader.Unpublished]
     [AcceptHeader.NoSlowTotal]
     [AcceptHeader.NoTotal]
@@ -242,6 +246,7 @@ public sealed class ContentsController(
     [AcceptHeader.Fields]
     [AcceptHeader.Flatten]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [AcceptHeader.Unpublished]
     [AcceptHeader.NoSlowTotal]
     [AcceptHeader.NoTotal]
@@ -275,6 +280,7 @@ public sealed class ContentsController(
     [ApiCosts(1)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [Obsolete("Use ID endpoint with version query.")]
     public async Task<IActionResult> GetContentVersion(string app, string schema, DomainId id, int version)
     {
@@ -311,6 +317,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsCreate)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PostContent(string app, string schema, CreateContentDto request)
     {
@@ -399,6 +406,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsUpsert)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PostUpsertContent(string app, string schema, DomainId id, UpsertContentDto request)
     {
@@ -428,6 +436,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsUpdateOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PutContent(string app, string schema, DomainId id, UpdateContentDto request)
     {
@@ -456,6 +465,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsUpdateOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PutContentDefaults(string app, string schema, DomainId id, EnrichContentDefaultsDto request)
     {
@@ -485,6 +495,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsUpdateOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PatchContent(string app, string schema, DomainId id, [FromBody] ContentData request)
     {
@@ -514,6 +525,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsChangeStatusOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> PutContentStatus(string app, string schema, DomainId id, [FromBody] ChangeStatusDto request)
     {
@@ -542,6 +554,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsChangeStatusOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> DeleteContentStatus(string app, string schema, DomainId id)
     {
@@ -569,6 +582,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsVersionCreateOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> CreateDraft(string app, string schema, DomainId id)
     {
@@ -596,6 +610,7 @@ public sealed class ContentsController(
     [ApiPermissionOrAnonymous(PermissionIds.AppContentsVersionDeleteOwn)]
     [AcceptHeader.Unpublished]
     [AcceptHeader.Languages]
+    [AcceptHeader.Partitions]
     [ApiCosts(1)]
     public async Task<IActionResult> DeleteVersion(string app, string schema, DomainId id)
     {

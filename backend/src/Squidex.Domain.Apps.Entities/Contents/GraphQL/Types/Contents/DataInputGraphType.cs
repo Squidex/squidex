@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using GraphQL.Types;
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Schemas;
 
 namespace Squidex.Domain.Apps.Entities.Contents.GraphQL.Types.Contents;
@@ -45,6 +46,18 @@ internal sealed class DataInputGraphType : InputObjectGraphType
                     Resolver = null,
                     Description = fieldInfo.Field.RawProperties.Hints,
                     SourceName = partitionKey,
+                });
+            }
+
+            if (partitioning is CustomPartitioning)
+            {
+                fieldGraphType.AddField(new FieldTypeWithSourceName
+                {
+                    Name = CustomPartitioning.ValuesName,
+                    ResolvedType = Scalars.Json,
+                    Resolver = null,
+                    Description = FieldDescriptions.ContentPartitionValues,
+                    SourceName = CustomPartitioning.ValuesName,
                 });
             }
 

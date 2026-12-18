@@ -10,7 +10,7 @@ using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.ExtractReferenceIds;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types.Primitives;
-using Squidex.Web.Services;
+using Squidex.Pipeline;
 
 namespace Squidex.Config.Domain;
 

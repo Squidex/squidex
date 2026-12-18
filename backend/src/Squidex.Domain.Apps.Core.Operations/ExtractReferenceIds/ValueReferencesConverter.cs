@@ -12,15 +12,15 @@ using Squidex.Infrastructure.Json.Objects;
 
 namespace Squidex.Domain.Apps.Core.ExtractReferenceIds;
 
-public sealed class ValueReferencesConverter(HashSet<DomainId>? validIds = null) : IContentValueConverter
+public sealed class ValueReferencesConverter(HashSet<DomainId> validAssets, HashSet<DomainId> validContents) : IContentValueConverter
 {
     public (bool Remove, JsonValue) ConvertValue(IField field, JsonValue source, IField? parent)
     {
-        if (validIds == null || source == default)
+        if (source == default)
         {
             return (false, source);
         }
 
-        return (false, ReferencesCleaner.Cleanup(field, source, validIds));
+        return (false, ReferencesCleaner.Cleanup(field, source, validAssets, validContents));
     }
 }

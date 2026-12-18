@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using NodaTime;
@@ -14,6 +15,8 @@ namespace Squidex.Infrastructure.Counts;
 
 internal sealed class MongoCountCollection(IMongoDatabase database, ILogger log, string name) : MongoRepositoryBase<MongoCountEntity>(database)
 {
+    private const long CacheLimit = 5_000;
+    private readonly ConcurrentDictionary<string, bool> pendingRefreshes = new ConcurrentDictionary<string, bool>();
     private readonly string collectionName = $"{name}_Count";
 
     protected override string CollectionName()
@@ -27,7 +30,7 @@ internal sealed class MongoCountCollection(IMongoDatabase database, ILogger log,
         var (cachedTotal, isOutdated) = await CountAsync(key, ct);
 
         // This is our hardcoded limit at the moment. Usually schemas are much smaller anyway.
-        if (cachedTotal < 5_000)
+        if (cachedTotal < CacheLimit)
         {
             // We always want to have up to date collection sizes for smaller schemas.
             return await RefreshTotalAsync(key, cachedTotal, provider, ct);
@@ -44,6 +47,12 @@ internal sealed class MongoCountCollection(IMongoDatabase database, ILogger log,
 
     private async Task RefreshSilentAsync(string key, long cachedCount, Func<CancellationToken, Task<long>> provider)
     {
+        // Other requests for the same key would only run the same slow query again.
+        if (!pendingRefreshes.TryAdd(key, true))
+        {
+            return;
+        }
+
         try
         {
             await RefreshTotalAsync(key, cachedCount, provider, default);
@@ -52,6 +61,10 @@ internal sealed class MongoCountCollection(IMongoDatabase database, ILogger log,
         {
             LogMessages.LogFailedToUpdateCount(log, collectionName, ex);
         }
+        finally
+        {
+            pendingRefreshes.TryRemove(key, out _);
+        }
     }
 
     private async Task<long> RefreshTotalAsync(string key, long cachedCount, Func<CancellationToken, Task<long>> provider,
@@ -59,7 +72,8 @@ internal sealed class MongoCountCollection(IMongoDatabase database, ILogger log,
     {
         var actualCount = await provider(ct);
 
-        if (actualCount == cachedCount)
+        // Small totals are never served from the cache, but larger totals need the new timestamp to become fresh again.
+        if (actualCount == cachedCount && actualCount < CacheLimit)
         {
             return actualCount;
         }

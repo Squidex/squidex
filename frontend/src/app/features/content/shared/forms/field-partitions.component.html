@@ -1,0 +1,65 @@
+@let field = formModel().field;
+<div class="row partition-field" [class.mb-0]="isCollapsed()">
+    <div class="col-4">
+        <div class="truncate">
+            <label>
+                {{ field.displayName }} <span class="field-required" [class.hidden]="!field.properties.isRequired">*</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="col-8">
+        <sqx-menu alignment="right" small>
+            <ng-container *ngTemplateOutlet="buttons() ?? null" />
+        </sqx-menu>
+    </div>
+</div>
+
+@if (!isCollapsed()) {
+    @for (item of partitions(); track item.key) {
+        @let collapsed = !!item.form.collapsed();
+        <div class="form-group partition" attr.data-testid="partition_{{ item.key }}">
+            <sqx-field-editor
+                [comments]="comments()"
+                [form]="form()"
+                [formContext]="formContext()"
+                [formLevel]="formLevel()"
+                [formModel]="item.form"
+                [hasChatBot]="hasChatBot()"
+                [isCollapsed]="collapsed"
+                [isComparing]="isComparing()"
+                [label]="item.label"
+                [language]="item.language"
+                [languages]="languages()">
+                <ng-container>
+                    <button
+                        class="btn btn-sm btn-text-danger"
+                        attr.aria-label="{{ 'contents.partitionRemoveValue' | sqxTranslate }}"
+                        [disabled]="isReadonly() || formModel().disabled()"
+                        (click)="remove(item.key)"
+                        title="i18n:contents.partitionRemoveValue"
+                        type="button">
+                        <i class="icon-bin3"></i>
+                    </button>
+
+                    <sqx-menu-item
+                        (action)="collapsed ? item.form.expand() : item.form.collapse()"
+                        [icon]="collapsed ? 'angle-down' : 'angle-up'"
+                        [menuLabel]="collapsed ? 'i18n:common.collapse' : 'i18n:common.expand'"
+                        small
+                        tooltip="i18n:contents.arrayCollapseItem" />
+                </ng-container>
+            </sqx-field-editor>
+        </div>
+    }
+}
+
+@if (!isReadonly() && !formModel().disabled() && !isCollapsed()) {
+    <div class="partition-add d-flex gap-1 align-items-center">
+        <sqx-field-dimensions [languages]="languages()" [partition]="partition()" [(selection)]="selection" />
+
+        <button class="btn btn-sm btn-outline-success" [disabled]="!canAdd()" (click)="add()" type="button">
+            <i class="icon-add"></i> {{ "contents.partitionAddValue" | sqxTranslate }}
+        </button>
+    </div>
+}

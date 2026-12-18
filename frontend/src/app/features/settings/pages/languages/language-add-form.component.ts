@@ -9,7 +9,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { Observable, of } from 'rxjs';
-import { addLanguageForm, AutocompleteComponent, AutocompleteSource, FormHintComponent, LanguageDto, LanguagesState, StringHelper, TranslatePipe } from '@app/shared';
+import { addLanguageForm, AutocompleteComponent, AutocompleteSource, ControlErrorsComponent, FormHintComponent, LanguageDto, LanguagesState, StringHelper, TranslatePipe } from '@app/shared';
 
 class LanguageSource implements AutocompleteSource {
     constructor(
@@ -46,6 +46,7 @@ class LanguageSource implements AutocompleteSource {
     templateUrl: './language-add-form.component.html',
     imports: [
         AutocompleteComponent,
+        ControlErrorsComponent,
         FormField,
         FormHintComponent,
         FormsModule,
@@ -68,5 +69,9 @@ export class LanguageAddFormComponent {
         this.addLanguageForm.submit(value => {
             return this.languagesState.add(value.language);
         }, { resetAfterSubmit: true });
+    }
+
+    protected cancel() {
+        this.addLanguageForm.reset();
     }
 }

@@ -70,20 +70,20 @@ public sealed class RoleDto : Resource
 
     public RoleDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, roleName = Name };
+        var app = resources.App;
 
         if (!IsDefaultRole)
         {
             if (resources.CanUpdateRole)
             {
                 AddPutLink("update",
-                    resources.Url<AppRolesController>(x => nameof(x.PutRole), values));
+                    ApiUrls.AppRoles.PutRole(app, Name));
             }
 
             if (resources.CanDeleteRole && NumClients == 0 && NumContributors == 0)
             {
                 AddDeleteLink("delete",
-                    resources.Url<AppRolesController>(x => nameof(x.DeleteRole), values));
+                    ApiUrls.AppRoles.DeleteRole(app, Name));
             }
         }
 

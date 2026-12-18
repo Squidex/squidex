@@ -26,6 +26,7 @@
     <ProjectReference Include="..\Squidex.Infrastructure\Squidex.Infrastructure.csproj" />
     <ProjectReference Include="..\Squidex.Shared\Squidex.Shared.csproj" />
     <ProjectReference Include="..\Squidex.Web\Squidex.Web.csproj" />
+    <ProjectReference Include="..\Squidex.Web.CodeGenerator\Squidex.Web.CodeGenerator.csproj" OutputItemType="Analyzer" SetTargetFramework="TargetFramework=netstandard2.0" ReferenceOutputAssembly="false" />
   </ItemGroup>
   
   <ItemGroup>
@@ -38,15 +39,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.6" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="10.0.6" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.6" />
-    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="10.0.6" />
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.CodeAnalysis.RulesetToEditorconfigConverter" Version="4.14.0" />
     <PackageReference Include="Microsoft.Data.Edm" Version="5.8.5" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.5.0" />
-    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.17.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.19.2" />
     <PackageReference Include="Microsoft.OData.Core" Version="8.4.3" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.3.0" />
     <PackageReference Include="NetTopologySuite.IO.GeoJSON4STJ" Version="4.0.0" />
@@ -65,7 +67,7 @@
     <PackageReference Include="Squidex.Assets.ImageSharp" Version="8.0.10" />
     <PackageReference Include="Squidex.Assets.S3" Version="8.0.10" />
     <PackageReference Include="Squidex.Assets.TusAdapter" Version="8.0.10" />
-    <PackageReference Include="Squidex.ClientLibrary" Version="22.6.0" />
+    <PackageReference Include="Squidex.ClientLibrary" Version="22.9.0" />
     <PackageReference Include="Squidex.Hosting" Version="8.0.10" />
     <PackageReference Include="Squidex.Messaging.All" Version="8.0.10" />
     <PackageReference Include="Squidex.Messaging.Subscriptions" Version="8.0.10" />
@@ -78,7 +80,7 @@
   </ItemGroup>
 	
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IncludeMagick)' == 'true'">

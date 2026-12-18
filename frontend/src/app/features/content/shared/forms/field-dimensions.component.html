@@ -1,0 +1,15 @@
+<div class="d-flex gap-1">
+    @for (dimension of dimensions(); track dimension.key) {
+        @let current = selection()[dimension.key] || '';
+        <select
+            class="form-select form-select-sm w-auto"
+            attr.aria-label="{{ dimension.name }}"
+            (change)="change(dimension, $any($event.target).value)"
+            [title]="dimension.name">
+            <option [selected]="!current" value="">{{ dimension.name }}: *</option>
+            @for (value of dimension.values; track value.key) {
+                <option [selected]="current === value.key" [value]="value.key">{{ dimension.name }}: {{ value.name }}</option>
+            }
+        </select>
+    }
+</div>

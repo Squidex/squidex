@@ -30,28 +30,28 @@ public static class EdmModelConverter
 
             foreach (var field in FilterSchema.GetConflictFreeFields(schema.Fields))
             {
-                var fieldName = field.Path.EscapeEdmField();
+                var fieldName = (field.Alias ?? field.Path).EscapeEdmField();
 
                 switch (field.Schema.Type)
                 {
                     case FilterSchemaType.Boolean:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.Boolean, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.Boolean, field.IsNullable));
                         break;
                     case FilterSchemaType.DateTime:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.DateTimeOffset, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.DateTimeOffset, field.IsNullable));
                         break;
                     case FilterSchemaType.GeoObject:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.GeographyPoint, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.GeographyPoint, field.IsNullable));
                         break;
                     case FilterSchemaType.Guid:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.Guid, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.Guid, field.IsNullable));
                         break;
                     case FilterSchemaType.Number:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.Double, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.Double, field.IsNullable));
                         break;
                     case FilterSchemaType.String:
                     case FilterSchemaType.StringArray:
-                        target.AddStructuralProperty(fieldName, EdmPrimitiveTypeKind.String, field.IsNullable);
+                        AddProperty(target, field, fieldName, EdmCoreModel.Instance.GetPrimitive(EdmPrimitiveTypeKind.String, field.IsNullable));
                         break;
                     case FilterSchemaType.Object:
                     case FilterSchemaType.ObjectArray:
@@ -76,7 +76,7 @@ public static class EdmModelConverter
                                 Convert(result, field.Schema);
                             }
 
-                            target.AddStructuralProperty(fieldName, new EdmComplexTypeReference(result, field.IsNullable));
+                            AddProperty(target, field, fieldName, new EdmComplexTypeReference(result, field.IsNullable));
 
                             entityPath.Pop();
                             break;
@@ -93,7 +93,7 @@ public static class EdmModelConverter
                                 model.AddElement(result);
                             }
 
-                            target.AddStructuralProperty(fieldName, new EdmComplexTypeReference(result, field.IsNullable));
+                            AddProperty(target, field, fieldName, new EdmComplexTypeReference(result, field.IsNullable));
                             break;
                         }
                 }
@@ -110,6 +110,17 @@ public static class EdmModelConverter
         model.AddElement(entityType);
 
         return model;
+    }
+
+    private static void AddProperty(EdmStructuredType target, FilterField field, string name, IEdmTypeReference type)
+    {
+        if (field.Alias == null)
+        {
+            target.AddStructuralProperty(name, type);
+            return;
+        }
+
+        target.AddProperty(new EdmAliasProperty(target, name, type, field.Path));
     }
 
     public static string EscapeEdmField(this string field)

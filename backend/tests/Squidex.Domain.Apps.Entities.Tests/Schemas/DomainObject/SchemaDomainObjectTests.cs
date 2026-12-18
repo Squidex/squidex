@@ -31,7 +31,7 @@ public class SchemaDomainObjectTests : HandlerTestBase<Schema>
         var log = A.Fake<ILogger<SchemaDomainObject>>();
 
 #pragma warning disable MA0056 // Do not call overridable members in constructor
-        sut = new SchemaDomainObject(Id, PersistenceFactory, log);
+        sut = new SchemaDomainObject(Id, PersistenceFactory, log, AppProvider);
 #pragma warning restore MA0056 // Do not call overridable members in constructor
     }
 

@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Text.Json.Serialization;
 using Squidex.Infrastructure.Collections;
 
 #pragma warning disable SA1313 // Parameter names should begin with lower-case letter
@@ -24,6 +25,9 @@ public sealed record FilterSchema(FilterSchemaType Type)
     public static readonly FilterSchema StringArray = new FilterSchema(FilterSchemaType.StringArray);
 
     public ReadonlyList<FilterField>? Fields { get; init; }
+
+    [JsonIgnore]
+    public Func<string, FilterField?>? DynamicFields { get; init; }
 
     public string[]? AllowedValues { get; init; }
 

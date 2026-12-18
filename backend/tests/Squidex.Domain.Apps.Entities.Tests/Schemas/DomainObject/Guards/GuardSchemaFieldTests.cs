@@ -284,7 +284,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field1", Properties = validProperties };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("A field with the same name already exists."));
     }
 
@@ -293,7 +293,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field301", Properties = validProperties, ParentFieldId = 3 };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("A field with the same name already exists."));
     }
 
@@ -302,7 +302,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "INVALID_NAME", Properties = validProperties };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("Name is not a Javascript property name.", "Name"));
     }
 
@@ -311,7 +311,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field5", Properties = invalidProperties };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("Max length must be greater or equal to min length.", "Properties.MinLength", "Properties.MaxLength"));
     }
 
@@ -320,7 +320,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field5", Properties = null! };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("Properties is required.", "Properties"));
     }
 
@@ -329,8 +329,27 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field5", Partitioning = "INVALID_PARTITIONING", Properties = validProperties };
 
-        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema),
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
             new ValidationError("Partitioning is not a valid value.", "Partitioning"));
+    }
+
+    [Fact]
+    public void CanAdd_should_throw_exception_if_partition_not_found()
+    {
+        var command = new AddField { Name = "field5", Partitioning = "regional", Properties = validProperties };
+
+        ValidationAssert.Throws(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions),
+            new ValidationError("Partitioning is not a valid value.", "Partitioning"));
+    }
+
+    [Fact]
+    public void CanAdd_should_not_throw_exception_if_partition_exists()
+    {
+        App = App with { Partitions = App.Partitions.Add("regional") };
+
+        var command = new AddField { Name = "field5", Partitioning = "regional", Properties = validProperties };
+
+        GuardSchemaField.CanAdd(command, Schema, App.Partitions);
     }
 
     [Fact]
@@ -338,7 +357,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field302", Properties = validProperties, ParentFieldId = 99 };
 
-        Assert.Throws<DomainObjectNotFoundException>(() => GuardSchemaField.CanAdd(command, Schema));
+        Assert.Throws<DomainObjectNotFoundException>(() => GuardSchemaField.CanAdd(command, Schema, App.Partitions));
     }
 
     [Fact]
@@ -346,7 +365,7 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field5", Properties = validProperties };
 
-        GuardSchemaField.CanAdd(command, Schema);
+        GuardSchemaField.CanAdd(command, Schema, App.Partitions);
     }
 
     [Fact]
@@ -354,6 +373,6 @@ public class GuardSchemaFieldTests : GivenContext, IClassFixture<TranslationsFix
     {
         var command = new AddField { Name = "field1", Properties = validProperties, ParentFieldId = 3 };
 
-        GuardSchemaField.CanAdd(command, Schema);
+        GuardSchemaField.CanAdd(command, Schema, App.Partitions);
     }
 }

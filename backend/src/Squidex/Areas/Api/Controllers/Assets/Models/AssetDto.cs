@@ -173,52 +173,44 @@ public sealed class AssetDto : Resource
     {
         var app = resources.App;
 
-        var values = new { app, id = Id };
-
-        AddSelfLink(resources.Url<AssetsController>(x => nameof(x.GetAsset), values));
+        AddSelfLink(ApiUrls.Assets.GetAsset(app, Id));
 
         if (resources.CanUpdateAsset)
         {
             AddPutLink("update",
-                resources.Url<AssetsController>(x => nameof(x.PutAsset), values));
+                ApiUrls.Assets.PutAsset(app, Id));
         }
 
         if (resources.CanUpdateAsset)
         {
             AddPutLink("move",
-                resources.Url<AssetsController>(x => nameof(x.PutAssetParent), values));
+                ApiUrls.Assets.PutAssetParent(app, Id));
         }
 
         if (resources.CanUploadAsset)
         {
             AddPutLink("upload",
-                resources.Url<AssetsController>(x => nameof(x.PutAssetContent), values));
+                ApiUrls.Assets.PutAssetContent(app, Id));
         }
 
         if (resources.CanDeleteAsset)
         {
             AddDeleteLink("delete",
-                resources.Url<AssetsController>(x => nameof(x.DeleteAsset), values));
+                ApiUrls.Assets.DeleteAsset(app, Id));
         }
 
         if (!string.IsNullOrWhiteSpace(Slug))
         {
-            var idValues = new { app, idOrSlug = Id, more = Slug };
-
             AddGetLink("content",
-                resources.Url<AssetContentController>(x => nameof(x.GetAssetContentBySlug), idValues));
-
-            var slugValues = new { app, idOrSlug = Slug };
+                ApiUrls.AssetContent.GetAssetContentBySlug(app, Id.ToString(), Slug));
 
             AddGetLink("content/slug",
-                resources.Url<AssetContentController>(x => nameof(x.GetAssetContentBySlug), slugValues));
+                ApiUrls.AssetContent.GetAssetContentBySlug(app, Slug));
         }
         else
         {
-            var idValues = new { app, idOrSlug = Id };
-
             AddGetLink("content",
-                resources.Url<AssetContentController>(x => nameof(x.GetAssetContentBySlug), idValues));
+                ApiUrls.AssetContent.GetAssetContentBySlug(app, Id.ToString()));
         }
 
         return this;

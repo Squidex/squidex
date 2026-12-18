@@ -51,41 +51,41 @@ public sealed class NestedFieldDto : Resource
 
         if (allowUpdate)
         {
-            var values = new { app = resources.App, schema, parentId, id = FieldId };
+            var app = resources.App;
 
             AddPutLink("update",
-                resources.Url<SchemaFieldsController>(x => nameof(x.PutNestedField), values));
+                ApiUrls.SchemaFields.PutNestedField(app, schema, parentId, FieldId));
 
             if (IsHidden)
             {
                 AddPutLink("show",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.ShowNestedField), values));
+                    ApiUrls.SchemaFields.ShowNestedField(app, schema, parentId, FieldId));
             }
             else
             {
                 AddPutLink("hide",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.HideNestedField), values));
+                    ApiUrls.SchemaFields.HideNestedField(app, schema, parentId, FieldId));
             }
 
             if (IsDisabled)
             {
                 AddPutLink("enable",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.EnableNestedField), values));
+                    ApiUrls.SchemaFields.EnableNestedField(app, schema, parentId, FieldId));
             }
             else
             {
                 AddPutLink("disable",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.DisableNestedField), values));
+                    ApiUrls.SchemaFields.DisableNestedField(app, schema, parentId, FieldId));
             }
 
             if (!IsLocked)
             {
                 AddPutLink("lock",
-                    resources.Url<SchemaFieldsController>(x => nameof(x.LockNestedField), values));
+                    ApiUrls.SchemaFields.LockNestedField(app, schema, parentId, FieldId));
             }
 
             AddDeleteLink("delete",
-                resources.Url<SchemaFieldsController>(x => nameof(x.DeleteNestedField), values));
+                ApiUrls.SchemaFields.DeleteNestedField(app, schema, parentId, FieldId));
         }
     }
 }

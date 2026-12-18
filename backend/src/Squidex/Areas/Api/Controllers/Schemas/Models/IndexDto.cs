@@ -38,12 +38,13 @@ public sealed class IndexDto : Resource
 
     private IndexDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, schema = resources.Schema, name = Name };
+        var app = resources.App;
+        var schema = resources.Schema;
 
         if (resources.CanManageIndexes(resources.Schema!))
         {
             AddDeleteLink("delete",
-                resources.Url<SchemaIndexesController>(x => nameof(x.DeleteIndex), values));
+                ApiUrls.SchemaIndexes.DeleteIndex(app, schema, Name));
         }
 
         return this;

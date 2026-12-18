@@ -74,7 +74,7 @@ public static class ContentConverterFlat
             return true;
         }
 
-        if (fieldData.TryGetValue(fallback, out var value))
+        if (fieldData.TryGetValue(fallback, out var value) || fieldData.TryGetValue(PartitionKey.WildcardText, out value))
         {
             result = value;
             return true;

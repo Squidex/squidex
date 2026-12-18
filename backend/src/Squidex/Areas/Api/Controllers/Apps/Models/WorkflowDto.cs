@@ -55,18 +55,18 @@ public sealed class WorkflowDto : Resource
 
     public WorkflowDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, id = Id };
+        var app = resources.App;
 
         if (resources.CanUpdateWorkflow)
         {
             AddPutLink("update",
-                resources.Url<AppWorkflowsController>(x => nameof(x.PutWorkflow), values));
+                ApiUrls.AppWorkflows.PutWorkflow(app, Id));
         }
 
         if (resources.CanDeleteWorkflow)
         {
             AddDeleteLink("delete",
-                resources.Url<AppWorkflowsController>(x => nameof(x.DeleteWorkflow), values));
+                ApiUrls.AppWorkflows.DeleteWorkflow(app, Id));
         }
 
         return this;

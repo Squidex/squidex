@@ -45,6 +45,12 @@
         </li>
     }
 
+    @if (app().canReadPartitions) {
+        <li class="nav-item">
+            <a class="nav-link" routerLink="partitions" routerLinkActive="active"> <i class="icon-grid"></i> {{ "common.partitions" | sqxTranslate }}</a>
+        </li>
+    }
+
     @if (app().canReadWorkflows) {
         <li class="nav-item" sqxTourStep="workflows">
             <a class="nav-link" routerLink="workflows" routerLinkActive="active"> <i class="icon-workflows"></i> {{ "common.workflows" | sqxTranslate }}</a>

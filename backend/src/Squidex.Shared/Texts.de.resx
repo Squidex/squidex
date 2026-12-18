@@ -142,6 +142,30 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>Die Datei ist kein Bild.</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>Der Schlüssel '{key}' wurde doppelt hinzugefügt.</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>Die Dimension hat keinen Ersatzwert '{fallback}'.</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>Ein Wert kann nicht auf sich selbst zurückfallen.</value>
+  </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>Der Hauptwert kann keine Fallback-Werte haben.</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>Nur eine Dimension kann die Sprache sein.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>Eine Dimension kann nur einen Hauptwert haben.</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>Der Schlüssel '{key}' ist reserviert.</value>
+  </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>Die Partition wird vom Schema '{schema}' verwendet.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Der Plan wird vom Team verwaltet.</value>
   </data>
@@ -771,6 +795,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>hat Sprache {[Language]} aktualisiert</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>hat Partition {[Key]} hinzugefügt</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>hat Partition {[Key]} gelöscht</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>hat Partition {[Key]} aktualisiert</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>hat den Plan auf {[Plan]} geändert</value>

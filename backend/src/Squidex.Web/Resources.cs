@@ -87,6 +87,13 @@ public sealed class Resources(ApiController controller)
 
     public bool CanDeleteLanguage => Can(PermissionIds.AppLanguagesDelete);
 
+    // Partitions
+    public bool CanCreatePartition => Can(PermissionIds.AppPartitionsCreate);
+
+    public bool CanUpdatePartitions => Can(PermissionIds.AppPartitionsUpdate);
+
+    public bool CanDeletePartition => Can(PermissionIds.AppPartitionsDelete);
+
     // Clients
     public bool CanCreateClient => Can(PermissionIds.AppClientsCreate);
 
@@ -163,26 +170,13 @@ public sealed class Resources(ApiController controller)
 
     public string? App => GetAppName();
 
-    public string? Schema => GetAppName();
+    public string? Schema => GetSchemaName();
 
     public string? Team => GetTeamId().ToString();
 
     public DomainId AppId => GetAppId();
 
     public ApiController Controller { get; } = controller;
-
-    public string Url<T>(Func<T?, string> action, object? values = null) where T : ApiController
-    {
-        var url = Controller.Url(action, values);
-
-        var basePath = Controller.HttpContext.Request.PathBase;
-        if (url.StartsWith(Controller.HttpContext.Request.PathBase, StringComparison.OrdinalIgnoreCase))
-        {
-            url = url[basePath.Value!.Length..];
-        }
-
-        return url;
-    }
 
     public bool IsUser(string userId)
     {

@@ -8,6 +8,7 @@
 using GraphQL;
 using GraphQL.Resolvers;
 using GraphQL.Types;
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Infrastructure;
@@ -324,6 +325,12 @@ internal sealed class FieldVisitor(Builder builder) : IFieldVisitor<FieldGraphSc
         return Resolvers.Sync<IReadOnlyDictionary<string, JsonValue>, object?>((source, fieldContext, context) =>
         {
             var key = fieldContext.FieldDefinition.SourceName();
+
+            // If the partitions are resolved with a header, the value has the shape of an invariant field.
+            if (key == PartitionKey.WildcardText && !source.ContainsKey(key))
+            {
+                key = InvariantPartitioning.Key;
+            }
 
             if (source.TryGetValue(key, out var value))
             {

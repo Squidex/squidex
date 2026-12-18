@@ -60,21 +60,19 @@ public sealed class ContentsDto : Resource
 
     private void CreateLinks(Resources resources, IContentWorkflow workflow, Schema schema)
     {
-        var values = new { app = resources.App, schema = schema.Name };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<ContentsController>(x => nameof(x.GetContents), values));
+        AddSelfLink(ApiUrls.Contents.GetContents(app, schema.Name));
 
-        if (resources.CanCreateContent(values.schema))
+        if (resources.CanCreateContent(schema.Name))
         {
             AddPostLink("create",
-                resources.Url<ContentsController>(x => nameof(x.PostContent), values));
+                ApiUrls.Contents.PostContent(app, schema.Name));
 
-            if (resources.CanChangeStatus(values.schema) && workflow.CanPublishInitial(resources.Context.UserPrincipal))
+            if (resources.CanChangeStatus(schema.Name) && workflow.CanPublishInitial(resources.Context.UserPrincipal))
             {
-                var publishValues = new { values.app, values.schema, publish = true };
-
                 AddPostLink("create/publish",
-                    resources.Url<ContentsController>(x => nameof(x.PostContent), publishValues));
+                    ApiUrls.Contents.PostContent(app, schema.Name) + "?publish=true");
             }
         }
     }

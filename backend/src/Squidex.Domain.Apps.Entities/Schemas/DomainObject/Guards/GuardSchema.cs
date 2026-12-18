@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Schemas.Commands;
 using Squidex.Infrastructure;
@@ -17,7 +18,7 @@ namespace Squidex.Domain.Apps.Entities.Schemas.DomainObject.Guards;
 
 public static class GuardSchema
 {
-    public static void CanCreate(CreateSchema command)
+    public static void CanCreate(CreateSchema command, AppPartitions partitions)
     {
         Guard.NotNull(command);
 
@@ -28,17 +29,17 @@ public static class GuardSchema
                 e(Not.ValidSlug(nameof(command.Name)), nameof(command.Name));
             }
 
-            ValidateUpsert(command, e);
+            ValidateUpsert(command, partitions, e);
         });
     }
 
-    public static void CanSynchronize(SynchronizeSchema command)
+    public static void CanSynchronize(SynchronizeSchema command, AppPartitions partitions)
     {
         Guard.NotNull(command);
 
         Validate.It(e =>
         {
-            ValidateUpsert(command, e);
+            ValidateUpsert(command, partitions, e);
         });
     }
 
@@ -123,7 +124,7 @@ public static class GuardSchema
         });
     }
 
-    private static void ValidateUpsert(IUpsertCommand command, AddValidation e)
+    private static void ValidateUpsert(IUpsertCommand command, AppPartitions partitions, AddValidation e)
     {
         if (command.Fields?.Length > 0)
         {
@@ -131,7 +132,7 @@ public static class GuardSchema
             {
                 var fieldPrefix = $"Fields[{fieldIndex}]";
 
-                ValidateRootField(field, fieldPrefix, e);
+                ValidateRootField(field, fieldPrefix, partitions, e);
             });
 
             foreach (var fieldName in command.Fields.Duplicates(x => x.Name))
@@ -154,7 +155,7 @@ public static class GuardSchema
         ValidateFieldRules(command.FieldRules, nameof(command.FieldRules), e);
     }
 
-    private static void ValidateRootField(UpsertSchemaField field, string prefix, AddValidation e)
+    private static void ValidateRootField(UpsertSchemaField field, string prefix, AppPartitions partitions, AddValidation e)
     {
         if (field == null)
         {
@@ -162,7 +163,7 @@ public static class GuardSchema
             return;
         }
 
-        if (!field.Partitioning.IsValidPartitioning())
+        if (!field.Partitioning.IsValidPartitioning(partitions))
         {
             e(Not.Valid(nameof(field.Partitioning)), $"{prefix}.{nameof(field.Partitioning)}");
         }

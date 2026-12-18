@@ -1,0 +1,37 @@
+// ==========================================================================
+//  Squidex Headless CMS
+// ==========================================================================
+//  Copyright (c) Squidex UG (haftungsbeschraenkt)
+//  All rights reserved. Licensed under the MIT license.
+// ==========================================================================
+
+using Squidex.Infrastructure.Json.Objects;
+
+namespace Squidex.Domain.Apps.Core.ValidateContent.Validators;
+
+public sealed class PartitionValidator(CustomPartitioning partitioning, IValidator valueValidator, bool isPartial) : IValidator
+{
+    public void Validate(object? value, ValidationContext context)
+    {
+        var partitions = new Dictionary<string, (bool IsOptional, IValidator Validator)>();
+
+        foreach (var key in partitioning.AllKeys)
+        {
+            partitions[key] = (partitioning.IsOptional(key), valueValidator);
+        }
+
+        if (value is IReadOnlyDictionary<string, JsonValue> values)
+        {
+            foreach (var key in values.Keys)
+            {
+                // Unknown keys are not added, so that the object validator reports them.
+                if (!partitions.ContainsKey(key) && partitioning.Contains(key))
+                {
+                    partitions[key] = (true, valueValidator);
+                }
+            }
+        }
+
+        new ObjectValidator<JsonValue>(partitions, isPartial, partitioning.ToString()).Validate(value, context);
+    }
+}

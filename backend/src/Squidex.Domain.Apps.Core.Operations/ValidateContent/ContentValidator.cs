@@ -110,6 +110,15 @@ public sealed class ContentValidator
         var valueValidator = CreateValueValidator(field);
 
         var partitioning = partitionResolver(field.Partitioning);
+
+        if (partitioning is CustomPartitioning customPartitioning)
+        {
+            return new AggregateValidator(
+                CreateFieldValidators(field)
+                    .Union(Enumerable.Repeat(
+                        new PartitionValidator(customPartitioning, valueValidator, isPartial), 1)));
+        }
+
         var partitions = new Dictionary<string, (bool IsOptional, IValidator Validator)>();
 
         foreach (var partitionKey in partitioning.AllKeys)

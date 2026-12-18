@@ -16,30 +16,30 @@ namespace Squidex.Domain.Apps.Core.ExtractReferenceIds;
 
 internal static class ReferencesExtractor
 {
-    public record struct Args(JsonValue Value, ISet<DomainId> Result, int Take, ResolvedComponents Components);
+    public record struct Args(JsonValue Value, ISet<DomainId> ResultAssets, ISet<DomainId> ResultContents, int Take, ResolvedComponents Components);
 
-    public static void Extract(IField field, JsonValue value, HashSet<DomainId> result, int take, ResolvedComponents components)
+    public static void Extract(IField field, JsonValue value, HashSet<DomainId> resultAssets, HashSet<DomainId> resultContents, int take, ResolvedComponents components)
     {
-        var args = new Args(value, result, take, components);
+        var args = new Args(value, resultAssets, resultContents, take, components);
 
         ExtractCore(field, args);
     }
 
-    public static void Extract(IEnumerable<IField> schema, ContentData data, HashSet<DomainId> result, int take, ResolvedComponents components)
+    public static void Extract(IEnumerable<IField> schema, ContentData data, HashSet<DomainId> resultAssets, HashSet<DomainId> resultContents, int take, ResolvedComponents components)
     {
         foreach (var field in schema)
         {
-            Extract(field, data, result, take, components);
+            Extract(field, data, resultAssets, resultContents, take, components);
         }
     }
 
-    public static void Extract(IField field, ContentData data, HashSet<DomainId> result, int take, ResolvedComponents components)
+    public static void Extract(IField field, ContentData data, HashSet<DomainId> resultAssets, HashSet<DomainId> resultContents, int take, ResolvedComponents components)
     {
         if (CanHaveReferences(field.RawProperties) && data.TryGetValue(field.Name, out var fieldData) && fieldData != null)
         {
             foreach (var (_, value) in fieldData)
             {
-                Extract(field, value, result, take, components);
+                Extract(field, value, resultAssets, resultContents, take, components);
             }
         }
     }
@@ -49,10 +49,10 @@ internal static class ReferencesExtractor
         switch (field)
         {
             case IField<AssetsFieldProperties>:
-                AddIds(ref args);
+                AddIds(ref args, args.ResultAssets);
                 break;
             case IField<ReferencesFieldProperties>:
-                AddIds(ref args);
+                AddIds(ref args, args.ResultContents);
                 break;
             case IField<ComponentFieldProperties>:
                 ExtractFromComponent(args.Value, args);
@@ -129,7 +129,7 @@ internal static class ReferencesExtractor
         return properties is ArrayFieldProperties or ReferencesFieldProperties or AssetsFieldProperties or ComponentFieldProperties or ComponentsFieldProperties;
     }
 
-    private static void AddIds(ref Args args)
+    private static void AddIds(ref Args args, ISet<DomainId> result)
     {
         var added = 0;
 
@@ -139,7 +139,7 @@ internal static class ReferencesExtractor
             {
                 if (id.Value is string s)
                 {
-                    args.Result.Add(DomainId.Create(s));
+                    result.Add(DomainId.Create(s));
 
                     added++;
 

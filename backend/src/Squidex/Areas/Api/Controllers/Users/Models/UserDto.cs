@@ -51,15 +51,13 @@ public sealed class UserDto : Resource
 
     private UserDto CreateLinks(Resources resources)
     {
-        var values = new { id = Id };
-
         if (resources.Controller is UserManagementController)
         {
-            AddSelfLink(resources.Url<UserManagementController>(c => nameof(c.GetUser), values));
+            AddSelfLink(ApiUrls.UserManagement.GetUser(Id));
         }
         else
         {
-            AddSelfLink(resources.Url<UsersController>(c => nameof(c.GetUser), values));
+            AddSelfLink(ApiUrls.Users.GetUser(Id));
         }
 
         if (!resources.Controller.IsUser(Id))
@@ -67,27 +65,27 @@ public sealed class UserDto : Resource
             if (resources.CanLockUser && !IsLocked)
             {
                 AddPutLink("lock",
-                    resources.Url<UserManagementController>(c => nameof(c.LockUser), values));
+                    ApiUrls.UserManagement.LockUser(Id));
             }
 
             if (resources.CanUnlockUser && IsLocked)
             {
                 AddPutLink("unlock",
-                    resources.Url<UserManagementController>(c => nameof(c.UnlockUser), values));
+                    ApiUrls.UserManagement.UnlockUser(Id));
             }
 
             AddDeleteLink("delete",
-                resources.Url<UserManagementController>(x => nameof(x.DeleteUser), values));
+                ApiUrls.UserManagement.DeleteUser(Id));
         }
 
         if (resources.CanUpdateUser)
         {
             AddPutLink("update",
-                resources.Url<UserManagementController>(c => nameof(c.PutUser), values));
+                ApiUrls.UserManagement.PutUser(Id));
         }
 
         AddGetLink("picture",
-            resources.Url<UsersController>(c => nameof(c.GetUserPicture), values));
+            ApiUrls.Users.GetUserPicture(Id));
 
         return this;
     }

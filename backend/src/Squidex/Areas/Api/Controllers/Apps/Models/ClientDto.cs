@@ -55,21 +55,21 @@ public sealed class ClientDto : Resource
 
     public ClientDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, id = Id };
+        var app = resources.App;
 
         if (resources.CanUpdateClient)
         {
             AddPutLink("update",
-                resources.Url<AppClientsController>(x => nameof(x.PutClient), values));
+                ApiUrls.AppClients.PutClient(app, Id));
 
             AddPutLink("secret",
-                resources.Url<AppClientsController>(x => nameof(x.PutClientSecret), values));
+                ApiUrls.AppClients.PutClientSecret(app, Id));
         }
 
         if (resources.CanDeleteClient)
         {
             AddDeleteLink("delete",
-                resources.Url<AppClientsController>(x => nameof(x.DeleteClient), values));
+                ApiUrls.AppClients.DeleteClient(app, Id));
         }
 
         return this;

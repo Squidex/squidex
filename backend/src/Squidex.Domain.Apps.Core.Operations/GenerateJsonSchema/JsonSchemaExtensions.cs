@@ -145,6 +145,17 @@ public static class JsonSchemaExtensions
                         actual.Properties.Add(partitionKey, property);
                     }
                 }
+
+                if (partitioning is CustomPartitioning)
+                {
+                    // Custom partitions have additional keys for the dimension values, e.g. "language=de;market=ch".
+                    actual.AdditionalPropertiesSchema =
+                        JsonTypeVisitor.BuildProperty(
+                            field, components, schema,
+                            factory,
+                            withHidden,
+                            withComponents);
+                }
             }
 
             var propertyReference =

@@ -23,6 +23,7 @@ public sealed record Role(string Name, PermissionSet? Permissions = null, JsonOb
         PermissionIds.AppContributorsRead,
         PermissionIds.AppHistory,
         PermissionIds.AppLanguagesRead,
+        PermissionIds.AppPartitionsRead,
         PermissionIds.AppPing,
         PermissionIds.AppRolesRead,
         PermissionIds.AppSchemasRead,

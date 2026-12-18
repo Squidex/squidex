@@ -6,7 +6,7 @@
  */
 
 import { Types } from '@app/framework';
-import { FieldDto, SchemaDto } from './../model';
+import { FieldDto, PARTITION_WILDCARD, SchemaDto } from './../model';
 import { AnyFieldDto, PartitionConfig } from './contents.forms-helpers';
 import { contentFields } from './contents.forms-schema';
 import { FieldDefaultValue } from './contents.forms.visitors';
@@ -23,6 +23,11 @@ export class ContentValues {
         const result: Record<string, any> = {};
 
         for (const field of contentFields(schema.fields)) {
+            if (field.isCustomPartitioned) {
+                result[field.name] = this.createPartitions(field, value?.[field.name], useDefaults);
+                continue;
+            }
+
             const fieldValue: Record<string, any> = {};
 
             for (const { key } of this.partitions.getAll(field)) {
@@ -30,6 +35,23 @@ export class ContentValues {
             }
 
             result[field.name] = fieldValue;
+        }
+
+        return result;
+    }
+
+    private createPartitions(field: FieldDto, source: any, useDefaults: boolean) {
+        // New contents start with a value for all dimensions, other values are added explicitly.
+        if (useDefaults) {
+            return { [PARTITION_WILDCARD]: this.createValue(field, undefined, PARTITION_WILDCARD, true) };
+        }
+
+        const result: Record<string, any> = {};
+
+        if (Types.isObject(source)) {
+            for (const [key, partitionValue] of Object.entries(source)) {
+                result[key] = this.createValue(field, partitionValue, key, false);
+            }
         }
 
         return result;

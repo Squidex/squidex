@@ -57,9 +57,21 @@
                 </sqx-form-row>
 
                 @if (schema().type !== "Component" && !parent() && addFieldForm.isContentField()) {
-                    <sqx-form-row check [for]="addFieldForm.form.isLocalizable" hint="schemas.field.localizableHint" label="schemas.field.localizable" vertical>
-                        <input class="form-check-input" id="isLocalizable" [formField]="addFieldForm.form.isLocalizable" type="checkbox" />
-                    </sqx-form-row>
+                    @if (partitionsState.partitions().length > 0) {
+                        <sqx-form-row [for]="addFieldForm.form.partition" hint="schemas.field.partitionHint" label="schemas.field.partition" vertical>
+                            <select class="form-select" id="partition" [formField]="addFieldForm.form.partition">
+                                <option value="invariant">{{ "schemas.field.partitionInvariant" | sqxTranslate }}</option>
+                                <option value="language">{{ "schemas.field.partitionLanguages" | sqxTranslate }}</option>
+                                @for (partition of partitionsState.partitions(); track partition.key) {
+                                    <option [value]="partition.key">{{ partition.name || partition.key }}</option>
+                                }
+                            </select>
+                        </sqx-form-row>
+                    } @else {
+                        <sqx-form-row check [for]="addFieldForm.form.isLocalizable" hint="schemas.field.localizableHint" label="schemas.field.localizable" vertical>
+                            <input class="form-check-input" id="isLocalizable" [formField]="addFieldForm.form.isLocalizable" type="checkbox" />
+                        </sqx-form-row>
+                    }
                 }
 
                 <sqx-form-alert class="mt-4"> {{ "schemas.nameWarning" | sqxTranslate }}</sqx-form-alert>

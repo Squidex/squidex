@@ -13,6 +13,7 @@ import { ContributorsPageComponent } from './pages/contributors/contributors-pag
 import { JobsPageComponent } from './pages/jobs/jobs-page.component';
 import { LanguagesPageComponent } from './pages/languages/languages-page.component';
 import { MorePageComponent } from './pages/more/more-page.component';
+import { PartitionsPageComponent } from './pages/partitions/partitions-page.component';
 import { PlansPageComponent } from './pages/plans/plans-page.component';
 import { RolesPageComponent } from './pages/roles/roles-page.component';
 import { ScriptLogsPageComponent } from './pages/script-logs/script-logs-page.component';
@@ -118,6 +119,19 @@ export const SETTINGS_ROUTES: Routes = [
                         component: HelpComponent,
                         data: {
                             helpPage: '05-integrated/languages',
+                        },
+                    },
+                ],
+            },
+            {
+                path: 'partitions',
+                component: PartitionsPageComponent,
+                children: [
+                    {
+                        path: 'history',
+                        component: HistoryComponent,
+                        data: {
+                            channel: 'settings.partitions',
                         },
                     },
                 ],

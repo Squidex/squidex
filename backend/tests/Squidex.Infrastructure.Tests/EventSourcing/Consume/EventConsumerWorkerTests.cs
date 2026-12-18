@@ -15,6 +15,7 @@ public class EventConsumerWorkerTests
     private readonly IEventConsumer consumer2 = A.Fake<IEventConsumer>();
     private readonly EventConsumerProcessor processor1 = A.Fake<EventConsumerProcessor>();
     private readonly EventConsumerProcessor processor2 = A.Fake<EventConsumerProcessor>();
+    private readonly ILogger<EventConsumerWorker> log = A.Fake<ILogger<EventConsumerWorker>>();
     private readonly EventConsumerWorker sut;
 
     public EventConsumerWorkerTests()
@@ -27,7 +28,7 @@ public class EventConsumerWorkerTests
         A.CallTo(() => consumer1.Name).Returns("1");
         A.CallTo(() => consumer2.Name).Returns("2");
 
-        sut = new EventConsumerWorker([consumer1, consumer2], factory, A.Fake<ILogger<EventConsumerWorker>>());
+        sut = new EventConsumerWorker([consumer1, consumer2], factory, log);
     }
 
     [Fact]
@@ -121,5 +122,54 @@ public class EventConsumerWorkerTests
 
         A.CallTo(() => processor2.ActivateAsync())
             .MustHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_only_log_first_error_if_activation_fails_multiple_times()
+    {
+        var exception = new InvalidOperationException();
+
+        SetupActivations(exception, exception, exception);
+
+        await ActivateAsync(3);
+
+        AssertLogged(exception, 1);
+    }
+
+    [Fact]
+    public async Task Should_log_error_again_if_activation_succeeded_in_between()
+    {
+        var exception = new InvalidOperationException();
+
+        SetupActivations(exception, null, exception);
+
+        await ActivateAsync(3);
+
+        AssertLogged(exception, 2);
+    }
+
+    private void SetupActivations(params Exception?[] exceptions)
+    {
+        A.CallTo(() => log.IsEnabled(LogLevel.Error))
+            .Returns(true);
+
+        A.CallTo(() => processor1.ActivateAsync())
+            .ReturnsNextFromSequence(exceptions.Select(x => x == null ? default : ValueTask.FromException(x)).ToArray());
+    }
+
+    private async Task ActivateAsync(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            await sut.StartAsync(default);
+            await sut.StopAsync(default);
+        }
+    }
+
+    private void AssertLogged(Exception exception, int count)
+    {
+        A.CallTo(log)
+            .Where(x => x.Method.Name == nameof(ILogger.Log) && x.Arguments.Contains(exception))
+            .MustHaveHappened(count, Times.Exactly);
     }
 }

@@ -142,6 +142,30 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>Bestand is geen afbeelding</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>De sleutel '{key}' is twee keer toegevoegd.</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>Dimensie heeft geen terugvalwaarde '{fallback}'.</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>Een waarde kan niet op zichzelf terugvallen.</value>
+  </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>De hoofdwaarde kan geen terugvalwaarden hebben.</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>Slechts één dimensie kan de taal zijn.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>Een dimensie kan maar één hoofdwaarde hebben.</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>De sleutel '{key}' is gereserveerd.</value>
+  </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>De partitie wordt gebruikt door schema '{schema}'.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Plan is managed by the team.</value>
   </data>
@@ -771,6 +795,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>bijgewerkte taal {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>heeft partitie {[Key]} toegevoegd</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>heeft partitie {[Key]} verwijderd</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>heeft partitie {[Key]} bijgewerkt</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>plan gewijzigd in {[Plan]}</value>

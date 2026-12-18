@@ -1,6 +1,6 @@
 import { ApiUrlConfig, DateTime, ErrorDto, hasAnyLink, StringHelper, Types } from '@app/framework';
 import * as generated from './generated';
-import { FieldPropertiesVisitor, META_FIELDS, tableField, tableFields } from './schemas';
+import { fieldInvariant, FieldPropertiesVisitor, META_FIELDS, PARTITION_WILDCARD, tableField, tableFields } from './schemas';
 
 export const DUMMY = DateTime.now();
 
@@ -43,6 +43,10 @@ export class AppDto extends generated.AppDto {
 
     public get canReadLanguages() {
         return this.compute('canReadLanguages', () => hasAnyLink(this._links, 'languages'));
+    }
+
+    public get canReadPartitions() {
+        return this.compute('canReadPartitions', () => hasAnyLink(this._links, 'partitions'));
     }
 
     public get canReadPatterns() {
@@ -101,6 +105,22 @@ export class AppLanguageDto extends generated.AppLanguageDto {
 
     public get canUpdate() {
         return this.compute('canUpdate', () => hasAnyLink(this._links, 'update'));
+    }
+}
+
+export class AppPartitionDto extends generated.AppPartitionDto {
+    public get canDelete() {
+        return this.compute('canDelete', () => hasAnyLink(this._links, 'delete'));
+    }
+
+    public get canUpdate() {
+        return this.compute('canUpdate', () => hasAnyLink(this._links, 'update'));
+    }
+}
+
+export class AppPartitionsDto extends generated.AppPartitionsDto {
+    public get canCreate() {
+        return this.compute('canCreate', () => hasAnyLink(this._links, 'create'));
     }
 }
 
@@ -345,6 +365,22 @@ export class FieldDto extends generated.FieldDto {
 
     public get isLocalizable() {
         return this.compute('isLocalizable', () => this.partitioning === 'language');
+    }
+
+    public get isCustomPartitioned() {
+        return this.compute('isCustomPartitioned', () => this.partitioning !== 'invariant' && this.partitioning !== 'language');
+    }
+
+    public getPartitionKey(language: { iso2Code: string }) {
+        if (this.isCustomPartitioned) {
+            return PARTITION_WILDCARD;
+        }
+
+        return this.isInvariant ? fieldInvariant : language.iso2Code;
+    }
+
+    public getPartitionKeys(languages: ReadonlyArray<{ iso2Code: string }>) {
+        return this.isLocalizable ? languages.map(x => x.iso2Code) : [this.getPartitionKey(languages[0])];
     }
 
     public get displayName() {

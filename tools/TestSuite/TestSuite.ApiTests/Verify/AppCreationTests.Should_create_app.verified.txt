@@ -47,6 +47,10 @@
       Href: {Scrubbed},
       Method: GET
     },
+    partitions: {
+      Href: {Scrubbed},
+      Method: GET
+    },
     ping: {
       Href: {Scrubbed},
       Method: GET

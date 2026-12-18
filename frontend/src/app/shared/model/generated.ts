@@ -9,7 +9,7 @@
 // ReSharper disable InconsistentNaming
 
 import { ApiUrlConfig, DateTime, ErrorDto, hasAnyLink, StringHelper, Types } from '@app/framework';
-import { FieldPropertiesVisitor, META_FIELDS, tableField, tableFields } from './schemas';
+import { fieldInvariant, FieldPropertiesVisitor, META_FIELDS, PARTITION_WILDCARD, tableField, tableFields } from './schemas';
 
 export class ServerErrorDto implements IServerErrorDto {
     /** Uses the cache values because the actual object is frozen. */
@@ -3341,6 +3341,22 @@ export class FieldDto extends ResourceDto implements IFieldDto {
 
     public get isLocalizable() {
         return this.compute('isLocalizable', () => this.partitioning === 'language');
+    }
+
+    public get isCustomPartitioned() {
+        return this.compute('isCustomPartitioned', () => this.partitioning !== 'invariant' && this.partitioning !== 'language');
+    }
+
+    public getPartitionKey(language: { iso2Code: string }) {
+        if (this.isCustomPartitioned) {
+            return PARTITION_WILDCARD;
+        }
+
+        return this.isInvariant ? fieldInvariant : language.iso2Code;
+    }
+
+    public getPartitionKeys(languages: ReadonlyArray<{ iso2Code: string }>) {
+        return this.isLocalizable ? languages.map(x => x.iso2Code) : [this.getPartitionKey(languages[0])];
     }
 
     public get displayName() {
@@ -15711,6 +15727,10 @@ export class AppDto extends ResourceDto implements IAppDto {
         return this.compute('canReadLanguages', () => hasAnyLink(this._links, 'languages'));
     }
 
+    public get canReadPartitions() {
+        return this.compute('canReadPartitions', () => hasAnyLink(this._links, 'partitions'));
+    }
+
     public get canReadPatterns() {
         return this.compute('canReadPatterns', () => hasAnyLink(this._links, 'patterns'));
     }
@@ -16428,6 +16448,432 @@ export interface IUpdateAppSettingsDto {
     readonly hideScheduler?: boolean;
     /** Hide the datetime mode button. */
     readonly hideDateTimeModeButton?: boolean;
+}
+
+export class AppPartitionsDto extends ResourceDto implements IAppPartitionsDto {
+    /** The custom partitions. */
+    readonly items!: AppPartitionDto[];
+
+    public get canCreate() {
+        return this.compute('canCreate', () => hasAnyLink(this._links, 'create'));
+    }
+
+    constructor(data?: IAppPartitionsDto) {
+        super(data);
+    }
+
+    init(_data: any) {
+        super.init(_data);
+        if (Array.isArray(_data["items"])) {
+            (<any>this).items = [] as any;
+            for (let item of _data["items"])
+                (<any>this).items!.push(AppPartitionDto.fromJSON(item));
+        }
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): AppPartitionsDto {
+        const result = new AppPartitionsDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        this.cleanup(data);
+        return data;
+    }
+}
+
+export interface IAppPartitionsDto extends IResourceDto {
+    /** The custom partitions. */
+    readonly items: AppPartitionDto[];
+}
+
+export class AppPartitionDto extends ResourceDto implements IAppPartitionDto {
+    /** The key of the partition, which is used as partitioning of the fields. */
+    readonly key!: string;
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+    /** The dimensions, ordered by priority. At most one dimension is the language. */
+    readonly dimensions!: AppPartitionDimensionDto[];
+
+    public get canDelete() {
+        return this.compute('canDelete', () => hasAnyLink(this._links, 'delete'));
+    }
+
+    public get canUpdate() {
+        return this.compute('canUpdate', () => hasAnyLink(this._links, 'update'));
+    }
+
+    constructor(data?: IAppPartitionDto) {
+        super(data);
+    }
+
+    init(_data: any) {
+        super.init(_data);
+        (<any>this).key = _data["key"];
+        (<any>this).name = _data["name"];
+        if (Array.isArray(_data["dimensions"])) {
+            (<any>this).dimensions = [] as any;
+            for (let item of _data["dimensions"])
+                (<any>this).dimensions!.push(AppPartitionDimensionDto.fromJSON(item));
+        }
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): AppPartitionDto {
+        const result = new AppPartitionDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        data["key"] = this.key;
+        data["name"] = this.name;
+        if (Array.isArray(this.dimensions)) {
+            data["dimensions"] = [];
+            for (let item of this.dimensions)
+                data["dimensions"].push(item.toJSON());
+        }
+        super.toJSON(data);
+        this.cleanup(data);
+        return data;
+    }
+}
+
+export interface IAppPartitionDto extends IResourceDto {
+    /** The key of the partition, which is used as partitioning of the fields. */
+    readonly key: string;
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+    /** The dimensions, ordered by priority. At most one dimension is the language. */
+    readonly dimensions: AppPartitionDimensionDto[];
+}
+
+export class AppPartitionDimensionDto implements IAppPartitionDimensionDto {
+    /** Uses the cache values because the actual object is frozen. */
+    private readonly cachedValues: { [key: string]: any } = {};
+    /** The key of the dimension, which is used in the content data. */
+    readonly key!: string;
+    /** The optional display name of the dimension. */
+    readonly name?: string | undefined;
+    /** True, if the dimension is the language. Its values are the languages of the app. */
+    readonly isLanguage!: boolean;
+    /** The allowed values of the dimension. Not used for the language dimension. */
+    readonly values?: AppPartitionValueDto[] | undefined;
+
+    constructor(data?: IAppPartitionDimensionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data: any) {
+        (<any>this).key = _data["key"];
+        (<any>this).name = _data["name"];
+        (<any>this).isLanguage = _data["isLanguage"];
+        if (Array.isArray(_data["values"])) {
+            (<any>this).values = [] as any;
+            for (let item of _data["values"])
+                (<any>this).values!.push(AppPartitionValueDto.fromJSON(item));
+        }
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): AppPartitionDimensionDto {
+        const result = new AppPartitionDimensionDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        data["key"] = this.key;
+        data["name"] = this.name;
+        data["isLanguage"] = this.isLanguage;
+        if (Array.isArray(this.values)) {
+            data["values"] = [];
+            for (let item of this.values)
+                data["values"].push(item.toJSON());
+        }
+        this.cleanup(data);
+        return data;
+    }
+
+    protected cleanup(target: any) {
+        for (var property in target) {
+            if (target.hasOwnProperty(property)) {
+                const value = target[property];
+                if (value === undefined) {
+                    delete target[property];
+                }
+            }
+        }
+    }
+
+    protected compute<T>(key: string, action: () => T): T {
+        if (!this.cachedValues.hasOwnProperty(key)) {
+            const value = action();
+            this.cachedValues[key] = value;
+            return value;
+        } else {
+            return this.cachedValues[key] as any;
+        }
+    }
+}
+
+export interface IAppPartitionDimensionDto {
+    /** The key of the dimension, which is used in the content data. */
+    readonly key: string;
+    /** The optional display name of the dimension. */
+    readonly name?: string | undefined;
+    /** True, if the dimension is the language. Its values are the languages of the app. */
+    readonly isLanguage: boolean;
+    /** The allowed values of the dimension. Not used for the language dimension. */
+    readonly values?: AppPartitionValueDto[] | undefined;
+}
+
+export class AppPartitionValueDto implements IAppPartitionValueDto {
+    /** Uses the cache values because the actual object is frozen. */
+    private readonly cachedValues: { [key: string]: any } = {};
+    /** The key of the value, which is used in the content data. */
+    readonly key!: string;
+    /** The optional display name of the value. */
+    readonly name?: string | undefined;
+    /** The keys of other values of the same dimension, which are used when the value has no content. */
+    readonly fallback?: string[] | undefined;
+    /** Indicates whether the value is the master value, which is used after the fallbacks of the other values. */
+    readonly isMaster!: boolean;
+
+    constructor(data?: IAppPartitionValueDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data: any) {
+        (<any>this).key = _data["key"];
+        (<any>this).name = _data["name"];
+        if (Array.isArray(_data["fallback"])) {
+            (<any>this).fallback = [] as any;
+            for (let item of _data["fallback"])
+                (<any>this).fallback!.push(item);
+        }
+        (<any>this).isMaster = _data["isMaster"];
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): AppPartitionValueDto {
+        const result = new AppPartitionValueDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        data["key"] = this.key;
+        data["name"] = this.name;
+        if (Array.isArray(this.fallback)) {
+            data["fallback"] = [];
+            for (let item of this.fallback)
+                data["fallback"].push(item);
+        }
+        data["isMaster"] = this.isMaster;
+        this.cleanup(data);
+        return data;
+    }
+
+    protected cleanup(target: any) {
+        for (var property in target) {
+            if (target.hasOwnProperty(property)) {
+                const value = target[property];
+                if (value === undefined) {
+                    delete target[property];
+                }
+            }
+        }
+    }
+
+    protected compute<T>(key: string, action: () => T): T {
+        if (!this.cachedValues.hasOwnProperty(key)) {
+            const value = action();
+            this.cachedValues[key] = value;
+            return value;
+        } else {
+            return this.cachedValues[key] as any;
+        }
+    }
+}
+
+export interface IAppPartitionValueDto {
+    /** The key of the value, which is used in the content data. */
+    readonly key: string;
+    /** The optional display name of the value. */
+    readonly name?: string | undefined;
+    /** The keys of other values of the same dimension, which are used when the value has no content. */
+    readonly fallback?: string[] | undefined;
+    /** Indicates whether the value is the master value, which is used after the fallbacks of the other values. */
+    readonly isMaster: boolean;
+}
+
+export class AddAppPartitionDto implements IAddAppPartitionDto {
+    /** Uses the cache values because the actual object is frozen. */
+    private readonly cachedValues: { [key: string]: any } = {};
+    /** The key of the partition, which is used as partitioning of the fields. Cannot be changed later. */
+    readonly key!: string;
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+
+    constructor(data?: IAddAppPartitionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data: any) {
+        (<any>this).key = _data["key"];
+        (<any>this).name = _data["name"];
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): AddAppPartitionDto {
+        const result = new AddAppPartitionDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        data["key"] = this.key;
+        data["name"] = this.name;
+        this.cleanup(data);
+        return data;
+    }
+
+    protected cleanup(target: any) {
+        for (var property in target) {
+            if (target.hasOwnProperty(property)) {
+                const value = target[property];
+                if (value === undefined) {
+                    delete target[property];
+                }
+            }
+        }
+    }
+
+    protected compute<T>(key: string, action: () => T): T {
+        if (!this.cachedValues.hasOwnProperty(key)) {
+            const value = action();
+            this.cachedValues[key] = value;
+            return value;
+        } else {
+            return this.cachedValues[key] as any;
+        }
+    }
+}
+
+export interface IAddAppPartitionDto {
+    /** The key of the partition, which is used as partitioning of the fields. Cannot be changed later. */
+    readonly key: string;
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+}
+
+export class UpdateAppPartitionDto implements IUpdateAppPartitionDto {
+    /** Uses the cache values because the actual object is frozen. */
+    private readonly cachedValues: { [key: string]: any } = {};
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+    /** The dimensions, ordered by priority. At most one dimension can be the language. */
+    readonly dimensions?: AppPartitionDimensionDto[] | undefined;
+
+    constructor(data?: IUpdateAppPartitionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data: any) {
+        (<any>this).name = _data["name"];
+        if (Array.isArray(_data["dimensions"])) {
+            (<any>this).dimensions = [] as any;
+            for (let item of _data["dimensions"])
+                (<any>this).dimensions!.push(AppPartitionDimensionDto.fromJSON(item));
+        }
+        this.cleanup(this);
+        return this;
+    }
+
+    static fromJSON(data: any): UpdateAppPartitionDto {
+        const result = new UpdateAppPartitionDto().init(data);
+        result.cleanup(this);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {}; 
+        data["name"] = this.name;
+        if (Array.isArray(this.dimensions)) {
+            data["dimensions"] = [];
+            for (let item of this.dimensions)
+                data["dimensions"].push(item.toJSON());
+        }
+        this.cleanup(data);
+        return data;
+    }
+
+    protected cleanup(target: any) {
+        for (var property in target) {
+            if (target.hasOwnProperty(property)) {
+                const value = target[property];
+                if (value === undefined) {
+                    delete target[property];
+                }
+            }
+        }
+    }
+
+    protected compute<T>(key: string, action: () => T): T {
+        if (!this.cachedValues.hasOwnProperty(key)) {
+            const value = action();
+            this.cachedValues[key] = value;
+            return value;
+        } else {
+            return this.cachedValues[key] as any;
+        }
+    }
+}
+
+export interface IUpdateAppPartitionDto {
+    /** The optional display name of the partition. */
+    readonly name?: string | undefined;
+    /** The dimensions, ordered by priority. At most one dimension can be the language. */
+    readonly dimensions?: AppPartitionDimensionDto[] | undefined;
 }
 
 export class WorkflowsDto extends ResourceDto implements IWorkflowsDto {

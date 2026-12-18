@@ -1,0 +1,78 @@
+@let dimensionModel = dimensionForm.model();
+<form (ngSubmit)="save()">
+    <sqx-modal-dialog (dialogClose)="dialogClose.emit()" size="lg">
+        <ng-container title>
+            @if (isNew()) {
+                {{ "appPartitions.addDimension" | sqxTranslate }}
+            } @else {
+                {{ "appPartitions.editDimension" | sqxTranslate }}
+            }
+        </ng-container>
+        <ng-container content>
+            <sqx-form-row [for]="dimensionForm.form.key" label="appPartitions.keyPlaceholder" vertical>
+                <input class="form-control" id="key" [formField]="dimensionForm.form.key" />
+            </sqx-form-row>
+
+            @if (dimensionModel.isLanguage) {
+                <sqx-form-hint>{{ "appPartitions.languageDimension" | sqxTranslate }}</sqx-form-hint>
+            } @else {
+                <sqx-form-row [for]="dimensionForm.form.name" label="common.name" vertical>
+                    <input class="form-control" id="name" [formField]="dimensionForm.form.name" placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
+                </sqx-form-row>
+
+                <label class="form-label">{{ "appPartitions.values" | sqxTranslate }}</label>
+
+                @if (isEditable()) {
+                    <div class="card card-body card-create mb-2">
+                        <div class="row gx-2">
+                            <div class="col-4">
+                                <sqx-control-errors [for]="addValueForm.form.key" />
+                                <input
+                                    #keyInput
+                                    class="form-control"
+                                    attr.aria-label="{{ 'appPartitions.keyPlaceholder' | sqxTranslate }}"
+                                    autocomplete="off"
+                                    [formField]="addValueForm.form.key"
+                                    (keydown.enter)="$event.preventDefault(); addValue()"
+                                    placeholder="{{ 'appPartitions.keyPlaceholder' | sqxTranslate }}" />
+                            </div>
+
+                            <div class="col">
+                                <sqx-control-errors [for]="addValueForm.form.name" />
+                                <input
+                                    class="form-control"
+                                    attr.aria-label="{{ 'common.name' | sqxTranslate }}"
+                                    autocomplete="off"
+                                    [formField]="addValueForm.form.name"
+                                    (keydown.enter)="$event.preventDefault(); addValue()"
+                                    placeholder="{{ 'appPartitions.namePlaceholder' | sqxTranslate }}" />
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-success" [disabled]="addValueForm.hasNoKey()" (click)="addValue()" type="button">
+                                    {{ "appPartitions.addValue" | sqxTranslate }}
+                                </button>
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-text-secondary" (click)="cancelValue()" type="button">{{ "common.cancel" | sqxTranslate }}</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @for (value of dimensionModel.values; track value.key; let v = $index) {
+                    <sqx-partition-value [dimensionForm]="dimensionForm" [index]="v" [isEditable]="isEditable()" />
+                }
+            }
+        </ng-container>
+        <ng-container footer>
+            <button class="btn btn-text-secondary" (click)="dialogClose.emit()" type="button">
+                {{ "common.cancel" | sqxTranslate }}
+            </button>
+            @if (isEditable()) {
+                <button class="btn btn-primary" [disabled]="dimensionForm.hasNoValues()" type="submit">{{ "common.apply" | sqxTranslate }}</button>
+            }
+        </ng-container>
+    </sqx-modal-dialog>
+</form>

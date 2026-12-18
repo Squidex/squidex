@@ -203,7 +203,7 @@ public class ReferenceExtractionTests
 
         var actual =
             new ContentConverter(components, schema)
-                .Add(new ValueReferencesConverter([id2]))
+                .Add(new ValueReferencesConverter([id2], [id2]))
                 .Convert(source);
 
         Assert.Equal(expected, actual);
@@ -292,7 +292,7 @@ public class ReferenceExtractionTests
     [MemberData(nameof(ReferencingFields))]
     public void Should_return_same_value_from_field_if_value_is_json_null(IField field)
     {
-        var (_, actual) = new ValueReferencesConverter(RandomIds()).ConvertValue(field, JsonValue.Null, null);
+        var (_, actual) = new ValueReferencesConverter(RandomIds(), RandomIds()).ConvertValue(field, JsonValue.Null, null);
 
         Assert.Equal(JsonValue.Null, actual);
     }
@@ -306,9 +306,24 @@ public class ReferenceExtractionTests
 
         var value = CreateValue(id1, id2);
 
-        var (_, actual) = new ValueReferencesConverter(HashSet.Of(id1)).ConvertValue(field, value, null);
+        var (_, actual) = new ValueReferencesConverter([id1], [id1]).ConvertValue(field, value, null);
 
         Assert.Equal(CreateValue(id1), actual);
+    }
+
+    [Fact]
+    public void Should_only_keep_ids_of_matching_type()
+    {
+        var id1 = DomainId.NewGuid();
+        var id2 = DomainId.NewGuid();
+
+        var sut = new ValueReferencesConverter([id1], [id2]);
+
+        var (_, assets) = sut.ConvertValue(Fields.Assets(1, "assets", Partitioning.Invariant), CreateValue(id1, id2), null);
+        var (_, references) = sut.ConvertValue(Fields.References(2, "references", Partitioning.Invariant), CreateValue(id1, id2), null);
+
+        Assert.Equal(CreateValue(id1), assets);
+        Assert.Equal(CreateValue(id2), references);
     }
 
     private static HashSet<DomainId> RandomIds()

@@ -116,6 +116,27 @@ public class ContentsSearchSourceTests : GivenContext
     }
 
     [Fact]
+    public async Task Should_return_content_with_custom_partitioned_reference_field()
+    {
+        var content = CreateContent() with
+        {
+            Data =
+                new ContentData()
+                    .AddField("field",
+                        new ContentFieldData()
+                            .AddLocalized("market=ch", "hello ch")
+                            .AddLocalized("*", "hello")),
+            ReferenceFields =
+            [
+                Fields.String(1, "field", Partitioning.FromString("regional")),
+            ],
+            SchemaId = schemaId1,
+        };
+
+        await TestContentAsync(content, "hello");
+    }
+
+    [Fact]
     public async Task Should_return_content_with_invariant_field_and_reference_data()
     {
         var content = CreateContent() with

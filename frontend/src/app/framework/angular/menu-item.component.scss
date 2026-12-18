@@ -3,6 +3,9 @@
 
 .btn-sm {
     i {
+        display: inline-block;
         font-size: $font-smallest;
+        text-align: center;
+        width: 1rem;
     }
 }

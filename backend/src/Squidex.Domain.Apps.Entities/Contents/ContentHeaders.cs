@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Squidex.Domain.Apps.Core;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Caching;
 
@@ -21,6 +22,7 @@ public static class ContentHeaders
     public const string KeyNoEnrichment = "X-NoEnrichment";
     public const string KeyNoDefaults = "X-NoDefaults";
     public const string KeyNoResolveLanguages = "X-NoResolveLanguages";
+    public const string KeyPartitions = "X-Partitions";
     public const string KeyResolveFlow = "X-ResolveFlow";
     public const string KeyResolveUrls = "X-ResolveUrls";
     public const string KeyResolveSchemaNames = "X-ResolveSchemaName";
@@ -35,6 +37,7 @@ public static class ContentHeaders
         cache.AddHeader(KeyNoEnrichment);
         cache.AddHeader(KeyNoDefaults);
         cache.AddHeader(KeyNoResolveLanguages);
+        cache.AddHeader(KeyPartitions);
         cache.AddHeader(KeyResolveFlow);
         cache.AddHeader(KeyResolveUrls);
         cache.AddHeader(KeyUnpublished);
@@ -153,5 +156,22 @@ public static class ContentHeaders
     public static ICloneBuilder WithLanguages(this ICloneBuilder builder, IEnumerable<string> languages)
     {
         return builder.WithStrings(KeyLanguages, languages);
+    }
+
+    public static PartitionKey? Partitions(this Context context)
+    {
+        // The header contains the values for the dimensions, e.g. "market=ch,product=pro" or "market=ch;product=pro". Use "*" to resolve the wildcards only.
+        var values = context.AsStrings(KeyPartitions).ToList();
+        if (values.Count == 0)
+        {
+            return null;
+        }
+
+        return PartitionKey.CreateFromValues(values);
+    }
+
+    public static ICloneBuilder WithPartitions(this ICloneBuilder builder, IEnumerable<string> partitions)
+    {
+        return builder.WithStrings(KeyPartitions, partitions);
     }
 }

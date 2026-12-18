@@ -34,14 +34,14 @@ public sealed class RolesDto : Resource
 
     private RolesDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App };
+        var app = resources.App;
 
-        AddSelfLink(resources.Url<AppRolesController>(x => nameof(x.GetRoles), values));
+        AddSelfLink(ApiUrls.AppRoles.GetRoles(app));
 
         if (resources.CanCreateRole)
         {
             AddPostLink("create",
-                resources.Url<AppRolesController>(x => nameof(x.PostRole), values));
+                ApiUrls.AppRoles.PostRole(app));
         }
 
         return this;

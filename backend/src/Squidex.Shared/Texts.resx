@@ -142,6 +142,30 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>File is not an image</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>Key '{key}' has been added twice.</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>Dimension does not have fallback value '{fallback}'.</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>Value cannot fall back to itself.</value>
+  </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>The master value cannot have fallback values.</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>Only one dimension can be the language.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>A dimension can only have one master value.</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>Key '{key}' is reserved.</value>
+  </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>Partition is used by schema '{schema}'.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Plan is managed by the team.</value>
   </data>
@@ -771,6 +795,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>updated language {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>added partition {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>deleted partition {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>updated partition {[Key]}</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>changed plan to {[Plan]}</value>

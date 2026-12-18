@@ -16,6 +16,7 @@ using Squidex.Domain.Apps.Entities.Apps.Commands;
 using Squidex.Domain.Apps.Entities.Billing;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Collections;
 using Squidex.Infrastructure.Json.Objects;
 using Squidex.Shared.Users;
 
@@ -149,6 +150,51 @@ public class AppDomainObjectTests : HandlerTestBase<App>
         await ExecuteCreateAsync();
 
         var actual = await PublishIdempotentAsync(sut, command);
+
+        await VerifySutAsync(actual);
+    }
+
+    [Fact]
+    public async Task AddPartition_should_create_events_and_add_partition()
+    {
+        var command = new AddAppPartition { PartitionKey = "regional", Name = "Regional" };
+
+        await ExecuteCreateAsync();
+
+        var actual = await PublishAsync(sut, command);
+
+        await VerifySutAsync(actual);
+    }
+
+    [Fact]
+    public async Task UpdatePartition_should_create_events_and_update_partition()
+    {
+        var command = new UpdateAppPartition
+        {
+            PartitionKey = "regional",
+            Name = "Regional",
+            Dimensions = ReadonlyList.Create(
+                new AppPartitionDimension("language", IsLanguage: true),
+                new AppPartitionDimension("market", "Market", Values: ReadonlyList.Create(new AppPartitionValue("ch", "Switzerland"), new AppPartitionValue("de", Fallback: ReadonlyList.Create("ch"))))),
+        };
+
+        await ExecuteCreateAsync();
+        await ExecuteAddPartitionAsync();
+
+        var actual = await PublishIdempotentAsync(sut, command);
+
+        await VerifySutAsync(actual);
+    }
+
+    [Fact]
+    public async Task DeletePartition_should_create_events_and_remove_partition()
+    {
+        var command = new DeleteAppPartition { PartitionKey = "regional" };
+
+        await ExecuteCreateAsync();
+        await ExecuteAddPartitionAsync();
+
+        var actual = await PublishAsync(sut, command);
 
         await VerifySutAsync(actual);
     }
@@ -576,6 +622,11 @@ public class AppDomainObjectTests : HandlerTestBase<App>
     private Task ExecuteAddLanguageAsync(Language language)
     {
         return PublishAsync(sut, new AddLanguage { Language = language });
+    }
+
+    private Task ExecuteAddPartitionAsync()
+    {
+        return PublishAsync(sut, new AddAppPartition { PartitionKey = "regional", Name = "Regional" });
     }
 
     private Task ExecuteAddWorkflowAsync()

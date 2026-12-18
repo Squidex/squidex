@@ -8,7 +8,7 @@
 import { computed, signal, untracked } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { Types } from '@app/framework';
-import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, LanguageDto } from '../model';
+import { AppLanguageDto, ComponentFieldPropertiesDto, FieldDto, fieldInvariant, LanguageDto, PARTITION_WILDCARD } from '../model';
 import { AbstractContentForm, AnyFieldDto, ControlArgs, FieldSection, fieldTranslationStatus, groupFields } from './contents.forms-helpers';
 
 export class FieldForm extends AbstractContentForm<FieldDto> {
@@ -19,6 +19,24 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
 
     public readonly translationStatus = computed(() => {
         return fieldTranslationStatus(this.value() || {});
+    });
+
+    public readonly customPartitionKeys = computed(() => {
+        if (!this.field.isCustomPartitioned) {
+            return [];
+        }
+
+        const value = this.value();
+
+        return Types.isObject(value) ? Object.keys(value) : [];
+    }, { equal: (lhs, rhs) => lhs.length === rhs.length && lhs.every((x, i) => x === rhs[i]) });
+
+    private readonly currentPartitions = computed(() => {
+        if (!this.field.isCustomPartitioned) {
+            return Object.values(this.partitions);
+        }
+
+        return this.customPartitionKeys().map(key => this.getPartition(key));
     });
 
     public readonly hasChanges = computed(() => {
@@ -35,17 +53,30 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
     }
 
     public override readonly disabled = computed(() => {
-        return Object.values(this.partitions).every(x => x.disabled());
+        const partitions = this.currentPartitions();
+        if (partitions.length === 0) {
+            return this.field.isDisabled;
+        }
+
+        return partitions.every(x => x.disabled());
     });
 
     public override readonly hidden = computed(() => {
-        return Object.values(this.partitions).every(x => x.hidden());
+        const partitions = this.currentPartitions();
+        if (partitions.length === 0) {
+            return false;
+        }
+
+        return partitions.every(x => x.hidden());
     });
 
     constructor(args: ControlArgs<FieldDto>, form: FieldTree<any>) {
         super(args, form);
 
-        for (const { key: partition, isOptional } of args.globals.partitions.getAll(args.field)) {
+        // The values of custom partitions are created when they are added.
+        const partitions = args.field.isCustomPartitioned ? [] : args.globals.partitions.getAll(args.field);
+
+        for (const { key: partition, isOptional } of partitions) {
             this.partitions[partition] = buildForm({
                 ...args,
                 isOptional,
@@ -56,11 +87,56 @@ export class FieldForm extends AbstractContentForm<FieldDto> {
     }
 
     public get(language: string | LanguageDto | AppLanguageDto) {
-        if (this.field.isLocalizable) {
+        if (this.field.isCustomPartitioned) {
+            return this.customPartitionKeys().includes(PARTITION_WILDCARD) ? this.getPartition(PARTITION_WILDCARD) : undefined;
+        } else if (this.field.isLocalizable) {
             return this.partitions[(language as any)['iso2Code'] || language];
         } else {
             return this.partitions[fieldInvariant];
         }
+    }
+
+    public getPartition(key: string): FieldItemForm {
+        const tree = (this.form as any)[key];
+
+        // The tree is created again, when the value has been removed and added in the meantime.
+        const existing = this.partitions[key];
+        if (existing?.form === tree) {
+            return existing;
+        }
+
+        // Building the form does not change the model, but creates signals.
+        const result = untracked(() => buildForm({
+            ...this.args,
+            isOptional: this.globals.partitions.isOptional(key),
+            partition: key,
+            path: this.relativePath(key),
+        }, tree));
+
+        this.partitions[key] = result;
+        return result;
+    }
+
+    public addPartition(key: string) {
+        if (!this.field.isCustomPartitioned || this.customPartitionKeys().includes(key)) {
+            return;
+        }
+
+        this.formValue.update(x => ({ ...(x || {}), [key]: null }));
+    }
+
+    public removePartition(key: string) {
+        if (!this.field.isCustomPartitioned) {
+            return;
+        }
+
+        delete this.partitions[key];
+
+        this.formValue.update(x => {
+            const { [key]: _, ...rest } = x || {};
+
+            return rest;
+        });
     }
 
     public updateInitial(data: any) {

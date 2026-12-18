@@ -96,6 +96,36 @@ public partial class AppDomainObject(
                     return Snapshot;
                 }, ct);
 
+            case AddAppPartition addPartition:
+                return ApplyReturn(addPartition, c =>
+                {
+                    GuardAppPartitions.CanAdd(c, Snapshot);
+
+                    AddPartition(c);
+
+                    return Snapshot;
+                }, ct);
+
+            case UpdateAppPartition updatePartition:
+                return ApplyReturn(updatePartition, c =>
+                {
+                    GuardAppPartitions.CanUpdate(c, Snapshot);
+
+                    UpdatePartition(c);
+
+                    return Snapshot;
+                }, ct);
+
+            case DeleteAppPartition deletePartition:
+                return ApplyReturnAsync(deletePartition, async (c, ct) =>
+                {
+                    await GuardAppPartitions.CanDelete(c, Snapshot, AppProvider, ct);
+
+                    DeletePartition(c);
+
+                    return Snapshot;
+                }, ct);
+
             case UpdateAppSettings updateSettings:
                 return ApplyReturn(updateSettings, c =>
                 {
@@ -382,6 +412,21 @@ public partial class AppDomainObject(
     private void Transfer(TransferToTeam command)
     {
         Raise(command, new AppTransfered());
+    }
+
+    private void AddPartition(AddAppPartition command)
+    {
+        Raise(command, new AppPartitionAdded());
+    }
+
+    private void UpdatePartition(UpdateAppPartition command)
+    {
+        Raise(command, new AppPartitionUpdated());
+    }
+
+    private void DeletePartition(DeleteAppPartition command)
+    {
+        Raise(command, new AppPartitionDeleted());
     }
 
     private void UpdateSettings(UpdateAppSettings command)

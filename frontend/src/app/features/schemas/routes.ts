@@ -6,7 +6,7 @@
  */
 
 import { Routes } from '@angular/router';
-import { HelpComponent, HistoryComponent, loadSchemasGuard, schemaMustExistGuard } from '@app/shared';
+import { HelpComponent, HistoryComponent, loadPartitionsGuard, loadSchemasGuard, schemaMustExistGuard } from '@app/shared';
 import { SchemaPageComponent } from './pages/schema/schema-page.component';
 import { SchemasPageComponent } from './pages/schemas/schemas-page.component';
 
@@ -14,7 +14,7 @@ export const SCHEMAS_ROUTES: Routes = [
     {
         path: '',
         component: SchemasPageComponent,
-        canActivate: [loadSchemasGuard],
+        canActivate: [loadPartitionsGuard, loadSchemasGuard],
         children: [
             {
                 path: ':schemaName',

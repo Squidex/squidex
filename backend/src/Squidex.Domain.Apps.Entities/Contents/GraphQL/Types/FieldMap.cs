@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using GraphQL.Types;
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types.Contents;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Types.Primitives;
@@ -64,9 +65,24 @@ internal sealed class FieldMap
 
         foreach (var field in type.Fields)
         {
-            if (source.TryGetValue(field.Name, out var value))
+            if (!source.TryGetValue(field.Name, out var value))
             {
-                result[field.SourceName()] = MapValue(JsonGraphType.ParseJson(value));
+                continue;
+            }
+
+            var json = JsonGraphType.ParseJson(value);
+
+            if (field.SourceName() == CustomPartitioning.ValuesName && json.Value is JsonObject partitions)
+            {
+                foreach (var (key, partitionValue) in partitions)
+                {
+                    // The explicit base value has priority over the same value in the map.
+                    result.TryAdd(key, MapValue(partitionValue));
+                }
+            }
+            else if (json != JsonValue.Null || field.SourceName() != CustomPartitioning.ValuesName)
+            {
+                result[field.SourceName()] = MapValue(json);
             }
         }
 

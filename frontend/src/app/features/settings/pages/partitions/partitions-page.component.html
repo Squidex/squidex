@@ -1,0 +1,43 @@
+<sqx-title message="i18n:appPartitions.title" />
+<sqx-layout innerWidth="55" layout="main" titleIcon="grid" titleText="i18n:appPartitions.title">
+    <ng-container menu>
+        <button class="btn btn-text-secondary" (click)="reload()" shortcut="CTRL + B" title="i18n:appPartitions.refreshTooltip" type="button">
+            <i class="icon-reset"></i> {{ "common.refresh" | sqxTranslate }}
+        </button>
+    </ng-container>
+    <ng-container>
+        <sqx-list-view innerWidth="55rem" [isLoading]="partitionsState.isLoading()">
+            <ng-container>
+                @if (partitionsState.canCreate()) {
+                    <sqx-partition-add-form />
+                }
+
+                @if (partitionsState.isLoaded()) {
+                    @for (partition of partitionsState.partitions(); track partition.key) {
+                        <sqx-partition [partition]="partition" />
+                    } @empty {
+                        <div class="table-items-row table-items-row-summary table-items-row-empty">
+                            {{ "appPartitions.empty" | sqxTranslate }}
+                        </div>
+                    }
+                }
+            </ng-container>
+        </sqx-list-view>
+    </ng-container>
+    <ng-template sidebarMenu>
+        <div class="panel-nav">
+            <a
+                class="panel-link"
+                attr.aria-label="{{ 'common.history' | sqxTranslate }}"
+                queryParamsHandling="preserve"
+                replaceUrl="true"
+                routerLink="history"
+                routerLinkActive="active"
+                title="i18n:common.history"
+                titlePosition="left">
+                <i class="icon-time"></i>
+            </a>
+        </div>
+    </ng-template>
+</sqx-layout>
+<router-outlet />

@@ -6,7 +6,7 @@
  */
 
 import { Routes } from '@angular/router';
-import { canDeactivateGuard, contentMustExistGuard, loadLanguagesGuard, loadSchemasGuard, schemaMustExistPublishedGuard, schemaMustNotBeSingletonGuard } from '@app/shared';
+import { canDeactivateGuard, contentMustExistGuard, loadLanguagesGuard, loadPartitionsGuard, loadSchemasGuard, schemaMustExistPublishedGuard, schemaMustNotBeSingletonGuard } from '@app/shared';
 import { CalendarPageComponent } from './pages/calendar/calendar-page.component';
 import { CommentsPageComponent } from './pages/comments/comments-page.component';
 import { ContentHistoryPageComponent } from './pages/content/content-history-page.component';
@@ -22,7 +22,7 @@ export const CONTENT_ROUTES: Routes = [
     {
         path: '',
         component: SchemasPageComponent,
-        canActivate: [loadLanguagesGuard, loadSchemasGuard],
+        canActivate: [loadLanguagesGuard, loadPartitionsGuard, loadSchemasGuard],
         children: [
             {
                 path: '__calendar',

@@ -36,6 +36,15 @@ export class ContentSchemaBuilder {
         for (const field of contentFields(schemaDto.fields)) {
             const fieldPath = (path as any)[field.name];
 
+            if (field.isCustomPartitioned) {
+                // The values are added dynamically, therefore the keys are not known yet.
+                applyEach(fieldPath as SchemaPath<Record<string, any>>, item => {
+                    this.applyField(item, field, undefined);
+                });
+
+                continue;
+            }
+
             for (const { key } of this.globals.partitions.getAll(field)) {
                 this.applyField(fieldPath[key], field, undefined);
             }

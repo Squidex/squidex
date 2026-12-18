@@ -4,6 +4,7 @@
     <form (ngSubmit)="addLanguage()">
         <div class="row gx-2">
             <div class="col">
+                <sqx-control-errors [for]="addLanguageForm.form.language" />
                 <sqx-autocomplete
                     displayProperty="iso2Code"
                     [formField]="addLanguageForm.form.language"
@@ -17,6 +18,10 @@
 
             <div class="col-auto">
                 <button class="btn btn-success" type="submit">{{ "languages.add" | sqxTranslate }}</button>
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-text-secondary" (click)="cancel()" type="button">{{ "common.cancel" | sqxTranslate }}</button>
             </div>
         </div>
     </form>

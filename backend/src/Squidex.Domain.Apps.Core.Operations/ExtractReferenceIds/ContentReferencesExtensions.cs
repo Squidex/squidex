@@ -67,7 +67,18 @@ public static class ContentReferencesExtensions
         Guard.NotNull(result);
         Guard.NotNull(components);
 
-        ReferencesExtractor.Extract(schema.Fields, source, result, take, components);
+        ReferencesExtractor.Extract(schema.Fields, source, result, result, take, components);
+    }
+
+    public static void AddReferencedIds(this ContentData source, Schema schema, HashSet<DomainId> resultAssets, HashSet<DomainId> resultContents,
+        ResolvedComponents components, int take = int.MaxValue)
+    {
+        Guard.NotNull(schema);
+        Guard.NotNull(resultAssets);
+        Guard.NotNull(resultContents);
+        Guard.NotNull(components);
+
+        ReferencesExtractor.Extract(schema.Fields, source, resultAssets, resultContents, take, components);
     }
 
     public static void AddReferencedIds(this ContentData source, IEnumerable<IField> fields, HashSet<DomainId> result,
@@ -77,7 +88,7 @@ public static class ContentReferencesExtensions
         Guard.NotNull(result);
         Guard.NotNull(components);
 
-        ReferencesExtractor.Extract(fields, source, result, take, components);
+        ReferencesExtractor.Extract(fields, source, result, result, take, components);
     }
 
     public static void AddReferencedIds(this JsonValue value, IField field, HashSet<DomainId> result,
@@ -87,7 +98,7 @@ public static class ContentReferencesExtensions
         Guard.NotNull(result);
         Guard.NotNull(components);
 
-        ReferencesExtractor.Extract(field, value, result, take, components);
+        ReferencesExtractor.Extract(field, value, result, result, take, components);
     }
 
     public static HashSet<DomainId> GetReferencedIds(this IField field, JsonValue value,
@@ -140,6 +151,10 @@ public static class ContentReferencesExtensions
                 else if (fieldData.TryGetValue(InvariantPartitioning.Key, out var value2))
                 {
                     AddValue(value2);
+                }
+                else if (fieldData.TryGetValue(PartitionKey.WildcardText, out var value3))
+                {
+                    AddValue(value3);
                 }
             }
         }

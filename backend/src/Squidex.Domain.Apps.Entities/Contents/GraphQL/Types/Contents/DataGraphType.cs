@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using GraphQL.Types;
+using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
 
@@ -43,6 +44,8 @@ internal sealed class DataGraphType : ObjectGraphType<ContentData>
                     });
                 }
 
+                AddPartitionValues(fieldGraphType, partitioning);
+
                 fieldGraphType.Description = $"The dynamic structure of the {fieldInfo.DisplayName} field of the {schemaInfo.DisplayName} content type.";
 
                 AddField(new FieldTypeWithSourceName
@@ -77,6 +80,8 @@ internal sealed class DataGraphType : ObjectGraphType<ContentData>
                     });
                 }
 
+                AddPartitionValues(fieldGraphType, partitioning);
+
                 fieldGraphType.Description = $"The structure of the {fieldInfo.DisplayName} field of the {schemaInfo.DisplayName} content type.";
 
                 AddField(new FieldTypeWithSourceName
@@ -90,5 +95,23 @@ internal sealed class DataGraphType : ObjectGraphType<ContentData>
         }
 
         Description = $"The structure of the {schemaInfo.DisplayName} data type.";
+    }
+
+    private static void AddPartitionValues(ObjectGraphType fieldGraphType, IFieldPartitioning partitioning)
+    {
+        if (partitioning is not CustomPartitioning)
+        {
+            return;
+        }
+
+        // The keys of the other values are not valid GraphQL names, e.g. "language=de;market=ch".
+        fieldGraphType.AddField(new FieldTypeWithSourceName
+        {
+            Name = CustomPartitioning.ValuesName,
+            ResolvedType = Scalars.Json,
+            Resolver = ContentResolvers.PartitionValues,
+            Description = FieldDescriptions.ContentPartitionValues,
+            SourceName = CustomPartitioning.ValuesName,
+        });
     }
 }

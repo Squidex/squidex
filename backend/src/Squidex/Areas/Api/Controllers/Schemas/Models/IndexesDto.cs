@@ -29,14 +29,15 @@ public sealed class IndexesDto : Resource
 
     private IndexesDto CreateLinks(Resources resources)
     {
-        var values = new { app = resources.App, schema = resources.Schema };
+        var app = resources.App;
+        var schema = resources.Schema;
 
-        AddSelfLink(resources.Url<SchemaIndexesController>(x => nameof(x.GetIndexes), values));
+        AddSelfLink(ApiUrls.SchemaIndexes.GetIndexes(app, schema));
 
         if (resources.CanManageIndexes(resources.Schema!))
         {
             AddPostLink("create",
-                resources.Url<SchemaIndexesController>(x => nameof(x.PostIndex), values));
+                ApiUrls.SchemaIndexes.PostIndex(app, schema));
         }
 
         return this;

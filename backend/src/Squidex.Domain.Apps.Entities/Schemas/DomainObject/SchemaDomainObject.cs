@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Microsoft.Extensions.Logging;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.EventSynchronization;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Schemas.Commands;
@@ -22,7 +23,12 @@ using Squidex.Infrastructure.States;
 
 namespace Squidex.Domain.Apps.Entities.Schemas.DomainObject;
 
-public partial class SchemaDomainObject(DomainId id, IPersistenceFactory<Schema> persistence, ILogger<SchemaDomainObject> log) : DomainObject<Schema>(id, persistence, log)
+public partial class SchemaDomainObject(
+    DomainId id,
+    IPersistenceFactory<Schema> persistence,
+    ILogger<SchemaDomainObject> log,
+    IAppProvider appProvider)
+    : DomainObject<Schema>(id, persistence, log)
 {
     protected override bool IsDeleted(Schema snapshot)
     {
@@ -55,9 +61,9 @@ public partial class SchemaDomainObject(DomainId id, IPersistenceFactory<Schema>
         switch (command)
         {
             case AddField addField:
-                return ApplyReturn(addField, c =>
+                return ApplyReturnAsync(addField, async (c, ct) =>
                 {
-                    GuardSchemaField.CanAdd(c, Snapshot);
+                    GuardSchemaField.CanAdd(c, Snapshot, await GetPartitionsAsync(c, ct));
 
                     AddField(c);
 
@@ -65,9 +71,9 @@ public partial class SchemaDomainObject(DomainId id, IPersistenceFactory<Schema>
                 }, ct);
 
             case CreateSchema createSchema:
-                return ApplyReturn(createSchema, c =>
+                return ApplyReturnAsync(createSchema, async (c, ct) =>
                 {
-                    GuardSchema.CanCreate(c);
+                    GuardSchema.CanCreate(c, await GetPartitionsAsync(c, ct));
 
                     Create(c);
 
@@ -75,9 +81,9 @@ public partial class SchemaDomainObject(DomainId id, IPersistenceFactory<Schema>
                 }, ct);
 
             case SynchronizeSchema synchronize:
-                return ApplyReturn(synchronize, c =>
+                return ApplyReturnAsync(synchronize, async (c, ct) =>
                 {
-                    GuardSchema.CanSynchronize(c);
+                    GuardSchema.CanSynchronize(c, await GetPartitionsAsync(c, ct));
 
                     Synchronize(c);
 
@@ -402,6 +408,13 @@ public partial class SchemaDomainObject(DomainId id, IPersistenceFactory<Schema>
         @event.SchemaId ??= Snapshot.NamedId();
 
         RaiseEvent(Envelope.Create(@event));
+    }
+
+    private async Task<AppPartitions> GetPartitionsAsync(SchemaCommandBase command, CancellationToken ct)
+    {
+        var app = await appProvider.GetAppAsync(command.AppId.Id, false, ct);
+
+        return app?.Partitions ?? AppPartitions.Empty;
     }
 
     private NamedId<long> CreateFieldId(AddField command)

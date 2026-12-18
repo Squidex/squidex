@@ -35,6 +35,18 @@ public partial class AppDomainObject
                 newSnapshot = snapshot.Transfer(e.TeamId);
                 break;
 
+            case AppPartitionAdded e:
+                newSnapshot = snapshot.UpdatePartitions(e, (e, p) => p.Add(e.PartitionKey, e.Name));
+                break;
+
+            case AppPartitionUpdated e:
+                newSnapshot = snapshot.UpdatePartitions(e, (e, p) => p.Update(e.PartitionKey, e.Name, e.Dimensions));
+                break;
+
+            case AppPartitionDeleted e:
+                newSnapshot = snapshot.UpdatePartitions(e, (e, p) => p.Remove(e.PartitionKey));
+                break;
+
             case AppSettingsUpdated e:
                 newSnapshot = snapshot.UpdateSettings(e.Settings);
                 break;

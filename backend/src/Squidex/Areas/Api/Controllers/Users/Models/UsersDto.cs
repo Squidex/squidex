@@ -35,12 +35,12 @@ public sealed class UsersDto : Resource
 
     private UsersDto CreateLinks(Resources context)
     {
-        AddSelfLink(context.Url<UserManagementController>(c => nameof(c.GetUsers)));
+        AddSelfLink(ApiUrls.UserManagement.GetUsers());
 
         if (context.CanCreateUser)
         {
             AddPostLink("create",
-                context.Url<UserManagementController>(c => nameof(c.PostUser)));
+                ApiUrls.UserManagement.PostUser());
         }
 
         return this;

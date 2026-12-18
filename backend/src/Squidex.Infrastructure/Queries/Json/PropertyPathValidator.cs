@@ -22,7 +22,12 @@ public static class PropertyPathValidator
                 return;
             }
 
-            var fields = schema.Fields.Where(x => x.Path == path[index]);
+            var fields = schema.Fields.Where(x => x.Path == path[index]).ToList();
+
+            if (fields.Count == 0 && schema.DynamicFields?.Invoke(path[index]) is FilterField dynamicField)
+            {
+                fields.Add(dynamicField);
+            }
 
             foreach (var field in fields)
             {

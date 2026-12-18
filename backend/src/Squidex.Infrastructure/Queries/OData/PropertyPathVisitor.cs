@@ -60,6 +60,6 @@ public sealed class PropertyPathVisitor : QueryNodeVisitor<ImmutableList<string>
 
     private static string UnescapeEdmField(IEdmNamedElement property)
     {
-        return property.Name;
+        return property is EdmAliasProperty alias ? alias.Path : property.Name;
     }
 }

@@ -90,12 +90,18 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
             return result;
         }
 
+        var partitionResolver = app.PartitionResolver();
+
         foreach (var field in schema.Fields.Where(x => !x.IsUI()))
         {
-            var keys =
-                field.Partitioning.Equals(Partitioning.Language) ?
-                app.Languages.AllKeys :
-                [InvariantPartitioning.Key];
+            var partitioning = partitionResolver(field.Partitioning);
+            var keys = partitioning.AllKeys;
+
+            // The keys of the other values are only known by the contents, therefore they are exported as JSON.
+            if (partitioning is CustomPartitioning)
+            {
+                keys = keys.Append(CustomPartitioning.ValuesName);
+            }
 
             foreach (var key in keys)
             {
@@ -125,9 +131,18 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
             return JsonValue.Null;
         }
 
+        if (path[2] == CustomPartitioning.ValuesName)
+        {
+            return ToJson(fieldData);
+        }
+
         if (!fieldData.TryGetValue(path[2], out var value))
         {
-            return JsonValue.Null;
+            // The path without partition key refers to the base value, which is the wildcard for custom partitions.
+            if (path[2] != InvariantPartitioning.Key || !fieldData.TryGetValue(PartitionKey.WildcardText, out value))
+            {
+                return JsonValue.Null;
+            }
         }
 
         if (path.Length == 3)
@@ -147,7 +162,7 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
             throw new ValidationException($"Field path '{path}' is not valid.");
         }
 
-        // A data path without partition key refers to the invariant value.
+        // A data path without partition key refers to the base value.
         if (segments.Length == 2 && IsData(segments[0]))
         {
             segments = [.. segments, InvariantPartitioning.Key];
@@ -168,14 +183,19 @@ public sealed partial class ContentExportMapping : List<ContentExportField>
                 continue;
             }
 
-            var partitions = new JsonObject(fieldData.Count);
+            result[field] = ToJson(fieldData);
+        }
 
-            foreach (var (key, value) in fieldData)
-            {
-                partitions[key] = value;
-            }
+        return result;
+    }
 
-            result[field] = partitions;
+    private static JsonValue ToJson(ContentFieldData fieldData)
+    {
+        var result = new JsonObject(fieldData.Count);
+
+        foreach (var (key, value) in fieldData)
+        {
+            result[key] = value;
         }
 
         return result;

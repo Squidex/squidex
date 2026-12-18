@@ -29,6 +29,7 @@
     <Project Path="src/Squidex.Domain.Users/Squidex.Domain.Users.csproj" />
     <Project Path="src/Squidex.Shared/Squidex.Shared.csproj" />
     <Project Path="src/Squidex.Web/Squidex.Web.csproj" />
+    <Project Path="src/Squidex.Web.CodeGenerator/Squidex.Web.CodeGenerator.csproj" />
     <Project Path="tests/Squidex.Domain.Users.Tests/Squidex.Domain.Users.Tests.csproj" />
     <Project Path="tests/Squidex.Web.Tests/Squidex.Web.Tests.csproj" />
   </Folder>

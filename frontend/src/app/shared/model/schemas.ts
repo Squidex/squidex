@@ -75,6 +75,8 @@ export const fieldTypes: ReadonlyArray<{ type: FieldType; description: string }>
 
 export const fieldInvariant = 'iv';
 
+export const PARTITION_WILDCARD = '*';
+
 export function createProperties(fieldType: FieldType, values?: any): FieldPropertiesDto {
     let properties: FieldPropertiesDto;
 

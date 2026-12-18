@@ -56,7 +56,7 @@ public sealed class UsagesController(
         var token = dataProtector.Protect(App.Id.ToString(), LogTokenLifetime);
 
         // Generate an URL with a encrypted token to provide a normal GET link without authorization infos.
-        var url = urlGenerator.BuildUrl($"/api/apps/log/{token}/");
+        var url = urlGenerator.BuildUrl(ApiUrls.Usages.GetLogFile(token));
 
         var response = new LogDownloadDto { DownloadUrl = url };
 

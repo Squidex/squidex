@@ -41,6 +41,7 @@ public class EnrichForCachingTests : GivenContext
             "X-NoEnrichment",
             "X-NoDefaults",
             "X-NoResolveLanguages",
+            "X-Partitions",
             "X-ResolveFlow",
             "X-ResolveUrls",
             "X-Unpublished",

@@ -107,6 +107,9 @@ export class FieldEditorComponent {
     /** The text to show after the field name, for example the language. */
     public readonly displaySuffix = input('');
 
+    /** Replaces the field name in the label, for example with the dimensions of a partition value. */
+    public readonly label = input<string>();
+
     protected readonly chatDialog = dialog();
 
     protected readonly root = viewChild<ElementRef<HTMLElement>>('root');

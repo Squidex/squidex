@@ -33,8 +33,27 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
     {
         var command = CreateCommand(new CreateSchema { Name = "INVALID NAME" });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Name is not a valid slug.", "Name"));
+    }
+
+    [Fact]
+    public void CanCreate_should_throw_exception_if_partition_not_found()
+    {
+        var command = CreateCommandWithPartition("regional");
+
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
+            new ValidationError("Partitioning is not a valid value.", "Fields[0].Partitioning"));
+    }
+
+    [Fact]
+    public void CanCreate_should_not_throw_exception_if_partition_exists()
+    {
+        App = App with { Partitions = App.Partitions.Add("regional") };
+
+        var command = CreateCommandWithPartition("regional");
+
+        GuardSchema.CanCreate(command, App.Partitions);
     }
 
     [Fact]
@@ -54,7 +73,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Name is not a Javascript property name.",
                 "Fields[0].Name"));
     }
@@ -76,7 +95,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Properties is required.",
                 "Fields[0].Properties"));
     }
@@ -98,7 +117,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Max length must be greater or equal to min length.",
                 "Fields[0].Properties.MinLength",
                 "Fields[0].Properties.MaxLength"));
@@ -115,13 +134,13 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
                 {
                     Name = "field1",
                     Properties = new StringFieldProperties(),
-                    Partitioning = "INVALID",
+                    Partitioning = "IN VALID",
                 },
             ],
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Partitioning is not a valid value.",
                 "Fields[0].Partitioning"));
     }
@@ -149,7 +168,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Field 'field1' has been added twice.",
                 "Fields"));
     }
@@ -179,7 +198,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Name is not a Javascript property name.",
                 "Fields[0].Nested[0].Name"));
     }
@@ -209,7 +228,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Properties is required.",
                 "Fields[0].Nested[0].Properties"));
     }
@@ -239,7 +258,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Nested field cannot be array fields.",
                 "Fields[0].Nested[0].Properties"));
     }
@@ -269,7 +288,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Max length must be greater or equal to min length.",
                 "Fields[0].Nested[0].Properties.MinLength",
                 "Fields[0].Nested[0].Properties.MaxLength"));
@@ -305,7 +324,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Field 'nested1' has been added twice.",
                 "Fields[0].Nested"));
     }
@@ -331,7 +350,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("UI field cannot be hidden.",
                 "Fields[0].IsHidden"),
             new ValidationError("UI field cannot be disabled.",
@@ -367,7 +386,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Field is required.",
                 "FieldsInLists[0]"),
             new ValidationError("Field is required.",
@@ -405,7 +424,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Field is required.",
                 "FieldsInReferences[0]"),
             new ValidationError("Field is required.",
@@ -428,7 +447,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        ValidationAssert.Throws(() => GuardSchema.CanCreate(command),
+        ValidationAssert.Throws(() => GuardSchema.CanCreate(command, App.Partitions),
             new ValidationError("Field is not part of the schema.",
                 "FieldsInReferences[0]"));
     }
@@ -479,7 +498,7 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
             Name = "new-schema",
         });
 
-        GuardSchema.CanCreate(command);
+        GuardSchema.CanCreate(command, App.Partitions);
     }
 
     [Fact]
@@ -682,5 +701,17 @@ public class GuardSchemaTests : GivenContext, IClassFixture<TranslationsFixture>
     private static StringFieldProperties ValidProperties()
     {
         return new StringFieldProperties { MinLength = 10, MaxLength = 20 };
+    }
+
+    private CreateSchema CreateCommandWithPartition(string partitioning)
+    {
+        return CreateCommand(new CreateSchema
+        {
+            Fields =
+            [
+                new UpsertSchemaField { Name = "field1", Properties = new StringFieldProperties(), Partitioning = partitioning },
+            ],
+            Name = "new-schema",
+        });
     }
 }

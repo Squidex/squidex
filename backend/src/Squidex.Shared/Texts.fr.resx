@@ -142,6 +142,30 @@
   <data name="apps.notImage" xml:space="preserve">
     <value>Le fichier n'est pas une image</value>
   </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>La clé '{key}' a été ajoutée deux fois.</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>La dimension n'a pas de valeur de repli '{fallback}'.</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>Une valeur ne peut pas se replier sur elle-même.</value>
+  </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>La valeur principale ne peut pas avoir de valeurs de repli.</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>Une seule dimension peut être la langue.</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>Une dimension ne peut avoir qu'une seule valeur principale.</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>La clé '{key}' est réservée.</value>
+  </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>La partition est utilisée par le schéma '{schema}'.</value>
+  </data>
   <data name="apps.plans.assignedToTeam" xml:space="preserve">
     <value>Le plan est géré par l'équipe.</value>
   </data>
@@ -771,6 +795,15 @@
   </data>
   <data name="history.apps.languagedUpdated" xml:space="preserve">
     <value>langue mise à jour {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>partition {[Key]} ajoutée</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>partition {[Key]} supprimée</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>partition {[Key]} mise à jour</value>
   </data>
   <data name="history.apps.planChanged" xml:space="preserve">
     <value>changé de forfait pour {[Plan]}</value>

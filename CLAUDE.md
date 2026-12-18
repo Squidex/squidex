@@ -28,6 +28,8 @@ npm run lint
 
 - i18n texts live in `backend/i18n`, translations are generated into the frontend — do not edit generated translation files by hand.
 - Do not write JsDoc comments.
+- Do not write comments in CSS / SCSS files.
+- Every component has its own stylesheet (`styleUrls`), even if it only contains the `mixins` and `vars` imports.
 - Define colors only in `src/app/theme/_colors.scss`: literal values, the light/dark palettes and computed colors (`shade()`, `fade()`, ...). Everywhere else use the `$color-*` variables. In TypeScript, read theme colors with `ThemeService.getColor()`. Exceptions are semantic data colors (avatar colors, rule icon colors, chart colors).
 - In tests, keep `verify` calls and `expect` calls next to each other, without blank lines between them.
 - Use signals in components: `input()`, `output()`, `computed()`, `linkedSignal()` instead of `@Input`, `@Output` and `ngOnChanges`.
@@ -94,7 +96,7 @@ dotnet test --filter "Category!=Dependencies & Category!=TestContainer"
 ## Shared best practices
 
 - Do write precise short comments and only when needed.
-- Do not comment a class or a method, only put comments inside functions or above variables.
+- In C#, do not comment classes or members (methods, properties, fields, constants). Put comments only inside their bodies or above local variables, never above the member declaration.
 - Do not comment properties in general (for example event properties). Only comment behavior inside classes.
 - Exception: properties of API models (DTOs) keep their XML comments, because they are used for the OpenAPI documentation.
 - Do not write conditions that span multiple lines. Split them into multiple `if` statements (e.g. early returns) instead.

@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using Squidex.Domain.Apps.Core;
+using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Contents;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.TestHelpers;
@@ -97,6 +98,20 @@ public class ContentExportMappingTests : GivenContext
     }
 
     [Fact]
+    public void Should_create_default_mapping_with_custom_partition()
+    {
+        var app = App with { Partitions = AppPartitions.Empty.Add("regional") };
+
+        var schema =
+            new Schema { Name = "my-schema" }
+                .AddString(1, "my-custom", Partitioning.FromString("regional"));
+
+        var mapping = ContentExportMapping.CreateDefault(app, schema, ExportFormat.Csv);
+
+        Assert.Equal(["data.my-custom.*", "data.my-custom.partitions"], mapping.Where(x => x.Path[0] == "data").Select(x => x.Name));
+    }
+
+    [Fact]
     public void Should_create_default_mapping_for_json()
     {
         var mapping = ContentExportMapping.CreateDefault(App, Schema, ExportFormat.Json);
@@ -136,6 +151,33 @@ public class ContentExportMappingTests : GivenContext
                 ["status"] = "Published",
                 ["newStatus"] = JsonValue.Null,
                 ["version"] = 1,
+            });
+    }
+
+    [Fact]
+    public void Should_get_data_values_from_custom_partition()
+    {
+        var content = CreateContent() with
+        {
+            Data =
+                new ContentData()
+                    .AddField("my-custom",
+                        new ContentFieldData()
+                            .AddLocalized("market=ch", "CH")
+                            .AddLocalized("*", "All")),
+        };
+
+        var mapping = ContentExportMapping.Parse("data.my-custom,data.my-custom.*,data.my-custom.en,data.my-custom.partitions");
+
+        var values = mapping.ToDictionary(x => x.Name, x => ContentExportMapping.GetValue(content, x));
+
+        values.Should().BeEquivalentTo(
+            new Dictionary<string, JsonValue>
+            {
+                ["data.my-custom"] = "All",
+                ["data.my-custom.*"] = "All",
+                ["data.my-custom.en"] = JsonValue.Null,
+                ["data.my-custom.partitions"] = new JsonObject().Add("market=ch", "CH").Add("*", "All"),
             });
     }
 

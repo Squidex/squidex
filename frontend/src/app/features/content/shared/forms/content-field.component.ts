@@ -7,10 +7,11 @@
 
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, computed, inject, input, linkedSignal, numberAttribute, output, signal } from '@angular/core';
-import { AppLanguageDto, AppsState, CommentSelected, CommentsState, EditContentForm, FieldForm, FocusMarkerComponent, LocalStoreService, MenuItemComponent, MenuItemRegistry, MessageBus, SchemaDto, Settings, TranslateDto, TranslatePipe, TranslationsService, Types, UIOptions } from '@app/shared';
+import { AppLanguageDto, AppsState, CommentSelected, CommentsState, EditContentForm, FieldForm, FocusMarkerComponent, LocalStoreService, MenuItemComponent, MenuItemRegistry, MessageBus, PartitionsState, SchemaDto, Settings, TranslateDto, TranslatePipe, TranslationsService, Types, UIOptions } from '@app/shared';
 import { FieldCopyButtonComponent } from './field-copy-button.component';
 import { FieldEditorComponent } from './field-editor.component';
 import { FieldLanguagesComponent } from './field-languages.component';
+import { FieldPartitionsComponent } from './field-partitions.component';
 
 @Component({
     selector: 'sqx-content-field',
@@ -20,6 +21,7 @@ import { FieldLanguagesComponent } from './field-languages.component';
         FieldCopyButtonComponent,
         FieldEditorComponent,
         FieldLanguagesComponent,
+        FieldPartitionsComponent,
         FocusMarkerComponent,
         MenuItemComponent,
         NgTemplateOutlet,
@@ -34,6 +36,7 @@ export class ContentFieldComponent {
     private readonly appsState = inject(AppsState);
     private readonly localStore = inject(LocalStoreService);
     private readonly messageBus = inject(MessageBus);
+    private readonly partitionsState = inject(PartitionsState);
     private readonly translations = inject(TranslationsService);
     private readonly uiOptions = inject(UIOptions);
     private readonly hasTranslator = this.uiOptions.value.canUseTranslator;
@@ -110,6 +113,12 @@ export class ContentFieldComponent {
         return this.formModel().field.properties.fieldType === 'String' && this.hasTranslator && this.isLocalizable() && this.languages().length > 1;
     });
 
+    protected readonly partition = computed(() => {
+        const field = this.formModel().field;
+
+        return field.isCustomPartitioned ? this.partitionsState.get(field.partitioning) : undefined;
+    });
+
     protected readonly control = computed(() => {
         return this.formModel().get(this.language().iso2Code);
     });
@@ -141,7 +150,7 @@ export class ContentFieldComponent {
             return;
         }
 
-        if (this.showAllControls()) {
+        if (this.showAllControls() || !formModel.field.isLocalizable) {
             formModel.setValue(formModelCompare.value());
             return;
         }
