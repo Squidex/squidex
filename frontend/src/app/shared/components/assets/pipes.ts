@@ -48,14 +48,15 @@ export class AssetPreviewUrlPipe implements PipeTransform {
     ) {
     }
 
-    public transform(asset: AssetDto): string {
+    public transform(asset: AssetDto, withToken = true): string {
         const url = asset.fullUrl(this.apiUrl);
 
         const query: Record<string, any> = {
             version: asset.version,
         };
 
-        if (this.authService.user) {
+        // External viewers fetch the url themselves, so they must never receive the access token of the user.
+        if (withToken && this.authService.user) {
             query['access_token'] = this.authService.user.accessToken;
         }
 
