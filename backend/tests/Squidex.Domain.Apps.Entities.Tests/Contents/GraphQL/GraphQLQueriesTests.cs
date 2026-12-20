@@ -1375,6 +1375,66 @@ public class GraphQLQueriesTests : GraphQLTestBase
     }
 
     [Fact]
+    public async Task Should_not_serve_cached_referenced_contents_to_user_with_other_permissions()
+    {
+        var contentRefId = DomainId.NewGuid();
+        var contentRef = TestContent.CreateSimple(TestSchemas.Reference1.NamedId(), contentRefId, "reference1-field", "reference1");
+
+        var data =
+            new ContentData()
+                .AddField("my-references",
+                    new ContentFieldData()
+                        .AddInvariant(JsonValue.Array(contentRefId)));
+
+        var contentId = DomainId.NewGuid();
+        var content = TestContent.Create(contentId, data);
+
+        A.CallTo(() => contentQuery.QueryAsync(MatchsContentContext(),
+                A<Q>.That.HasIdsWithoutTotal(contentRefId),
+                A<CancellationToken>._))
+            .Returns(ResultList.CreateFrom(0, contentRef));
+
+        A.CallTo(() => contentQuery.QueryAsync(MatchsContentContext(),
+                A<Q>.That.HasIdsWithoutTotal(contentId),
+                A<CancellationToken>._))
+            .Returns(ResultList.CreateFrom(1, content));
+
+        var query1 = new TestQuery
+        {
+            Query = @"
+                query {
+                  findMySchemaContent(id: '{contentId}') {
+                    flatData {
+                      myReferences @cache(duration: 1000) {
+                        id
+                      }
+                    }
+                  }
+                }",
+            Args = new
+            {
+                contentId,
+            },
+            Permissions = [PermissionIds.AppContentsRead],
+        };
+
+        var query2 = new TestQuery
+        {
+            Query = query1.Query,
+            Args = query1.Args,
+            Permissions = [PermissionIds.AppContentsReadOwn],
+        };
+
+        await ExecuteAsync(query1);
+        await ExecuteAsync(query2);
+
+        A.CallTo(() => contentQuery.QueryAsync(MatchsContentContext(),
+                A<Q>.That.HasIdsWithoutTotal(contentRefId),
+                A<CancellationToken>._))
+            .MustHaveHappenedTwiceExactly();
+    }
+
+    [Fact]
     public async Task Should_resolve_referencing_contents()
     {
         var contentRefId = DomainId.NewGuid();
