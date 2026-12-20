@@ -12,6 +12,7 @@ using Squidex.Domain.Apps.Entities.Assets;
 using Squidex.Domain.Apps.Entities.Contents.GraphQL.Cache;
 using Squidex.Domain.Apps.Entities.Contents.Queries;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Caching;
 using Squidex.Shared;
 using Squidex.Shared.Users;
 
@@ -29,6 +30,8 @@ public sealed class GraphQLExecutionContext : QueryExecutionContext
     private static readonly IEqualityComparer<HashSet<string>> FieldsComparer = HashSet<string>.CreateSetComparer();
 
     private readonly IDataLoaderContextAccessor dataLoaders;
+    private readonly IQueryCache<DomainId, EnrichedAsset> scopedAssetCache;
+    private readonly IQueryCache<DomainId, EnrichedContent> scopedContentCache;
     private readonly int batchSize;
 
     private sealed class ContentWithFieldsComparer : IEqualityComparer<(DomainId Id, HashSet<string> Fields)>
@@ -84,6 +87,12 @@ public sealed class GraphQLExecutionContext : QueryExecutionContext
         }
 
         CanExposePII = Context.UserPermissions.Allows(PermissionIds.ForApp(PermissionIds.AppPii, context.App.Name));
+
+        // The caches are shared, therefore results must never be served to other apps or users.
+        var cacheScope = QueryCacheScope.Create(Context);
+
+        scopedAssetCache = new ScopedQueryCache<EnrichedAsset>(assetCache, cacheScope);
+        scopedContentCache = new ScopedQueryCache<EnrichedContent>(contentCache, cacheScope);
     }
 
     public async ValueTask<IUser?> FindUserAsync(RefToken refToken,
@@ -158,7 +167,7 @@ public sealed class GraphQLExecutionContext : QueryExecutionContext
 
     private IDataLoader<CacheableId<DomainId>, EnrichedAsset> GetAssetsLoader()
     {
-        return dataLoaders.Context!.GetOrAddCachingLoader(AssetCache, nameof(GetAssetsLoader),
+        return dataLoaders.Context!.GetOrAddCachingLoader(scopedAssetCache, nameof(GetAssetsLoader),
             async (batch, ct) =>
             {
                 var result = await QueryAssetsByIdsAsync(batch, ct);
@@ -169,7 +178,7 @@ public sealed class GraphQLExecutionContext : QueryExecutionContext
 
     private IDataLoader<CacheableId<DomainId>, EnrichedContent> GetContentsLoader()
     {
-        return dataLoaders.Context!.GetOrAddCachingLoader(ContentCache, nameof(GetContentsLoader),
+        return dataLoaders.Context!.GetOrAddCachingLoader(scopedContentCache, nameof(GetContentsLoader),
             async (batch, ct) =>
             {
                 var result = await QueryContentsByIdsAsync(batch, null, ct);
