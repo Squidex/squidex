@@ -10,7 +10,7 @@ import { Mock } from 'typemoq';
 import { applyAwarenessUpdate, Awareness, encodeAwarenessUpdate } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { createService } from '@app/framework/testing';
-import { AuthService, CollaborationProvider, CollaborationService, UIOptions } from '@app/shared/internal';
+import { AuthService, CollaborationProvider, CollaborationService, UIOptions, webSocketWithToken } from '@app/shared/internal';
 
 describe('CollaborationService', () => {
     let collaborationService: CollaborationService;
@@ -141,6 +141,37 @@ describe('CollaborationService', () => {
             },
         ]);
     });
+
+    it('should use current access token for every websocket connection', () => {
+        let token = 'token1';
+
+        const socketType = webSocketWithToken(() => token, FakeWebSocket as any);
+
+        const socket1 = new socketType('ws://localhost') as any as FakeWebSocket;
+
+        token = 'token2';
+
+        const socket2 = new socketType('ws://localhost') as any as FakeWebSocket;
+
+        expect(socket1.protocols).toEqual(['access_token', 'token1']);
+        expect(socket2.protocols).toEqual(['access_token', 'token2']);
+    });
+
+    it('should use given protocols if no access token available', () => {
+        const socketType = webSocketWithToken(() => undefined, FakeWebSocket as any);
+
+        const socket = new socketType('ws://localhost', ['custom']) as any as FakeWebSocket;
+
+        expect(socket.protocols).toEqual(['custom']);
+    });
+
+    class FakeWebSocket {
+        constructor(
+            public readonly url: string | URL,
+            public readonly protocols?: string | string[],
+        ) {
+        }
+    }
 
     function setOtherAwareness(state: any) {
         const otherDoc = new Y.Doc();
