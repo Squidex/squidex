@@ -11,7 +11,7 @@ using MongoDB.Bson.Serialization.Serializers;
 
 namespace Squidex.Infrastructure;
 
-public sealed class BsonHashSetSerializer<T> : ClassSerializerBase<HashSet<T>>
+public sealed class BsonHashSetSerializer<T> : ClassSerializerBase<HashSet<T>>, IBsonArraySerializer
 {
     private static readonly BsonHashSetSerializer<T> Instance = new BsonHashSetSerializer<T>();
     private IBsonSerializer<T>? itemSerializer;
@@ -29,6 +29,13 @@ public sealed class BsonHashSetSerializer<T> : ClassSerializerBase<HashSet<T>>
     {
         // The item serializer is not registered yet, when this serializer is registered.
         return itemSerializer ??= BsonSerializer.LookupSerializer<T>();
+    }
+
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        // Needed for filters on the items, for example to query by reference.
+        serializationInfo = new BsonSerializationInfo(null, ItemSerializer(), typeof(T));
+        return true;
     }
 
     protected override HashSet<T> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)

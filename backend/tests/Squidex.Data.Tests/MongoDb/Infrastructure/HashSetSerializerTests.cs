@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using MongoDB.Bson.Serialization;
 using Squidex.Infrastructure;
 using Squidex.MongoDb.TestHelpers;
 
@@ -40,5 +41,19 @@ public class HashSetSerializerTests
         var serialized = value.SerializeAndDeserializeBson();
 
         Assert.Null(serialized);
+    }
+
+    [Fact]
+    public void Should_provide_item_serializer_for_filters()
+    {
+        new HashSet<DomainId>().SerializeAndDeserializeBson();
+
+        var serializer = BsonSerializer.LookupSerializer<HashSet<DomainId>>();
+
+        var hasInfo = ((IBsonArraySerializer)serializer).TryGetItemSerializationInfo(out var info);
+
+        Assert.True(hasInfo);
+        Assert.Equal(typeof(DomainId), info.NominalType);
+        Assert.Same(BsonSerializer.LookupSerializer<DomainId>(), info.Serializer);
     }
 }
