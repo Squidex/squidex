@@ -111,4 +111,49 @@ public class JsonValueSerializerTests
 
         Assert.Equal(value, serialized);
     }
+
+    [Fact]
+    public void Should_serialize_and_deserialize_nested_arrays()
+    {
+        var value =
+            JsonValue.Array(
+                JsonValue.Array(1, "2", true, JsonValue.Null),
+                JsonValue.Array(),
+                JsonValue.Object().Add("a", JsonValue.Array(JsonValue.Array(3))));
+
+        var serialized = value.SerializeAndDeserializeBson();
+
+        Assert.Equal(value, serialized);
+    }
+
+    [Fact]
+    public void Should_serialize_and_deserialize_object_with_escaped_names()
+    {
+        var value =
+            JsonValue.Object()
+                .Add(string.Empty, 1)
+                .Add("$type", 2)
+                .Add("$ref", 3)
+                .Add("with.dot", 4)
+                .Add("nested", JsonValue.Object().Add("$type", JsonValue.Array(JsonValue.Object().Add("a.b", 5))));
+
+        var serialized = value.SerializeAndDeserializeBson();
+
+        Assert.Equal(value, serialized);
+    }
+
+    [Fact]
+    public void Should_serialize_and_deserialize_object_with_long_and_unicode_names()
+    {
+        var value =
+            JsonValue.Object()
+                .Add(new string('a', 65), 1)
+                .Add(new string('ü', 40), 2)
+                .Add("名前", 3)
+                .Add("emoji😀", 4);
+
+        var serialized = value.SerializeAndDeserializeBson();
+
+        Assert.Equal(value, serialized);
+    }
 }

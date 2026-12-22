@@ -1,0 +1,19 @@
+{
+  "name": "k6",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node seed.ts",
+    "perf": "npm run seed && k6 run suite.ts",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@squidex/squidex": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/k6": "^2.4.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
