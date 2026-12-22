@@ -142,6 +142,8 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
             throw new DomainForbiddenException(T.Get("users.lockYourselfError"));
         }
 
+        await CheckTargetPermissionsAsync(id);
+
         var user = await userService.LockAsync(id, HttpContext.RequestAborted);
 
         var response = UserDto.FromDomain(user, Resources);
@@ -166,6 +168,8 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
         {
             throw new DomainForbiddenException(T.Get("users.unlockYourselfError"));
         }
+
+        await CheckTargetPermissionsAsync(id);
 
         var user = await userService.UnlockAsync(id, HttpContext.RequestAborted);
 
@@ -192,9 +196,25 @@ public sealed class UserManagementController(ICommandBus commandBus, IUserServic
             throw new DomainForbiddenException(T.Get("users.deleteYourselfError"));
         }
 
+        await CheckTargetPermissionsAsync(id);
+
         await userService.DeleteAsync(id, HttpContext.RequestAborted);
 
         return NoContent();
+    }
+
+    private async Task CheckTargetPermissionsAsync(string id)
+    {
+        var existing = await userService.FindByIdAsync(id, HttpContext.RequestAborted);
+
+        // The user service throws the not found exception afterwards.
+        if (existing == null)
+        {
+            return;
+        }
+
+        // Otherwise the caller could lock out or delete a user with more permissions.
+        CheckPermissions(existing.Claims.Permissions().ToIds());
     }
 
     private void CheckPermissions(IEnumerable<string>? permissions)
