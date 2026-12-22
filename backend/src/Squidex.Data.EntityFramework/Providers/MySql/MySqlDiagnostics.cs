@@ -12,6 +12,8 @@ namespace Squidex.Providers.MySql;
 
 public sealed class MySqlDiagnostics : ITelemetryConfigurator
 {
+    public bool ExportsTraces => false;
+
     public void Configure(TracerProviderBuilder builder)
     {
         builder.AddSource("MySqlConnector");

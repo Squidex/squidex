@@ -50,6 +50,33 @@ public class EscapedDictionarySerializerTests
     }
 
     [Fact]
+    public void Should_serialize_and_deserialize_content_data_with_many_fields()
+    {
+        var value = new ContentData();
+
+        for (var i = 0; i < 100; i++)
+        {
+            value.AddField($"field{i}",
+                new ContentFieldData()
+                    .AddInvariant(i));
+        }
+
+        var serialized = value.SerializeAndDeserializeBson();
+
+        Assert.Equal(value, serialized);
+    }
+
+    [Fact]
+    public void Should_serialize_and_deserialize_empty_content_data()
+    {
+        var value = new ContentData();
+
+        var serialized = value.SerializeAndDeserializeBson();
+
+        Assert.Empty(serialized);
+    }
+
+    [Fact]
     public void Should_return_same_name_instance_for_repeated_names()
     {
         var value =

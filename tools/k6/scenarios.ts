@@ -4,6 +4,7 @@ export interface ScenarioRequest {
     method: 'GET' | 'POST';
     path: string;
     body?: unknown;
+    headers?: Record<string, string>;
 }
 
 type Scenario = (seed: SeedInfo) => ScenarioRequest;
@@ -28,6 +29,10 @@ export const scenarios: Record<string, Scenario> = {
         get(`content/${appName}/articles/${ids.article(random(sizes.articles))}`),
     'content-list20': ({ appName, sizes }) =>
         get(`content/${appName}/articles?$top=20&$skip=${random(sizes.articles - 20)}`),
+    'content-list20-first': ({ appName }) =>
+        get(`content/${appName}/articles?$top=20`),
+    'content-list20-nototal': ({ appName, sizes }) =>
+        get(`content/${appName}/articles?$top=20&$skip=${random(sizes.articles - 20)}`, { 'X-NoTotal': '1' }),
     'content-list200': ({ appName, sizes }) =>
         get(`content/${appName}/articles?$top=200&$skip=${random(sizes.articles - 200)}`),
     'content-ids': ({ appName, sizes }) =>
@@ -60,8 +65,8 @@ export const scenarios: Record<string, Scenario> = {
         get(`apps/${appName}/clients`),
 };
 
-function get(path: string): ScenarioRequest {
-    return { method: 'GET', path };
+function get(path: string, headers?: Record<string, string>): ScenarioRequest {
+    return { method: 'GET', path, headers };
 }
 
 function post(path: string, body: unknown): ScenarioRequest {

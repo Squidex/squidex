@@ -12,6 +12,8 @@ namespace Squidex.Infrastructure;
 
 public interface ITelemetryConfigurator
 {
+    bool ExportsTraces => true;
+
     void Configure(TracerProviderBuilder builder)
     {
     }

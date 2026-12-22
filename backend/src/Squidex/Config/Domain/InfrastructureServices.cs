@@ -6,12 +6,14 @@
 // ==========================================================================
 
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using NodaTime;
 using Squidex.AI;
 using Squidex.Areas.Api.Controllers.Contents.Generator;
 using Squidex.Areas.Api.Controllers.News;
 using Squidex.Areas.Api.Controllers.News.Service;
 using Squidex.Areas.Api.Controllers.UI;
+using Squidex.Caching;
 using Squidex.Domain.Apps.Core.Scripting;
 using Squidex.Domain.Apps.Core.Scripting.Extensions;
 using Squidex.Domain.Apps.Core.Tags;
@@ -52,6 +54,9 @@ public static class InfrastructureServices
         services.Configure<DiagnoserOptions>(config,
             "diagnostics");
 
+        services.Configure<TagCacheOptions>(config,
+            "caching:tags");
+
         services.AddHttpClient("Jint")
             .EnableSsrfProtection();
 
@@ -87,6 +92,12 @@ public static class InfrastructureServices
             .As<IScriptEngine>().As<IScriptDescriptor>();
 
         services.AddSingletonAs<TagService>()
+            .AsSelf();
+
+        services.AddSingletonAs(c => new CachingTagService(
+                c.GetRequiredService<TagService>(),
+                c.GetRequiredService<IReplicatedCache>(),
+                c.GetRequiredService<IOptions<TagCacheOptions>>()))
             .As<ITagService>();
 
         services.AddSingletonAs<CounterJintExtension>()

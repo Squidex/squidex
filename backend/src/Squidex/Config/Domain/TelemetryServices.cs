@@ -53,6 +53,15 @@ public static class TelemetryServices
             var builder = Sdk.CreateTracerProviderBuilder();
 
             builder.SetResourceBuilder(resourceBuilder);
+
+            var configurators = serviceProvider.GetRequiredService<IEnumerable<ITelemetryConfigurator>>().ToList();
+
+            // Without an exporter nobody reads the traces, but recording them allocates on every request.
+            if (!configurators.Any(x => x.ExportsTraces))
+            {
+                return builder.Build()!;
+            }
+
             builder.AddSource("Squidex");
             builder.AddAspNetCoreInstrumentation();
             builder.AddHttpClientInstrumentation();
@@ -66,7 +75,7 @@ public static class TelemetryServices
                         new TraceIdRatioBasedSampler(sampling)));
             }
 
-            foreach (var configurator in serviceProvider.GetRequiredService<IEnumerable<ITelemetryConfigurator>>())
+            foreach (var configurator in configurators)
             {
                 configurator.Configure(builder);
             }

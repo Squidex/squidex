@@ -27,7 +27,7 @@ public abstract class MongoSnapshotStoreBase<T, TState>(IMongoDatabase database)
         using (Telemetry.Activities.StartActivity("MongoSnapshotStoreBase/ReadAsync"))
         {
             var existing =
-                await Collection.Find(x => x.DocumentId.Equals(key))
+                await Collection.Find(Filter.Eq(x => x.DocumentId, key))
                     .FirstOrDefaultAsync(ct);
 
             if (existing != null)
@@ -83,7 +83,7 @@ public abstract class MongoSnapshotStoreBase<T, TState>(IMongoDatabase database)
     {
         using (Telemetry.Activities.StartActivity("MongoSnapshotStoreBase/RemoveAsync"))
         {
-            await Collection.DeleteOneAsync(x => x.DocumentId.Equals(key), ct);
+            await Collection.DeleteOneAsync(Filter.Eq(x => x.DocumentId, key), ct);
         }
     }
 

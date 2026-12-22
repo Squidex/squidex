@@ -31,6 +31,7 @@ All options are environment variables, e.g. `SCENARIOS=content-get npm run perf`
 | `APP__NAME` | `k6-perf` | The app with the test data. |
 | `SCENARIOS` | All | Comma separated list of scenarios, see `scenarios.ts`. |
 | `DURATION` | `15` | Seconds per scenario. |
+| `ROUNDS` | `1` | Runs all scenarios several times in alternation. The table shows the median and the spread between the rounds. |
 | `WARMUP` | `30` | Seconds of warmup before the first scenario. Shorter warmups measure a server that is still compiling after a restart. |
 | `VUS` | `16` | Number of parallel virtual users. |
 | `LABEL` | Timestamp | Name of the result file. |
@@ -40,12 +41,12 @@ All options are environment variables, e.g. `SCENARIOS=content-get npm run perf`
 ## Compare two versions
 
 ```bash
-LABEL=before npm run perf
+ROUNDS=3 LABEL=before npm run perf
 # Switch to the other version and restart Squidex.
-LABEL=after BASELINE=results/before.json npm run perf
+ROUNDS=3 LABEL=after BASELINE=results/before.json npm run perf
 ```
 
-The table then contains the requests per second of the baseline and the change. Results vary by a few percent between runs, so repeat the runs before you trust small differences.
+The table then contains the requests per second of the baseline and the change. Single runs vary by 5% or more, so compare medians of several rounds and check the spread column. A change smaller than the spread is noise. After a restart, the first minute is slower because the server is still compiling.
 
 ## Add a scenario
 
