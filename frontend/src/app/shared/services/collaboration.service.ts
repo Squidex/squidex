@@ -36,7 +36,8 @@ export class CollaborationService {
 
         this.providerFactory = (name, doc) => {
             const websocket = new WebsocketProvider(this.basePath, `api/${name}`, doc, {
-                protocols: ['access_token', this.profile.accessToken],
+                // The provider reuses its options for every reconnect, so the token must be read when the socket is created.
+                WebSocketPolyfill: webSocketWithToken(() => this.authService.user?.accessToken),
             });
 
             return { doc, awareness: websocket.awareness, destroy: () => websocket.destroy() };
@@ -125,6 +126,16 @@ export class CollaborationService {
     public updateAwareness(key: string, value: any) {
         untracked(this.provider)?.awareness.setLocalStateField(key, value);
     }
+}
+
+export function webSocketWithToken(getToken: () => string | undefined, base: typeof WebSocket = WebSocket): typeof WebSocket {
+    return class extends base {
+        constructor(url: string | URL, protocols?: string | string[]) {
+            const token = getToken();
+
+            super(url, token ? ['access_token', token] : protocols);
+        }
+    };
 }
 
 export class SharedMap<T> {
