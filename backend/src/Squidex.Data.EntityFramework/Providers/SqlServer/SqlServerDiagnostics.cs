@@ -12,6 +12,8 @@ namespace Squidex.Providers.SqlServer;
 
 public sealed class SqlServerDiagnostics : ITelemetryConfigurator
 {
+    public bool ExportsTraces => false;
+
     public void Configure(TracerProviderBuilder builder)
     {
     }

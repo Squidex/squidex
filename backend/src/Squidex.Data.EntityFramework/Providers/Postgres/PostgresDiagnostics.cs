@@ -13,6 +13,8 @@ namespace Squidex.Providers.Postgres;
 
 public sealed class PostgresDiagnostics : ITelemetryConfigurator
 {
+    public bool ExportsTraces => false;
+
     public void Configure(TracerProviderBuilder builder)
     {
         builder.AddNpgsql();

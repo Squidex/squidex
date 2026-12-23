@@ -15,6 +15,7 @@ namespace Squidex.Infrastructure;
 public sealed class BsonJsonValueSerializer : SerializerBase<JsonValue>
 {
     private static readonly BsonJsonValueSerializer Instance = new BsonJsonValueSerializer();
+    private IBsonSerializer<JsonObject>? objectSerializer;
 
     public static void Register()
     {
@@ -48,9 +49,9 @@ public sealed class BsonJsonValueSerializer : SerializerBase<JsonValue>
             case BsonType.String:
                 return reader.ReadString();
             case BsonType.Array:
-                return BsonSerializer.Deserialize<JsonArray>(reader);
+                return DeserializeArray(context, args);
             case BsonType.Document:
-                return BsonSerializer.Deserialize<JsonObject>(reader);
+                return ObjectSerializer().Deserialize(context);
             default:
                 ThrowHelper.NotSupportedException("Unsupported Representation.");
                 return default!;
@@ -76,14 +77,51 @@ public sealed class BsonJsonValueSerializer : SerializerBase<JsonValue>
                 writer.WriteDouble(n);
                 break;
             case JsonArray a:
-                BsonSerializer.Serialize(writer, a);
+                SerializeArray(context, args, a);
                 break;
             case JsonObject o:
-                BsonSerializer.Serialize(writer, o);
+                ObjectSerializer().Serialize(context, o);
                 break;
             default:
                 ThrowHelper.NotSupportedException();
                 break;
         }
+    }
+
+    private JsonArray DeserializeArray(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var reader = context.Reader;
+        var result = new JsonArray();
+
+        reader.ReadStartArray();
+
+        while (reader.ReadBsonType() != BsonType.EndOfDocument)
+        {
+            result.Add(Deserialize(context, args));
+        }
+
+        reader.ReadEndArray();
+
+        return result;
+    }
+
+    private void SerializeArray(BsonSerializationContext context, BsonSerializationArgs args, JsonArray value)
+    {
+        var writer = context.Writer;
+
+        writer.WriteStartArray();
+
+        foreach (var item in value)
+        {
+            Serialize(context, args, item);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private IBsonSerializer<JsonObject> ObjectSerializer()
+    {
+        // The object serializer is registered before this serializer, but we keep the lookup lazy anyway.
+        return objectSerializer ??= BsonSerializer.LookupSerializer<JsonObject>();
     }
 }

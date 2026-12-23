@@ -34,6 +34,7 @@ public static class MongoClientFactory
         BsonEscapedDictionarySerializer<JsonValue, JsonObject>.Register();
         BsonEscapedDictionarySerializer<JsonValue, ContentFieldData>.Register();
         BsonEscapedDictionarySerializer<ContentFieldData, ContentData>.Register();
+        BsonHashSetSerializer<DomainId>.Register();
         BsonInstantSerializer.Register();
         BsonJsonValueSerializer.Register();
         BsonStringSerializer<RefToken>.Register();
