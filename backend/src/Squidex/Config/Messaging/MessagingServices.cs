@@ -6,6 +6,7 @@
 // ==========================================================================
 
 using System.Text.Json;
+using Squidex.Caching;
 using Squidex.Domain.Apps.Core.HandleRules;
 using Squidex.Domain.Apps.Core.Subscriptions;
 using Squidex.Domain.Apps.Entities;
@@ -116,6 +117,10 @@ public static class MessagingServices
 
         services.AddSingletonAs<DefaultJobService>()
             .As<IJobService>().As<IDeleter>();
+
+        // The library registers only the generic interface, but the messaging pipeline resolves the non-generic one.
+        services.AddSingleton<IMessageHandler>(c =>
+            c.GetRequiredService<ReplicatedCache>());
 
         services.AddMessaging()
             .AddSquidexTransport(config)
