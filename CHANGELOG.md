@@ -4,25 +4,95 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [7.25.0] - 2026-12-25
+
+### Added
+
+* **AI**: MCP server for each app (`/api/apps/{app}/mcp`), so that AI agents like Claude, GitHub Copilot or Cursor can read schemas, contents and assets. The connect dialog of clients shows the configuration.
+* **API**: New endpoint `GET v2/apps`, which returns all apps with search and paging for administrators with the new `squidex.admin.apps.read` permission.
+* **Assets**: New option `assets:maxResizeDimension` (default 4096) to limit the requested width and height when resizing images.
+* **Backend**: Optional cache for published content queries (`caching:contents:cacheDuration`) and asset queries (`caching:assets:cacheDuration`) of API clients, default off. Use the `X-NoQueryCache` header to bypass it.
+* **Content**: Custom partitions to store field values per combination of dimensions, for example language and market, with fallback values. Can be managed in the app settings or via API (`apps/{app}/partitions`) and resolved with the `X-Partitions` header.
+* **Content**: New option `ui:enableDefaultQueries` (default off) to open the content list with the default query of the schema.
+* **Frontend**: Polish and Japanese translations.
+* **Frontend**: Administrators can search all apps in the apps overview.
+* **Identity**: New option `identity:oidcRequireVerifiedEmail` (default off) to require the `email_verified` claim from the OIDC provider.
+* **Schemas**: Full text search settings for fields: Exclude fields, rank them as title or define search paths to index only some values.
+* **Schemas**: New `index` script to define the texts of a content item for the full text search.
+* **Search**: New job to rebuild the full text index of an app, via API (`POST apps/{app}/jobs/text-index`) or in the jobs settings. Requires the new `squidex.admin.text-index` permission.
+* **SQL**: Custom indexes for schemas, when dedicated tables are enabled with `contents:optimizeForSelfHosting`.
 
 ### Changed
 
+* **API**: Filters with a date without time cover the whole day, for example `created eq 2026-10-01`.
+* **Assets**: **Breaking**: Images with a requested width or height above `assets:maxResizeDimension` are rejected.
+* **Backend**: Update to .NET 11. **Breaking**: Plugins and custom builds need to target .NET 11.
+* **Backend**: Updated dependencies, for example MongoDB.Driver to 3.14.2, Jint to 4.18.2 and Magick.NET to 14.17.2.
+* **Backend**: Asset tags are cached, can be configured with `caching:tags:cacheDuration` (default 5 minutes).
+* **Backend**: Traces are only recorded when an exporter is configured.
+* **Frontend**: Update to Angular 22 and migration of the components to signals.
+* **Helm**: Chart version 3.0.0 replaces the Bitnami MongoDB chart with the official `mongo` image. **Breaking**: Follow the upgrade instructions in the README of the chart.
+* **MongoDB**: New indexes for assets and faster deserialization. The old asset index is dropped by a migration.
+* **Rules**: The partition for Kafka messages with a partition key is stable across restarts and instances. Existing keys can be assigned to another partition after the update.
+* **Search**: Texts are cleaned up before they are added to the full text index, for example from HTML and Markdown.
 * **Security**: The rule actions for Discourse, Elasticsearch, Email, OpenSearch, Slack and Typesense, OIDC servers of teams and the restore of backups use the SSRF protection. **Breaking**: Internal hosts must be added to `ssrf:whiteListedHosts` and redirects are only followed if `ssrf:allowAutoRedirect` is enabled.
+* **Security**: The OIDC server of a team can only be used after the domain has been verified with a DNS TXT record. **Breaking**: This also affects existing teams, whose users cannot sign in with this server until the domain is verified.
+* **Security**: New accounts and invitations require a verified email from the external login provider. Microsoft logins use the user principal name instead of the email.
 * **Security**: Clients can only be created or opened for anonymous access by users who have all permissions of the client. The secret is empty in API responses if the client has more permissions than the user.
-* **Security**: User managers can only grant permissions they have and only update users who do not have more permissions. Full administrators are not affected.
+* **Security**: Contributors, roles, clients and API keys in contents can only be managed within the permissions of the current user.
+* **Security**: User managers can only grant permissions they have and only update, lock, unlock or delete users who do not have more permissions. Full administrators are not affected.
 * **Security**: Users are signed out everywhere when they are locked or deleted, or when their password or permissions change.
 * **Security**: The dashboard of an app can only be saved with the `settings` permission.
 * **Security**: The users endpoint returns permissions and the lock status only to user managers and the user itself.
 * **Security**: The size of remote watermark images is limited by `assets:maxSize` and `assets:maxResizeDimension`.
+* **Security**: The GraphQL fields to query and find assets require the permission to read assets.
+* **Security**: The change status permission is required to create or upsert contents with a status, and scheduled status changes are checked when they are scheduled.
+* **Security**: The date range of usage queries is limited.
+* **Security**: The download link for the usage log expires after 5 minutes.
 * **Content**: The HTML of rich text fields encodes text and does not contain script links anymore.
+* **SQL**: The script with the pending changes is logged when a database migration fails, for example because of missing privileges.
 
 ### Fixed
 
+* **API**: Reject bulk updates when the query matches more contents than expected.
+* **Assets**: Fix metadata strings like "13" or "true" being converted to other types when saving an asset.
+* **Assets**: Prevent moving an asset folder into itself.
+* **Backend**: Event consumers do not block each other when they are started and recover from timeouts.
+* **Backend**: The hard query timeout also covers the parsing of content and asset queries.
+* **Comments**: Edit, resolve and delete the correct comment when comments have been changed by others.
+* **Comments**: The comment button does not depend on the chatbot anymore.
+* **Content**: Fix the content list being emptied after creating content and outdated content after bulk updates.
+* **Content**: Fix the AI button of fields.
+* **Content**: Fix the action in the context for custom editors, `Create` and `Update` were swapped.
+* **Content**: Lock nested fields of array fields.
+* **Content**: Load references and assets again after a failed request.
+* **Content**: Do not ask for unsaved changes twice when switching to a schema with a list extension.
+* **Frontend**: Fix saved queries with dots, slashes or URL characters in the name.
+* **Frontend**: Fix search and paging of contributors.
+* **Frontend**: Fix search inputs with special characters.
+* **Frontend**: Fix removing items from lists when the item does not exist.
+* **Identity**: Fix the silent renewal of tokens, so that users are not logged out when the session expires.
+* **Identity**: Fix the upload of profile pictures.
+* **Rules**: "Cancel all" only cancels the rule events of the current app.
+* **SQL**: Fix filters by date fields.
+* **SQL**: Fix contents being stored in the wrong dedicated tables when `contents:optimizeForSelfHosting` is enabled. The tables are rebuilt by a migration.
+* **Workflows**: Fix renaming of steps, which could remove the initial step or overwrite other steps.
 * **Security**: Escape field names in SQL queries.
 * **Security**: Only redirect to local or trusted URLs after the login.
 * **Security**: The test page for OIDC requires a login.
-* **Security**: The access token is not part of the URL for collaboration anymore.
+* **Security**: The access token is not part of the URL for collaboration anymore and the current token is used to reconnect.
+* **Security**: The access token is not sent to the Google document viewer anymore and only sent to the configured origin of custom editors, sidebars and dashboard cards.
+* **Security**: Squidex claims from the OIDC server of a team are ignored, so that they cannot grant admin permissions.
+* **Security**: The endpoint for AI images only returns AI images and no other files from the asset store.
+* **Security**: The AI chat history of other users cannot be read anymore.
+* **Security**: The GraphQL cache for contents and assets is not shared between apps, users and permissions anymore.
+* **Security**: Check the `read.own` permission when contents are queried by ID or across schemas.
+* **Security**: Check permissions when enriching defaults for contents of other users, upserting existing assets, and retrying or cancelling rule events.
+* **Security**: The asset size limit also applies to uploads from a URL.
+* **Security**: Only contributors of the app or team are notified when they are mentioned in comments.
+* **Security**: Unsaved content changes are not offered to other users in the same browser.
+* **Security**: Block unsafe URLs for content previews, custom editors, sidebars and dashboard cards.
+* **Security**: Escape texts in Markdown, history messages and content list previews to prevent HTML injection.
 
 ## [7.24.0] - 2026-09-28
 
