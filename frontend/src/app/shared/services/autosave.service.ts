@@ -7,11 +7,13 @@
 
 import { inject, Service } from '@angular/core';
 import { LocalStoreService, Version } from '@app/framework';
+import { AuthService } from './auth.service';
 
 export declare type AutoSaveKey = { schemaId: string; schemaVersion: Version; contentId?: string };
 
 @Service()
 export class AutoSaveService {
+    private readonly authService = inject(AuthService);
     private readonly localStore = inject(LocalStoreService);
 
     public fetch(key: AutoSaveKey): {} | null {
@@ -19,10 +21,17 @@ export class AutoSaveService {
             return null;
         }
 
-        const value = this.localStore.get(getKey(key));
+        // Older versions did not store the user, so these values could belong to another user of the same browser.
+        this.localStore.remove(getKey(key));
 
+        const userKey = this.getUserKey(key);
+        if (!userKey) {
+            return null;
+        }
+
+        const value = this.localStore.get(userKey);
         if (value) {
-            this.remove(key);
+            this.localStore.remove(userKey);
 
             return JSON.parse(value);
         }
@@ -35,9 +44,14 @@ export class AutoSaveService {
             return;
         }
 
+        const userKey = this.getUserKey(key);
+        if (!userKey) {
+            return;
+        }
+
         const json = JSON.stringify(content);
 
-        this.localStore.set(getKey(key), json);
+        this.localStore.set(userKey, json);
     }
 
     public remove(key: AutoSaveKey) {
@@ -45,7 +59,22 @@ export class AutoSaveService {
             return;
         }
 
-        this.localStore.remove(getKey(key));
+        const userKey = this.getUserKey(key);
+        if (!userKey) {
+            return;
+        }
+
+        this.localStore.remove(userKey);
+    }
+
+    private getUserKey(key: AutoSaveKey) {
+        // Unsaved changes must never be restored for another user that signs in to the same browser.
+        const userId = this.authService.user?.id;
+        if (!userId) {
+            return null;
+        }
+
+        return `${getKey(key)}.user.${userId}`;
     }
 }
 
