@@ -25,11 +25,9 @@ public class EnrichWithActorCommandMiddleware(IHttpContextAccessor httpContextAc
 
         if (context.Command is SquidexCommand squidexCommand)
         {
-            var user = httpContextAccessor.HttpContext.User;
-
             if (squidexCommand.Actor == null)
             {
-                var actorToken = user.Token();
+                var actorToken = httpContextAccessor.HttpContext.User.Token();
 
                 squidexCommand.Actor = actorToken ?? throw new DomainForbiddenException("No actor with subject or client id available.");
             }

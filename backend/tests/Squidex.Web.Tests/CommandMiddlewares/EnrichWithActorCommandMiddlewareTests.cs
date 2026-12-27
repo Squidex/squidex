@@ -80,6 +80,26 @@ public class EnrichWithActorCommandMiddlewareTests
         Assert.Equal(customActor, ((SquidexCommand)context.Command).Actor);
     }
 
+    [Fact]
+    public async Task Should_not_read_user_from_http_context_if_command_is_already_enriched()
+    {
+        var fakeContext = A.Fake<HttpContext>();
+
+        A.CallTo(() => httpContextAccessor.HttpContext)
+            .Returns(fakeContext);
+
+        var customActor = RefToken.User("me");
+        var customUser = new ClaimsPrincipal();
+
+        var context = await HandleAsync(new CreateContent { Actor = customActor, User = customUser });
+
+        Assert.Same(customActor, ((SquidexCommand)context.Command).Actor);
+        Assert.Same(customUser, ((SquidexCommand)context.Command).User);
+
+        A.CallTo(() => fakeContext.User)
+            .MustNotHaveHappened();
+    }
+
     private async Task<CommandContext> HandleAsync(ICommand command)
     {
         var commandContext = new CommandContext(command, A.Fake<ICommandBus>());
