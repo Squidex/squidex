@@ -526,6 +526,7 @@ public sealed class GraphQLTests(GraphQLFixture fixture) : IClassFixture<GraphQL
             "X-NoResolveLanguages",
             "X-Partitions",
             "X-ResolveFlow",
+            "X-ResolveSchemaName",
             "X-ResolveUrls",
             "X-Unpublished",
         }, httpResponse.Headers.Vary.Order().ToArray());
