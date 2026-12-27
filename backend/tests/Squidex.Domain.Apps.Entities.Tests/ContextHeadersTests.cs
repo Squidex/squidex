@@ -145,4 +145,49 @@ public class ContextHeadersTests
 
         Assert.Equal("a", context.Headers["X-Fields"]);
     }
+
+    [Fact]
+    public void Should_return_false_when_boolean_header_is_not_set()
+    {
+        Assert.False(sut.AsBoolean("X-Flag"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("1")]
+    [InlineData("true")]
+    [InlineData("True")]
+    [InlineData("other")]
+    public void Should_return_true_when_boolean_header_is_set(string value)
+    {
+        var context = sut.Clone(b => b.SetHeader("X-Flag", value));
+
+        Assert.True(context.AsBoolean("X-Flag"));
+    }
+
+    [Theory]
+    [InlineData("false")]
+    [InlineData("False")]
+    [InlineData("FALSE")]
+    [InlineData(" false ")]
+    [InlineData("0")]
+    [InlineData(" 0 ")]
+    public void Should_return_false_when_boolean_header_is_disabled(string value)
+    {
+        var context = sut.Clone(b => b.SetHeader("X-Flag", value));
+
+        Assert.False(context.AsBoolean("X-Flag"));
+    }
+
+    [Fact]
+    public void Should_write_and_remove_boolean_header()
+    {
+        var context1 = sut.Clone(b => b.WithBoolean("X-Flag", true));
+        var context2 = context1.Clone(b => b.WithBoolean("X-Flag", false));
+
+        Assert.True(context1.AsBoolean("X-Flag"));
+        Assert.False(context2.AsBoolean("X-Flag"));
+        Assert.False(context2.Headers.ContainsKey("X-Flag"));
+    }
 }

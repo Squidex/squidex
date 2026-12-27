@@ -39,6 +39,7 @@ public static class ContentHeaders
         cache.AddHeader(KeyNoResolveLanguages);
         cache.AddHeader(KeyPartitions);
         cache.AddHeader(KeyResolveFlow);
+        cache.AddHeader(KeyResolveSchemaNames);
         cache.AddHeader(KeyResolveUrls);
         cache.AddHeader(KeyUnpublished);
     }
