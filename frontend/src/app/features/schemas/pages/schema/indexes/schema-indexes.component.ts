@@ -8,8 +8,8 @@
 
 import { Component, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, timer } from 'rxjs';
-import { CodeComponent, dialog, IndexesState, LanguagesState, ListViewComponent, MarkdownDirective, ModalDirective, SchemaDto, TranslatePipe, UIOptions } from '@app/shared';
+import { timer } from 'rxjs';
+import { CodeComponent, dialog, IndexesState, LanguagesState, ListViewComponent, MarkdownDirective, ModalDirective, SchemaDto, switchSafe, TranslatePipe, UIOptions } from '@app/shared';
 import { IndexFormComponent } from './index-form.component';
 import { IndexComponent } from './index.component';
 
@@ -42,7 +42,7 @@ export class SchemaIndexesComponent {
         this.indexesState.load();
 
         timer(3000, 3000).pipe(
-            switchMap(() => this.indexesState.load(false, true)),
+            switchSafe(() => this.indexesState.load(false, true)),
             takeUntilDestroyed())
             .subscribe();
 

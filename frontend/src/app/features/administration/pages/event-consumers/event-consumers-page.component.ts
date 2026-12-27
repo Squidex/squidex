@@ -9,8 +9,7 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { timer } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
-import { dialog, EventConsumerDto, LayoutComponent, ListViewComponent, ModalDialogComponent, ModalDirective, ShortcutDirective, SidebarMenuDirective, SyncWidthDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { dialog, EventConsumerDto, LayoutComponent, ListViewComponent, ModalDialogComponent, ModalDirective, ShortcutDirective, SidebarMenuDirective, switchSafe, SyncWidthDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { EventConsumersState } from '../../internal';
 import { EventConsumerComponent } from './event-consumer.component';
 
@@ -47,7 +46,7 @@ export class EventConsumersPageComponent {
         this.eventConsumersState.load();
 
         timer(1000, 1000).pipe(
-                switchMap(() => this.eventConsumersState.load(false, true)),
+                switchSafe(() => this.eventConsumersState.load(false, true)),
                 takeUntilDestroyed())
             .subscribe();
     }

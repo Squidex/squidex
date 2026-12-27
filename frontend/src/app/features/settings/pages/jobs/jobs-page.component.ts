@@ -9,8 +9,7 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { timer } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
-import { ConfirmClickDirective, JobsState, LayoutComponent, ListViewComponent, ShortcutDirective, SidebarMenuDirective, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
+import { ConfirmClickDirective, JobsState, LayoutComponent, ListViewComponent, ShortcutDirective, SidebarMenuDirective, switchSafe, TitleComponent, TooltipDirective, TourStepDirective, TranslatePipe } from '@app/shared';
 import { JobComponent } from './job.component';
 
 @Component({
@@ -40,7 +39,7 @@ export class JobsPageComponent {
         this.jobsState.load();
 
         timer(3000, 3000).pipe(
-            switchMap(() => this.jobsState.load(false, true)),
+            switchSafe(() => this.jobsState.load(false, true)),
             takeUntilDestroyed())
             .subscribe();
     }
