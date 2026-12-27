@@ -205,7 +205,7 @@ function SquidexSidebar(options) {
             if (timer) {
                 window.removeEventListener('message', eventListener);
 
-                timer();
+                clearInterval(timer);
             }
         }
     };
@@ -876,7 +876,7 @@ function SquidexFormField(options) {
             window.removeEventListener('message', eventListener);
 
             if (timer) {
-                timer();
+                clearInterval(timer);
             }
         }
     };
