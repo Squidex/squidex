@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Data;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
@@ -236,14 +237,19 @@ public sealed partial class EFContentRepository<TContext, TContentContext> : ISn
             }
 
             await using var dbContext = await CreateDbContextAsync(ct);
-            await using var dbTransaction = await dbContext.Database.BeginTransactionAsync(ct);
+
+            // The default level of MySQL also locks the gaps between rows and causes deadlocks for parallel writes.
+            await using var dbTransaction = await dbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
 
             try
             {
-                await dbContext.Set<EFReferenceCompleteEntity>().Where(x => x.FromKey == job.Key)
+                var appId = job.Value.AppId.Id;
+
+                // The app ID is the first column of the key and needed to avoid a scan, which locks the whole table.
+                await dbContext.Set<EFReferenceCompleteEntity>().Where(x => x.AppId == appId && x.FromKey == job.Key)
                     .ExecuteDeleteAsync(ct);
 
-                await dbContext.Set<EFReferencePublishedEntity>().Where(x => x.FromKey == job.Key)
+                await dbContext.Set<EFReferencePublishedEntity>().Where(x => x.AppId == appId && x.FromKey == job.Key)
                     .ExecuteDeleteAsync(ct);
 
                 var (completeEntity, completeReferences) = await EFContentCompleteEntity.CreateAsync(job, appProvider, ct);

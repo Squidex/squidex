@@ -19,5 +19,7 @@ public abstract class SquidexCommand : ICommand
 
     public bool FromRule { get; set; }
 
+    public bool FromBulk { get; set; }
+
     public long ExpectedVersion { get; set; } = EtagVersion.Auto;
 }

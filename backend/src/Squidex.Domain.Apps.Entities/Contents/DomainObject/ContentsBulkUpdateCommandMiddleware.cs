@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using Microsoft.Extensions.Logging;
 using Squidex.Domain.Apps.Core.Apps;
 using Squidex.Domain.Apps.Core.Schemas;
 using Squidex.Domain.Apps.Entities.Contents.Commands;
@@ -21,7 +22,8 @@ namespace Squidex.Domain.Apps.Entities.Contents.DomainObject;
 
 public sealed class ContentsBulkUpdateCommandMiddleware(
     IContentQueryService contentQuery,
-    IContextProvider contextProvider)
+    IContextProvider contextProvider,
+    ILogger<ContentsBulkUpdateCommandMiddleware> log)
     : ICommandMiddleware
 {
     private sealed record BulkTask(
@@ -83,7 +85,7 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
         context.Complete(new BulkUpdateResult(tasks.Select(x => x.Result).NotNull()));
     }
 
-    private static async Task ExecuteCommandAsync(ICommandBus commandBus, BulkTask task,
+    private async Task ExecuteCommandAsync(ICommandBus commandBus, BulkTask task,
         CancellationToken ct)
     {
         if (task.Result != null || task.Command == null)
@@ -98,6 +100,12 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
         }
         catch (Exception ex)
         {
+            // The result does not expose details about unexpected errors to the client.
+            if (ex is not DomainException and not OperationCanceledException)
+            {
+                LogMessages.LogFailedToExecuteBulkJob(log, task.JobIndex, task.Command.ContentId, ex);
+            }
+
             task.SetResult(ex);
         }
     }
@@ -224,6 +232,9 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
 
         SimpleMapper.Map(bulk, command);
         SimpleMapper.Map(bulkJob, command);
+
+        // The jobs run in parallel and must not use the HTTP context, which is not thread safe.
+        command.FromBulk = true;
 
         command.ContentId = id;
         command.SchemaId = schemaId;

@@ -84,6 +84,7 @@ export * from './angular/pipes/numbers.pipes';
 export * from './angular/pipes/strings.pipes';
 export * from './angular/pipes/translate.pipe';
 export * from './angular/resized.directive';
+export * from './angular/routers/app-route-reuse-strategy';
 export * from './angular/routers/can-deactivate.guard';
 export * from './angular/routers/parent-link.directive';
 export * from './angular/routers/router-2-state';

@@ -5,6 +5,8 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Security.Claims;
+using Microsoft.Extensions.Logging;
 using Squidex.Domain.Apps.Entities.Assets.Commands;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
@@ -17,11 +19,15 @@ public class AssetsBulkUpdateCommandMiddlewareTests : GivenContext
 {
     private readonly IContextProvider contextProvider = A.Fake<IContextProvider>();
     private readonly ICommandBus commandBus = A.Dummy<ICommandBus>();
+    private readonly ILogger<AssetsBulkUpdateCommandMiddleware> log = A.Fake<ILogger<AssetsBulkUpdateCommandMiddleware>>();
     private readonly AssetsBulkUpdateCommandMiddleware sut;
 
     public AssetsBulkUpdateCommandMiddlewareTests()
     {
-        sut = new AssetsBulkUpdateCommandMiddleware(contextProvider);
+        A.CallTo(() => log.IsEnabled(A<LogLevel>._))
+            .Returns(true);
+
+        sut = new AssetsBulkUpdateCommandMiddleware(contextProvider, log);
     }
 
     [Fact]
@@ -151,6 +157,70 @@ public class AssetsBulkUpdateCommandMiddlewareTests : GivenContext
 
         A.CallTo(() => commandBus.PublishAsync(A<ICommand>._, A<CancellationToken>._))
             .MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task Should_enrich_commands_before_they_are_published()
+    {
+        SetupContext(PermissionIds.AppAssetsDelete);
+
+        var id = DomainId.NewGuid();
+
+        var command = BulkCommand(BulkUpdateAssetType.Delete, id);
+
+        command.Actor = User;
+        command.User = new ClaimsPrincipal();
+
+        await PublishAsync(command);
+
+        A.CallTo(() => commandBus.PublishAsync(
+                A<DeleteAsset>.That.Matches(x => x.FromBulk && x.Actor == User && x.User == command.User), A<CancellationToken>._))
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task Should_log_unexpected_exception()
+    {
+        SetupContext(PermissionIds.AppAssetsDelete);
+
+        var id = DomainId.NewGuid();
+
+        var command = BulkCommand(BulkUpdateAssetType.Delete, id);
+
+        var exception = new InvalidOperationException();
+
+        A.CallTo(() => commandBus.PublishAsync(A<ICommand>._, A<CancellationToken>._))
+            .Throws(exception);
+
+        var actual = await PublishAsync(command);
+
+        Assert.Single(actual, x => x.JobIndex == 0 && x.Id == id && x.Exception == exception);
+        Assert.Equal(1, CountLogs());
+    }
+
+    [Fact]
+    public async Task Should_not_log_domain_exception()
+    {
+        SetupContext(PermissionIds.AppAssetsDelete);
+
+        var id = DomainId.NewGuid();
+
+        var command = BulkCommand(BulkUpdateAssetType.Delete, id);
+
+        var exception = new DomainException("Expected");
+
+        A.CallTo(() => commandBus.PublishAsync(A<ICommand>._, A<CancellationToken>._))
+            .Throws(exception);
+
+        var actual = await PublishAsync(command);
+
+        Assert.Single(actual, x => x.JobIndex == 0 && x.Id == id && x.Exception == exception);
+        Assert.Equal(0, CountLogs());
+    }
+
+    private int CountLogs()
+    {
+        return Fake.GetCalls(log).Count(x => x.Method.Name == nameof(ILogger.Log));
     }
 
     private async Task<BulkUpdateResult> PublishAsync(ICommand command)

@@ -88,6 +88,16 @@ public class ETagCommandMiddlewareTests : GivenContext
         Assert.Equal(new StringValues("\"17\""), httpContextAccessor.HttpContext!.Response.Headers[HeaderNames.ETag]);
     }
 
+    [Fact]
+    public async Task Should_not_add_etag_to_response_if_command_is_from_bulk_update()
+    {
+        var actual = CommandResult.Empty(DomainId.Empty, 17, 16);
+
+        await HandleAsync(new CreateContent { FromBulk = true }, actual);
+
+        Assert.Empty(httpContext.Response.Headers);
+    }
+
     private async Task<CommandContext> HandleAsync(ICommand command, object actual)
     {
         var commandContext = new CommandContext(command, A.Fake<ICommandBus>()).Complete(actual);

@@ -8,6 +8,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Net.Http.Headers;
+using Squidex.Domain.Apps.Entities;
 using Squidex.Infrastructure;
 using Squidex.Infrastructure.Commands;
 
@@ -41,6 +42,12 @@ public class ETagCommandMiddleware(IHttpContextAccessor httpContextAccessor) : I
         }
 
         await next(context, ct);
+
+        // The jobs of bulk updates run in parallel and must not write to the same response.
+        if (command is SquidexCommand { FromBulk: true })
+        {
+            return;
+        }
 
         if (context.PlainResult is CommandResult result)
         {
