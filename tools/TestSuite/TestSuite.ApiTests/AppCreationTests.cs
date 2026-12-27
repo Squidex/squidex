@@ -122,8 +122,8 @@ public class AppCreationTests(ClientFixture fixture) : IClassFixture<ClientFixtu
         // STEP 3: Get schemas.
         var schemas = await app.Schemas.GetSchemasAsync();
 
+        // The templates are loaded from another repository and can change at any time.
         Assert.NotEmpty(schemas.Items);
-
-        await Verify(schemas);
+        Assert.All(schemas.Items, x => Assert.NotEmpty(x.Fields));
     }
 }

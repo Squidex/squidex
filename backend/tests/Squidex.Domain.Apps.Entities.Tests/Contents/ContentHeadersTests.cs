@@ -51,4 +51,17 @@ public class ContentHeadersTests : GivenContext
 
         Assert.Equal("market=de", actual?.ToString());
     }
+
+    [Theory]
+    [InlineData("", SearchScope.All)]
+    [InlineData("1", SearchScope.All)]
+    [InlineData("true", SearchScope.All)]
+    [InlineData("0", SearchScope.Published)]
+    [InlineData("false", SearchScope.Published)]
+    public void Should_return_scope_from_unpublished_header(string value, SearchScope expected)
+    {
+        var actual = ApiContext.Clone(b => b.SetHeader(ContentHeaders.KeyUnpublished, value)).Scope();
+
+        Assert.Equal(expected, actual);
+    }
 }

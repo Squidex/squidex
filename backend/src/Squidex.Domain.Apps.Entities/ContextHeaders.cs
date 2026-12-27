@@ -122,7 +122,15 @@ public static class ContextHeaders
 
     public static bool AsBoolean(this Context context, string key)
     {
-        return context.Headers.ContainsKey(key);
+        if (!context.Headers.TryGetValue(key, out var value))
+        {
+            return false;
+        }
+
+        // Every other value, including an empty one, counts as set to not break existing clients.
+        var trimmed = value.Trim();
+
+        return trimmed != "0" && !string.Equals(trimmed, "false", StringComparison.OrdinalIgnoreCase);
     }
 
     public static int AsNumber(this Context context, string key)
