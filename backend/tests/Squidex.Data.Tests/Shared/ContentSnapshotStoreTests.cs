@@ -49,6 +49,27 @@ public abstract class ContentSnapshotStoreTests : SnapshotStoreTests<WriteConten
     }
 
     [Fact]
+    public async Task Should_write_contents_with_references_in_parallel()
+    {
+        var sut = await CreateSutAsync();
+
+        var contents = Enumerable.Range(0, 200).Select(_ => CreateEntity(DomainId.NewGuid(), 0)).ToList();
+
+        await Parallel.ForEachAsync(contents, new ParallelOptions { MaxDegreeOfParallelism = 20 }, async (content, ct) =>
+        {
+            await sut.WriteAsync(new SnapshotWriteJob<WriteContent>(content.Id, content, 0, EtagVersion.Empty), ct);
+            await sut.WriteAsync(new SnapshotWriteJob<WriteContent>(content.Id, content with { Version = 1 }, 1, 0), ct);
+        });
+
+        foreach (var content in contents)
+        {
+            var found = await sut.ReadAsync(content.Id, default);
+
+            Assert.Equal(1, found.Version);
+        }
+    }
+
+    [Fact]
     public async Task Should_remove_by_app()
     {
         var sut = await CreateSutAsync();

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * **Content**: Fix switching between history, comments and sidebar extension of a content item.
 * **Content**: Fix the `clean` method of the editor SDK for sidebars and custom editors.
 * **Frontend**: Jobs, indexes and event consumers are updated again after a failed request.
+* **SQL**: Fix deadlocks in MySQL when contents with references are saved in parallel, for example in bulk updates and imports.
 
 ## [7.25.0] - 2026-12-25
 
