@@ -10,6 +10,7 @@ using Squidex.Domain.Apps.Core;
 using Squidex.Domain.Apps.Core.TestHelpers;
 using Squidex.Domain.Apps.Entities.TestHelpers;
 using Squidex.Infrastructure;
+using Squidex.Infrastructure.Json.Objects;
 using Squidex.Shared;
 
 namespace Squidex.Domain.Apps.Entities.Apps;
@@ -99,7 +100,17 @@ public class AppChatToolsTests : GivenContext
 
         var result = await tool.ExecuteAsync(Activator.CreateInstance<ToolContext>(), default);
 
-        Assert.Contains($"viewers", result, StringComparison.Ordinal);
+        var actual = TestUtils.DefaultSerializer.Deserialize<JsonObject>(result)["roles"];
+
+        var expected =
+            JsonValue.Array(
+                JsonValue.Object().Add("name", "Developer").Add("isDefault", true),
+                JsonValue.Object().Add("name", "Editor").Add("isDefault", true),
+                JsonValue.Object().Add("name", "Owner").Add("isDefault", true),
+                JsonValue.Object().Add("name", "Reader").Add("isDefault", true),
+                JsonValue.Object().Add("name", "viewers").Add("isDefault", false));
+
+        Assert.Equal(expected, actual);
 
         A.CallTo(() => urlGenerator.RolesUI(AppId))
             .MustHaveHappened();

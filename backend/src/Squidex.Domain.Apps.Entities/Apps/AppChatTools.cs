@@ -85,10 +85,11 @@ public sealed class AppChatTools(IJsonSerializer serializer, IUrlGenerator urlGe
                 {
                     var result = new
                     {
-                        Roles = context.App.Roles.Custom.Select(x =>
+                        Roles = context.App.Roles.All.OrderBy(x => x.Name).Select(x =>
                             new
                             {
                                 x.Name,
+                                x.IsDefault,
                             }),
                         Url = urlGenerator.RolesUI(context.App.NamedId()),
                     };
