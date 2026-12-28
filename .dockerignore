@@ -31,8 +31,5 @@
 **/appsettings.Production.json
 **/launchSettings.json
 
-build.ps1
-build.sh
-
 # Documentation
 CHANGELOG.md
