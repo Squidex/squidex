@@ -674,6 +674,26 @@ public class ContentsBulkUpdateCommandMiddlewareTests : GivenContext
     }
 
     [Fact]
+    public async Task Should_log_unexpected_exception_when_query_fails()
+    {
+        SetupContext(PermissionIds.AppContentsDeleteOwn);
+
+        var (_, _, query) = CreateTestData(true);
+
+        var command = BulkCommand(BulkUpdateContentType.Delete, new BulkUpdateJob { Query = query });
+
+        var exception = new InvalidOperationException();
+
+        A.CallTo(() => contentQuery.QueryAsync(A<Context>._, A<string>._, A<Q>._, A<CancellationToken>._))
+            .Throws(exception);
+
+        var actual = await PublishAsync(command);
+
+        Assert.Single(actual, x => x.JobIndex == 0 && x.Id == null && x.Exception == exception);
+        Assert.Equal(1, CountLogs());
+    }
+
+    [Fact]
     public async Task Should_not_log_domain_exception()
     {
         SetupContext(PermissionIds.AppContentsDeleteOwn);
