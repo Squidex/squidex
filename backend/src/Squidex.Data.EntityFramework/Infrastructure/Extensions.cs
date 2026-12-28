@@ -203,6 +203,13 @@ public static class Extensions
         CancellationToken ct) where T : class, IVersionedEntity<DomainId>
     {
         var dbSet = dbContext.Set<T>();
+
+        // A failed insert keeps a shared lock in MySQL, so an update after it causes deadlocks for parallel writes.
+        if (oldVersion != EtagVersion.Empty && await TryUpdateAsync())
+        {
+            return;
+        }
+
         try
         {
             await dbSet.AddAsync(entity, ct);
@@ -210,31 +217,38 @@ public static class Extensions
         }
         catch (DbUpdateException)
         {
+            if (oldVersion <= EtagVersion.Any && await TryUpdateAsync())
+            {
+                return;
+            }
+
+            var currentVersions =
+                await dbSet
+                    .Where(x => x.DocumentId == entity.DocumentId).Select(x => x.Version)
+                    .ToListAsync(ct);
+
+            // Without an existing entity there is no conflict and the insert has failed for another reason.
+            if (currentVersions.Count == 0)
+            {
+                throw;
+            }
+
+            throw new InconsistentStateException(currentVersions[0], oldVersion);
+        }
+        finally
+        {
+            dbContext.Entry(entity).State = EntityState.Detached;
+        }
+
+        async Task<bool> TryUpdateAsync()
+        {
             var updateQuery = dbSet.Where(x => x.DocumentId == entity.DocumentId);
             if (oldVersion > EtagVersion.Any)
             {
                 updateQuery = updateQuery.Where(x => x.Version == oldVersion);
             }
 
-            var updateCount =
-                await updateQuery
-                    .ExecuteUpdateAsync(update(entity), ct);
-
-            if (updateCount != 1)
-            {
-                var currentVersions =
-                    await dbSet
-                        .Where(x => x.DocumentId == entity.DocumentId).Select(x => x.Version)
-                        .ToListAsync(ct);
-
-                var current = currentVersions.Count == 1 ? currentVersions[0] : EtagVersion.Empty;
-
-                throw new InconsistentStateException(current, oldVersion);
-            }
-        }
-        finally
-        {
-            dbContext.Entry(entity).State = EntityState.Detached;
+            return await updateQuery.ExecuteUpdateAsync(update(entity), ct) == 1;
         }
     }
 }

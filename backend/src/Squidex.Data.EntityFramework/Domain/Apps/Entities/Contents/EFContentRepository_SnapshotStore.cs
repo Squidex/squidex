@@ -243,6 +243,24 @@ public sealed partial class EFContentRepository<TContext, TContentContext> : ISn
 
             try
             {
+                var (completeEntity, completeReferences) = await EFContentCompleteEntity.CreateAsync(job, appProvider, ct);
+
+                // Write the content first, so that parallel writes to the same content wait here and fail if they are outdated.
+                await dbContext.UpsertAsync(completeEntity, job.OldVersion, ct);
+
+                EFContentPublishedEntity? publishedEntity = null;
+                EFReferencePublishedEntity[] publishedReferences = [];
+                if (job.Value.ShouldWritePublished())
+                {
+                    (publishedEntity, publishedReferences) = await EFContentPublishedEntity.CreateAsync(job, appProvider, ct);
+
+                    await dbContext.UpsertAsync(publishedEntity, job.OldVersion, ct);
+                }
+                else
+                {
+                    await dbContext.RemoveAsync<EFContentPublishedEntity>(job.Key, ct);
+                }
+
                 var appId = job.Value.AppId.Id;
 
                 // The app ID is the first column of the key and needed to avoid a scan, which locks the whole table.
@@ -252,25 +270,9 @@ public sealed partial class EFContentRepository<TContext, TContentContext> : ISn
                 await dbContext.Set<EFReferencePublishedEntity>().Where(x => x.AppId == appId && x.FromKey == job.Key)
                     .ExecuteDeleteAsync(ct);
 
-                var (completeEntity, completeReferences) = await EFContentCompleteEntity.CreateAsync(job, appProvider, ct);
-
                 await dbContext.AddRangeAsync(completeReferences);
-                await dbContext.UpsertAsync(completeEntity, job.OldVersion, ct);
-
-                EFContentPublishedEntity? publishedEntity = null;
-                if (job.Value.ShouldWritePublished())
-                {
-                    var (entity, publishedReferences) = await EFContentPublishedEntity.CreateAsync(job, appProvider, ct);
-
-                    await dbContext.AddRangeAsync(publishedReferences);
-                    await dbContext.UpsertAsync(entity, job.OldVersion, ct);
-
-                    publishedEntity = entity;
-                }
-                else
-                {
-                    await dbContext.RemoveAsync<EFContentPublishedEntity>(job.Key, ct);
-                }
+                await dbContext.AddRangeAsync(publishedReferences);
+                await dbContext.SaveChangesAsync(ct);
 
                 if (dedicatedTables)
                 {

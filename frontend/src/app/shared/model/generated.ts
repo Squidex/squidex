@@ -6427,6 +6427,8 @@ export class UpdateSchemaDto implements IUpdateSchemaDto {
     readonly contentsSidebarUrl?: string | undefined;
     /** The url to a the sidebar plugin for content items. */
     readonly contentSidebarUrl?: string | undefined;
+    /** The url to the editor plugin. */
+    readonly contentEditorUrl?: string | undefined;
     /** The url to the content list plugin. */
     readonly contentsListUrl?: string | undefined;
     /** True to validate the content items on publish. */
@@ -6450,6 +6452,7 @@ export class UpdateSchemaDto implements IUpdateSchemaDto {
         (<any>this).hints = _data["hints"];
         (<any>this).contentsSidebarUrl = _data["contentsSidebarUrl"];
         (<any>this).contentSidebarUrl = _data["contentSidebarUrl"];
+        (<any>this).contentEditorUrl = _data["contentEditorUrl"];
         (<any>this).contentsListUrl = _data["contentsListUrl"];
         (<any>this).validateOnPublish = _data["validateOnPublish"];
         if (Array.isArray(_data["searchFields"])) {
@@ -6478,6 +6481,7 @@ export class UpdateSchemaDto implements IUpdateSchemaDto {
         data["hints"] = this.hints;
         data["contentsSidebarUrl"] = this.contentsSidebarUrl;
         data["contentSidebarUrl"] = this.contentSidebarUrl;
+        data["contentEditorUrl"] = this.contentEditorUrl;
         data["contentsListUrl"] = this.contentsListUrl;
         data["validateOnPublish"] = this.validateOnPublish;
         if (Array.isArray(this.searchFields)) {
@@ -6525,6 +6529,8 @@ export interface IUpdateSchemaDto {
     readonly contentsSidebarUrl?: string | undefined;
     /** The url to a the sidebar plugin for content items. */
     readonly contentSidebarUrl?: string | undefined;
+    /** The url to the editor plugin. */
+    readonly contentEditorUrl?: string | undefined;
     /** The url to the content list plugin. */
     readonly contentsListUrl?: string | undefined;
     /** True to validate the content items on publish. */

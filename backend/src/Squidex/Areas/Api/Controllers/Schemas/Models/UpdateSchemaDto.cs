@@ -40,6 +40,11 @@ public sealed class UpdateSchemaDto
     public string? ContentSidebarUrl { get; set; }
 
     /// <summary>
+    /// The url to the editor plugin.
+    /// </summary>
+    public string? ContentEditorUrl { get; set; }
+
+    /// <summary>
     /// The url to the content list plugin.
     /// </summary>
     public string? ContentsListUrl { get; set; }
