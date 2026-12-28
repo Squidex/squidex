@@ -9,6 +9,13 @@ import { expect, Locator, Page } from '@playwright/test';
 import { escapeRegex } from '../utils';
 import { Dropdown } from './dropdown';
 
+export interface SchemaExtensions {
+    contentsSidebarUrl?: string;
+    contentSidebarUrl?: string;
+    contentEditorUrl?: string;
+    contentsListUrl?: string;
+}
+
 export class SchemaPage {
     constructor(private readonly page: Page) {}
 
@@ -38,6 +45,19 @@ export class SchemaPage {
         const locator = this.page.locator('div.table-items-row-summary', { hasText: escapeRegex(fieldName) });
 
         return new FieldRow(this.page, locator);
+    }
+
+    public async updateExtensions(schemaName: string, urls: SchemaExtensions) {
+        await this.page.getByRole('link', { name: 'More' }).click();
+
+        const form = this.page.locator('sqx-schema-edit-form form');
+        for (const [name, url] of Object.entries(urls)) {
+            await form.locator(`#${name}`).fill(url);
+        }
+
+        const saved = this.page.waitForResponse(x => x.url().includes(`/schemas/${schemaName}`) && x.request().method() === 'PUT');
+        await form.getByRole('button', { name: 'Save' }).click();
+        await saved;
     }
 
     public async publish() {

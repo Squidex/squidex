@@ -100,13 +100,17 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
         }
         catch (Exception ex)
         {
-            // The result does not expose details about unexpected errors to the client.
-            if (ex is not DomainException and not OperationCanceledException)
-            {
-                LogMessages.LogFailedToExecuteBulkJob(log, task.JobIndex, task.Command.ContentId, ex);
-            }
-
+            LogUnexpectedError(ex, task.JobIndex, task.Command.ContentId);
             task.SetResult(ex);
+        }
+    }
+
+    private void LogUnexpectedError(Exception ex, int jobIndex, DomainId? contentId)
+    {
+        // The result does not expose details about unexpected errors to the client.
+        if (ex is not DomainException and not OperationCanceledException)
+        {
+            LogMessages.LogFailedToExecuteBulkJob(log, jobIndex, contentId, ex);
         }
     }
 
@@ -152,6 +156,7 @@ public sealed class ContentsBulkUpdateCommandMiddleware(
         }
         catch (Exception ex)
         {
+            LogUnexpectedError(ex, jobIndex, bulkJob.Id);
             tasks.Add(BulkTask.Failed(bulkJob, bulk, jobIndex, ex));
         }
 

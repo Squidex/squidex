@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.ObjectPool;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
@@ -267,8 +268,9 @@ public sealed class CachingManager : IRequestCache
             return;
         }
 
-        httpContext.Request.Headers.TryGetValue(header, out var value);
+        // Queries can run in parallel and HttpContext.Request is not thread safe after a feature has been changed.
+        var headers = httpContext.Features.GetRequiredFeature<IHttpRequestFeature>().Headers;
 
-        cacheContext?.AddHeader(header, value);
+        cacheContext.AddHeader(header, headers[header]);
     }
 }
