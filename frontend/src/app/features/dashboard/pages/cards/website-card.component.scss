@@ -1,0 +1,19 @@
+@import 'mixins';
+@import 'vars';
+
+.settings {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.website-image {
+    flex-shrink: 0;
+    height: 8rem;
+    margin-left: 1rem;
+}
+
+.env {
+    background-color: $color-background-muted-2;
+    margin: 0;
+    padding: .75rem;
+}

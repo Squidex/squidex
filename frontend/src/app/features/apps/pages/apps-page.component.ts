@@ -8,6 +8,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AllAppsState, AppDto, AppFormComponent, AppsState, AuthService, dialog, FeatureDto, LocalStoreService, ModalDirective, NewsService, PagerComponent, Settings, TeamDto, TeamsState, TemplateDto, TemplatesState, TitleComponent, TourState, TourStepDirective, TranslatePipe, UIOptions, UIState } from '@app/shared';
 import { AppComponent } from './app.component';
 import { NewsDialogComponent } from './news-dialog.component';
@@ -39,6 +40,8 @@ export class AppsPageComponent {
     private readonly appsState = inject(AppsState);
     private readonly localStore = inject(LocalStoreService);
     private readonly newsService = inject(NewsService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
     private readonly teamsState = inject(TeamsState);
     private readonly tourState = inject(TourState);
     private readonly uiOptions = inject(UIOptions);
@@ -48,9 +51,13 @@ export class AppsPageComponent {
     protected readonly uiState = inject(UIState);
     protected readonly generalInfo: string = this.uiOptions.value.showInfo ? this.uiOptions.value.info : '';
 
+    protected readonly templateLink = this.route.snapshot.queryParams.template as string | undefined;
+
     protected readonly addAppDialog = dialog();
 
     protected readonly onboardingDialog = dialog();
+
+    protected readonly appCreated = signal<AppDto | undefined>(undefined);
 
     protected readonly newsDialog = dialog();
 
@@ -91,7 +98,9 @@ export class AppsPageComponent {
 
     constructor() {
         const apps = this.appsState.apps();
-        if (this.shouldShowOnboarding(apps)) {
+        if (this.templateLink) {
+            this.addAppDialog.show();
+        } else if (this.shouldShowOnboarding(apps)) {
             this.onboardingDialog.show();
         } else {
             if (this.tourState.snapshot.status !== 'Started') {
@@ -127,6 +136,21 @@ export class AppsPageComponent {
     public createNewApp(template?: TemplateDto) {
         this.addAppTemplate.set(template);
         this.addAppDialog.show();
+    }
+
+    protected closeAppDialog() {
+        this.addAppDialog.hide();
+
+        if (!this.templateLink) {
+            return;
+        }
+
+        const appCreated = this.appCreated();
+        if (appCreated) {
+            this.router.navigate(['/app', appCreated.name], { replaceUrl: true });
+        } else {
+            this.router.navigate(['/app'], { replaceUrl: true });
+        }
     }
 
     protected leaveApp(app: AppDto) {

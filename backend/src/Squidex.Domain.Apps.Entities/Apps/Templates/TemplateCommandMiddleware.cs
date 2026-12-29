@@ -24,6 +24,7 @@ namespace Squidex.Domain.Apps.Entities.Apps.Templates;
 
 public sealed class TemplateCommandMiddleware(
     TemplatesClient client,
+    TemplateDownloader downloader,
     SessionFactory sessionFactory,
     ISemanticLog log)
     : ICommandMiddleware
@@ -31,11 +32,32 @@ public sealed class TemplateCommandMiddleware(
     public async Task HandleAsync(CommandContext context, NextDelegate next,
         CancellationToken ct)
     {
+        if (context.Command is not CreateApp createApp)
+        {
+            await next(context, ct);
+            return;
+        }
+
+        if (!TemplateLink.IsLink(createApp.Template))
+        {
+            await next(context, ct);
+
+            if (context.IsCompleted)
+            {
+                await ApplyTemplateAsync(context.Result<App>(), createApp.Template);
+            }
+
+            return;
+        }
+
+        // Download the template first, so that no empty app is created when the link does not work.
+        await using var downloaded = await downloader.DownloadAsync(createApp.Template!);
+
         await next(context, ct);
 
-        if (context.IsCompleted && context.Command is CreateApp createApp)
+        if (context.IsCompleted)
         {
-            await ApplyTemplateAsync(context.Result<App>(), createApp.Template);
+            await ImportAsync(context.Result<App>(), createApp.Template!, downloaded.Folder);
         }
     }
 
@@ -56,6 +78,11 @@ public sealed class TemplateCommandMiddleware(
             return;
         }
 
+        await ImportAsync(app, template, repository);
+    }
+
+    private async Task ImportAsync(App app, string template, string repository)
+    {
         var cliLog = new StringLogger();
         try
         {

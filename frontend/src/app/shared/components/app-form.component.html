@@ -14,10 +14,25 @@
                         <sqx-form-error [error]="createForm.error()" />
 
                         <sqx-form-row class="mt-2" [for]="createForm.form.name" hint="apps.appNameHint" label="common.name" required vertical>
-                            <input class="form-control" id="name" autocomplete="off" [formField]="createForm.form.name" sqxFocusOnInit sqxTextInput="LowerCase" />
+                            <input
+                                class="form-control"
+                                id="name"
+                                autocomplete="off"
+                                [formField]="createForm.form.name"
+                                sqxFocusOnInit
+                                sqxTextInput="LowerCase" />
                         </sqx-form-row>
 
                         <sqx-form-alert marginBottom="4" marginTop="2"> {{ "apps.appNameWarning" | sqxTranslate }}</sqx-form-alert>
+
+                        @if (templateRepository(); as repository) {
+                            <h4 class="mt-6">{{ "apps.template" | sqxTranslate }}</h4>
+
+                            <div>{{ "apps.templateLink" | sqxTranslate }}</div>
+                            <div class="text-break" data-testid="template-link">
+                                <strong>{{ repository }}</strong>
+                            </div>
+                        }
 
                         @if (templates().length > 0) {
                             <h4 class="mt-6">{{ "apps.selectAppTemplate" | sqxTranslate }}</h4>

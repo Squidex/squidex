@@ -158,6 +158,9 @@ public static class ContentsServices
         services.AddSingletonAs<ContentsSearchSource>()
             .As<ISearchSource>();
 
+        services.AddSingletonAs<TemplateDownloader>()
+            .AsSelf();
+
         services.AddSingletonAs<TemplatesClient>()
             .AsSelf();
 

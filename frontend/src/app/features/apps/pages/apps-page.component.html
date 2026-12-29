@@ -89,7 +89,13 @@
 <sqx-onboarding-dialog (dialogClose)="onboardingDialog.hide()" *sqxModal="onboardingDialog" />
 
 @if (templatesState.starters(); as templates) {
-    <sqx-app-form (dialogClose)="addAppDialog.hide()" *sqxModal="addAppDialog" [template]="addAppTemplate()" [templates]="templates" />
+    <sqx-app-form
+        (appCreate)="appCreated.set($event)"
+        (dialogClose)="closeAppDialog()"
+        *sqxModal="addAppDialog"
+        [template]="addAppTemplate()"
+        [templateLink]="templateLink"
+        [templates]="templateLink ? [] : templates" />
 }
 
 <sqx-news-dialog (dialogClose)="newsDialog.hide()" [features]="newsFeatures()!" *sqxModal="newsDialog" />

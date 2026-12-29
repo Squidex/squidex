@@ -5,11 +5,12 @@
  * Copyright (c) Squidex UG (haftungsbeschränkt). All rights reserved.
  */
 
-import { Component, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
+import { tap } from 'rxjs/operators';
 import { FocusOnInitDirective, FormAlertComponent, FormErrorComponent, FormHintComponent, FormRowComponent, MarkdownDirective, ModalDialogComponent, TextInputDirective, TooltipDirective, TranslatePipe } from '@app/framework';
-import { AppsState, CreateAppDto, createAppForm, TemplateDto } from '@app/shared/internal';
+import { AppDto, AppsState, CreateAppDto, createAppForm, TemplateDto } from '@app/shared/internal';
 
 @Component({
     selector: 'sqx-app-form',
@@ -33,11 +34,17 @@ import { AppsState, CreateAppDto, createAppForm, TemplateDto } from '@app/shared
 export class AppFormComponent {
     private readonly appsStore = inject(AppsState);
 
+    /** Emits the created app, before the dialog is closed. */
+    public readonly appCreate = output<AppDto>();
+
     /** Emits when the dialog is closed or the app has been created. */
     public readonly dialogClose = output();
 
     /** The template that is selected initially. Creates a blank app when not set. */
     public readonly template = input<TemplateDto>();
+
+    /** The link to a template in GitHub. Cannot be changed by the user. */
+    public readonly templateLink = input<string>();
 
     /** The templates to choose from. */
     public readonly templates = input.required<TemplateDto[]>();
@@ -45,6 +52,10 @@ export class AppFormComponent {
     protected readonly createForm = createAppForm();
 
     protected readonly templateSelected = linkedSignal(() => this.template());
+
+    protected readonly templateRepository = computed(() => {
+        return this.templateLink()?.split('?')[0];
+    });
 
     protected emitClose() {
         this.dialogClose.emit();
@@ -56,9 +67,12 @@ export class AppFormComponent {
 
     protected async createApp() {
         const isCreated = await this.createForm.submit(value => {
-            const request = new CreateAppDto({ ...value, template: this.templateSelected()?.name });
+            const request = new CreateAppDto({ ...value, template: this.templateLink() ?? this.templateSelected()?.name });
 
-            return this.appsStore.create(request);
+            return this.appsStore.create(request).pipe(
+                tap(app => {
+                    this.appCreate.emit(app);
+                }));
         });
 
         if (isCreated) {
