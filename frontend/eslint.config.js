@@ -128,6 +128,13 @@ module.exports = defineConfig([{
     "no-param-reassign": "off",
     "no-plusplus": "off",
     "no-prototype-builtins": "off",
+    "no-restricted-imports": ["error", {
+      "patterns": [{
+        "group": ["**/*.spec"],
+        "message": "Move shared helpers to a *.testing.ts file. The tests of imported spec files are registered in the wrong file.",
+      }],
+    }],
+
     "no-restricted-syntax": "off",
     "no-trailing-spaces": "error",
     "no-underscore-dangle": "off",

@@ -9,7 +9,7 @@ import { firstValueFrom, of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AddFieldDto, AppsState, ChangeCategoryDto, ConfigureFieldRulesDto, ConfigureUIFieldsDto, CreateSchemaDto, DialogService, ExportContentsDto, MigrateContentsDto, SchemaDto, SchemasDto, SchemasService, SynchronizeSchemaDto, UpdateFieldDto, UpdateSchemaDto, versioned } from '@app/shared/internal';
-import { createSchema } from '../services/schemas.service.spec';
+import { createSchema } from '../services/schemas.service.testing';
 import { TestValues } from './_test-helpers';
 import { getCategoryTree, SchemasState } from './schemas.state';
 import '../../../spec/matchers';

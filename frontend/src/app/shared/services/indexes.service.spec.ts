@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, IndexDto, IndexesDto, IndexesService, IndexFieldDto, Resource } from '@app/shared/internal';
-import { CreateIndexDto, ResourceLinkDto } from '../model';
+import { ApiUrlConfig, IndexesDto, IndexesService, Resource } from '@app/shared/internal';
+import { CreateIndexDto } from '../model';
+import { createIndex } from './indexes.service.testing';
 
 describe('IndexesService', () => {
     beforeEach(() => {
@@ -123,19 +124,3 @@ describe('IndexesService', () => {
         };
     }
 });
-
-export function createIndex(id: number) {
-    return new IndexDto({
-        name: `index${id}`,
-        fields: [
-            new IndexFieldDto({ name: `field${id}_asc`, order: 'Ascending' }),
-            new IndexFieldDto({ name: `field${id}_desc`, order: 'Descending' }),
-        ],
-        _links: {
-            download: new ResourceLinkDto({
-                method: 'GET',
-                href: '/api/indexes/1',
-            }),
-        },
-    });
-}

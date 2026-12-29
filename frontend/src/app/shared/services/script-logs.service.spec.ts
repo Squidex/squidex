@@ -8,7 +8,8 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, DateTime, ScriptLogDto, ScriptLogEntryDto, ScriptLogsDto, ScriptLogsService } from '@app/shared/internal';
+import { ApiUrlConfig, ScriptLogsDto, ScriptLogsService } from '@app/shared/internal';
+import { createScriptLog } from './script-logs.service.testing';
 
 describe('ScriptLogsService', () => {
     beforeEach(() => {
@@ -99,19 +100,3 @@ describe('ScriptLogsService', () => {
         };
     }
 });
-
-export function createScriptLog(id: number) {
-    return new ScriptLogDto({
-        id: `id${id}`,
-        name: `contents/schema${id}/create`,
-        timestamp: DateTime.parseISO(`${2017 + id}-12-12T10:10:00Z`),
-        entries: [
-            new ScriptLogEntryDto({
-                timestamp: DateTime.parseISO(`${2017 + id}-12-12T10:10:01Z`),
-                level: 'log',
-                message: `Message${id}`,
-            }),
-        ],
-        totalEntries: id,
-    });
-}

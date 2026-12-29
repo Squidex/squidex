@@ -11,6 +11,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { ApiUrlConfig, UserDto, UsersDto } from '@app/shared';
 import { CreateUserDto, IResourceDto, ResourceLinkDto, UpdateUserDto } from '@app/shared/model';
 import { UsersService } from './users.service';
+import { createUser } from './users.service.testing';
 
 describe('UsersService', () => {
     beforeEach(() => {
@@ -312,21 +313,3 @@ describe('UsersService', () => {
         };
     }
 });
-
-export function createUser(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new UserDto({
-        id: `${id}`,
-        email: `user${key}@domain.com`,
-        displayName: `user${key}`,
-        permissions: [`Permission${key}`],
-        isLocked: true,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/users/${id}`,
-            }),
-        },
-    });
-}

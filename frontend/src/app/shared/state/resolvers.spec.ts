@@ -11,7 +11,7 @@ import { IMock, Mock, Times } from 'typemoq';
 import { UIOptions } from '@app/framework';
 import { createService } from '@app/framework/testing';
 import { ContentsService } from '../services/contents.service';
-import { createContent } from '../services/contents.service.spec';
+import { createContent } from '../services/contents.service.testing';
 import { TestValues } from './_test-helpers';
 import { AppsState } from './apps.state';
 import { ResolveContents } from './resolvers';

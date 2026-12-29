@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppLanguagesDto, AppLanguagesService, AppsState, DialogService, LanguageDto, LanguagesService, LanguagesState, UpdateLanguageDto, versioned } from '@app/shared/internal';
-import { createLanguages } from '../services/app-languages.service.spec';
+import { createLanguages } from '../services/app-languages.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('LanguagesState', () => {

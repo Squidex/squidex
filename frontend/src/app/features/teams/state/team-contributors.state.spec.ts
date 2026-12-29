@@ -10,7 +10,7 @@ import { catchError } from 'rxjs/operators';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AssignContributorDto, ContributorsDto, DialogService, ErrorDto, TeamsState, versioned } from '@app/shared';
-import { createContributors } from '../../../shared/services/contributors.service.spec';
+import { createContributors } from '../../../shared/services/contributors.service.testing';
 import { TestValues } from '../../../shared/state/_test-helpers';
 import { TeamContributorsService, TeamContributorsState } from '../internal';
 

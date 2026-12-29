@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, Resource, RoleDto, RolesDto, RolesService, Versioned, VersionTag } from '@app/shared/internal';
-import { AddRoleDto, ResourceLinkDto, UpdateRoleDto } from './../model';
+import { ApiUrlConfig, Resource, RolesDto, RolesService, Versioned, VersionTag } from '@app/shared/internal';
+import { AddRoleDto, UpdateRoleDto } from './../model';
+import { createPermissions, createProperties, createRoles } from './roles.service.testing';
 
 describe('RolesService', () => {
     const version = new VersionTag('1');
@@ -217,41 +218,3 @@ describe('RolesService', () => {
         };
     }
 });
-
-export function createRoles(...ids: ReadonlyArray<number>) {
-    return new RolesDto({
-        items: ids.map(createRole),
-        _links: {
-            create: new ResourceLinkDto({ method: 'POST', href: '/roles' }),
-        },
-    });
-}
-
-export function createRole(id: number) {
-    return new RoleDto({
-        name: `name${id}`,
-        numClients: id * 2,
-        numContributors: id * 3,
-        permissions: createPermissions(id),
-        properties: createProperties(id),
-        isDefaultRole: id % 2 === 0,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/roles/id${id}`,
-            }),
-        },
-    });
-}
-
-function createPermissions(id: number) {
-    const result: string[] = [];
-    result.push(`permission${id}`);
-    return result;
-}
-
-function createProperties(id: number) {
-    const result = {} as Record<string, any>;
-    result[`property${id}`] = true;
-    return result;
-}

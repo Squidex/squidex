@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, CreateIndexDto, DialogService, IndexesService, IndexesState, IndexFieldDto, SchemasState } from '@app/shared/internal';
-import { createIndex } from '../services/indexes.service.spec';
+import { createIndex } from '../services/indexes.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('IndexesState', () => {

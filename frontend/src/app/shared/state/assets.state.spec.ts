@@ -10,7 +10,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { ErrorDto } from '@app/framework';
 import { createService } from '@app/framework/testing';
 import { AnnotateAssetDto, AppsState, AssetFoldersDto, AssetsDto, AssetsService, AssetsState, CreateAssetFolderDto, DialogService, MathHelper, MoveAssetDto, MoveAssetFolderDto, RenameAssetFolderDto, RenameTagDto, versioned } from '@app/shared/internal';
-import { createAsset, createAssetFolder } from '../services/assets.service.spec';
+import { createAsset, createAssetFolder } from '../services/assets.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('AssetsState', () => {

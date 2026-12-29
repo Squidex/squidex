@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, DialogService, RuleEventsDto, RuleEventsState, RulesService } from '@app/shared/internal';
-import { createRuleEvent } from '../services/rules.service.spec';
+import { createRuleEvent } from '../services/rules.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('RuleEventsState', () => {

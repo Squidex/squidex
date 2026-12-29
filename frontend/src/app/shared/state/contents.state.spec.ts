@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { IMock, It, Mock } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, BulkResultDto, ComponentContentsState, ContentsDto, ContentsService, DialogService } from '@app/shared/internal';
-import { createContent } from '../services/contents.service.spec';
+import { createContent } from '../services/contents.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('ContentsState', () => {

@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, ContributorDto, ContributorsDto, ContributorsService, Resource, Versioned, VersionTag } from '@app/shared/internal';
-import { AssignContributorDto, ContributorsMetadataDto, ResourceLinkDto } from '../model';
+import { ApiUrlConfig, ContributorsDto, ContributorsService, Resource, Versioned, VersionTag } from '@app/shared/internal';
+import { AssignContributorDto } from '../model';
+import { createContributors } from './contributors.service.testing';
 
 describe('ContributorsService', () => {
     const version = new VersionTag('1');
@@ -170,34 +171,3 @@ describe('ContributorsService', () => {
         };
     }
 });
-
-export function createContributors(...ids: ReadonlyArray<number>) {
-    return new ContributorsDto({
-        items: ids.map(createContributor),
-        maxContributors: ids.length * 13,
-        _links: {
-            create: new ResourceLinkDto({
-                method: 'POST',
-                href: '/contributors',
-            }),
-        },
-        _meta: new ContributorsMetadataDto({
-            isInvited: 'true',
-        }),
-    });
-}
-
-export function createContributor(id: number) {
-    return new ContributorDto({
-        contributorId: `id${id}`,
-        contributorName: `name${id}`,
-        contributorEmail: `mail${id}@squidex.io`,
-        role: id % 2 === 0 ? 'Owner' : 'Developer',
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/contributors/id${id}`,
-            }),
-        },
-    });
-}

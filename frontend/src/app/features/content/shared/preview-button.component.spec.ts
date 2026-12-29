@@ -7,7 +7,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '@app/shared';
-import { createContent } from '../../../shared/services/contents.service.spec';
+import { createContent } from '../../../shared/services/contents.service.testing';
 import { TestValues } from '../../../shared/state/_test-helpers';
 import { PreviewButtonComponent } from './preview-button.component';
 

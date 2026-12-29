@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, AuthSchemeResponseDto, DateTime, Resource, TeamDto, TeamsService, Versioned, VersionTag } from '@app/shared/internal';
-import { AuthSchemeDto, AuthSchemeValueDto, CreateTeamDto, ResourceLinkDto, UpdateTeamDto } from '../model';
+import { ApiUrlConfig, AuthSchemeResponseDto, Resource, TeamDto, TeamsService, Versioned, VersionTag } from '@app/shared/internal';
+import { AuthSchemeValueDto, CreateTeamDto, UpdateTeamDto } from '../model';
+import { buildDate, createTeam, createTeamAuth } from './teams.service.testing';
 
 describe('TeamsService', () => {
     const version = new VersionTag('1');
@@ -308,50 +309,3 @@ describe('TeamsService', () => {
         };
     }
 });
-
-export function createTeam(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new TeamDto({
-        id: `id${id}`,
-        name: `team-name${key}`,
-        created: DateTime.parseISO(buildDate(id, 10)),
-        createdBy: `creator${id}`,
-        lastModified: DateTime.parseISO(buildDate(id, 20)),
-        lastModifiedBy: `modifier${id}`,
-        roleName: `Role${id}`,
-        version: id,
-        _links: {
-            update: new ResourceLinkDto({ method: 'PUT', href: `teams/${id}` }),
-        },
-    });
-}
-
-export function createTeamAuth(id: number) {
-    return new AuthSchemeResponseDto({
-        scheme: new AuthSchemeDto({
-            displayName: 'Auth',
-            domain: 'squidex.io',
-            clientId: 'client-id',
-            clientSecret: 'client-secret',
-            authority: 'squidex.io/authority',
-        }),
-        isVerified: false,
-        verificationRecordName: '_squidex.squidex.io',
-        verificationRecordValue: `squidex-team=${id}`,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `teams/${id}/auth`,
-            }),
-            verify: new ResourceLinkDto({
-                method: 'POST',
-                href: `teams/${id}/auth/verify`,
-            }),
-        },
-    });
-}
-
-function buildDate(id: number, add = 0) {
-    return `${(id % 1000) + 2000 + add}-12-11T10:09:08Z`;
-}

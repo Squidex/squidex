@@ -9,7 +9,8 @@ import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/com
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { ApiUrlConfig, PartitionsService, Resource, Versioned, VersionTag } from '@app/shared/internal';
-import { AddAppPartitionDto, AppPartitionDimensionDto, AppPartitionDto, AppPartitionsDto, AppPartitionValueDto, ResourceLinkDto, UpdateAppPartitionDto } from '../model';
+import { AddAppPartitionDto, AppPartitionsDto, UpdateAppPartitionDto } from '../model';
+import { createPartitions } from './partitions.service.testing';
 
 describe('PartitionsService', () => {
     const version = new VersionTag('1');
@@ -222,37 +223,3 @@ describe('PartitionsService', () => {
         };
     }
 });
-
-export function createPartitions(...keys: ReadonlyArray<string>) {
-    return new AppPartitionsDto({
-        items: keys.map(createPartition),
-        _links: {
-            create: new ResourceLinkDto({ method: 'POST', href: '/partitions' }),
-        },
-    });
-}
-
-export function createPartition(key: string) {
-    return new AppPartitionDto({
-        key: `key_${key}`,
-        name: `name_${key}`,
-        dimensions: [
-            new AppPartitionDimensionDto({
-                key: 'language',
-                isLanguage: true,
-                values: [],
-            }),
-            new AppPartitionDimensionDto({
-                key: `dimension_${key}`,
-                name: `Dimension ${key}`,
-                isLanguage: false,
-                values: [
-                    new AppPartitionValueDto({ key: `value_${key}`, name: `Value ${key}`, isMaster: false }),
-                ],
-            }),
-        ],
-        _links: {
-            update: new ResourceLinkDto({ method: 'PUT', href: `/partitions/${key}` }),
-        },
-    });
-}

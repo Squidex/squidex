@@ -9,7 +9,7 @@ import { firstValueFrom, of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, DialogService, DynamicCreateRuleDto, DynamicFlowDefinitionDto, DynamicFlowStepDefinitionDto, DynamicRulesDto, DynamicUpdateRuleDto, ManualRuleTriggerDto, RulesService, Types, versioned } from '@app/shared/internal';
-import { createRule } from '../services/rules.service.spec';
+import { createRule } from '../services/rules.service.testing';
 import { TestValues } from './_test-helpers';
 import { FlowView, RulesState } from './rules.state';
 

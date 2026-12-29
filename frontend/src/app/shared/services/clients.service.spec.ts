@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { AccessTokenDto, ApiUrlConfig, ClientDto, ClientsDto, ClientsService, Resource, Versioned, VersionTag } from '@app/shared/internal';
-import { CreateClientDto, ResourceLinkDto, UpdateClientDto } from '../model';
+import { AccessTokenDto, ApiUrlConfig, ClientsDto, ClientsService, Resource, Versioned, VersionTag } from '@app/shared/internal';
+import { CreateClientDto, UpdateClientDto } from '../model';
+import { createClient, createClients } from './clients.service.testing';
 
 describe('ClientsService', () => {
     const version = new VersionTag('1');
@@ -264,30 +265,3 @@ describe('ClientsService', () => {
         };
     }
 });
-
-export function createClients(...ids: ReadonlyArray<number>) {
-    return new ClientsDto({
-        items: ids.map(createClient),
-        _links: {
-            create: new ResourceLinkDto({ method: 'POST', href: '/clients' }),
-        },
-    });
-}
-
-export function createClient(id: number) {
-    return new ClientDto({
-        id: `id${id}`,
-        name: `Client ${id}`,
-        role: `Role${id}`,
-        secret: `secret${id}`,
-        apiCallsLimit: id * 512,
-        apiTrafficLimit: id * 5120,
-        allowAnonymous: true,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/clients/id${id}`,
-            }),
-        },
-    });
-}

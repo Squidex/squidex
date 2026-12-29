@@ -11,6 +11,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { ApiUrlConfig, EventConsumerDto, EventConsumersDto } from '@app/shared';
 import { IResourceDto, ResourceLinkDto } from '@app/shared/model';
 import { EventConsumersService } from './event-consumers.service';
+import { createEventConsumer } from './event-consumers.service.testing';
 
 describe('EventConsumersService', () => {
     beforeEach(() => {
@@ -182,22 +183,3 @@ describe('EventConsumersService', () => {
         };
     }
 });
-
-export function createEventConsumer(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new EventConsumerDto({
-        name: `event-consumer${id}`,
-        position: `position${key}`,
-        count: id,
-        isStopped: true,
-        isResetting: true,
-        error: `failure${key}`,
-        _links: {
-            reset: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/event-consumers/${id}/reset`,
-            }),
-        },
-    });
-}
