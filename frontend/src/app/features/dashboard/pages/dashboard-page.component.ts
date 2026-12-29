@@ -184,7 +184,7 @@ const DEFAULT_CELLS: GridsterItemConfig[] = [
     { cols: 2, rows: 1, x: 1, y: 4, name: 'i18n:dashboard.historyCard', type: 'history' },
 ];
 
-const WEBSITE_CLIENT_ID = 'website';
+const WEBSITE_CLIENT_ID = 'starter-client';
 
 const WEBSITE_CELL = { cols: 2, rows: 1, x: 0, y: 0, name: 'i18n:dashboard.websiteCard', type: 'website' };
 

@@ -22,14 +22,14 @@ describe('WebsiteCardComponent', () => {
         const fixture = TestBed.createComponent(WebsiteCardComponent);
 
         fixture.componentRef.setInput('app', new AppDto({ name: 'my-app', _links: {} } as any));
-        fixture.componentRef.setInput('client', new ClientDto({ id: 'website', secret: 'my-secret', _links: {} } as any));
+        fixture.componentRef.setInput('client', new ClientDto({ id: 'starter-client', secret: 'my-secret', _links: {} } as any));
 
         const card = fixture.componentInstance;
 
         expect(card['env']()).toEqual([
             'SQUIDEX_URL=https://squidex.io',
             'SQUIDEX_APP_NAME=my-app',
-            'SQUIDEX_CLIENT_ID=my-app:website',
+            'SQUIDEX_CLIENT_ID=my-app:starter-client',
             'SQUIDEX_CLIENT_SECRET=my-secret',
         ].join('\n'));
         expect(card['envMasked']()).not.toContain('my-secret');

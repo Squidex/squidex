@@ -686,7 +686,7 @@
   "dashboard.trafficSummaryCard": "APIトラフィックの概要",
   "dashboard.websiteCard": "Website Settings",
   "dashboard.websiteCardDescription": "Copy these settings to the file `.env.local` in the folder of your website.",
-  "dashboard.websiteCardEmpty": "Add a client with the ID `website` in the settings of your app to connect a website.",
+  "dashboard.websiteCardEmpty": "Add a client with the ID `starter-client` in the settings of your app to connect a website.",
   "dashboard.welcomeText": "アプリ**{app}**へようこそ。",
   "dashboard.welcomeTextTeam": "チーム**{team}**へようこそ。",
   "dashboard.welcomeTitle": "こんにちは、{user}さん",
