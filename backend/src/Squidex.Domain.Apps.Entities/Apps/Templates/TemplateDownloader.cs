@@ -27,7 +27,6 @@ public sealed class TemplateDownloader(IOptions<TemplatesOptions> options)
         }
 
         var directory = Directory.CreateTempSubdirectory("template_");
-
         var downloaded = new DownloadedTemplate(directory, link.Folder);
         try
         {
