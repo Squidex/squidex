@@ -10,7 +10,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { DialogService, EventConsumersDto } from '@app/shared';
 import { EventConsumersService } from '../internal';
-import { createEventConsumer } from '../services/event-consumers.service.spec';
+import { createEventConsumer } from '../services/event-consumers.service.testing';
 import { EventConsumersState } from './event-consumers.state';
 
 describe('EventConsumersState', () => {

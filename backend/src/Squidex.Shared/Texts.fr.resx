@@ -190,6 +190,12 @@
   <data name="apps.roles.usedRoleByContributorsNotRemovable" xml:space="preserve">
     <value>Impossible de supprimer un rôle lorsqu'un contributeur est attribué.</value>
   </data>
+  <data name="apps.templateLinkNotAllowed" xml:space="preserve">
+    <value>The link to the template is not valid.</value>
+  </data>
+  <data name="apps.templateLinkNotFound" xml:space="preserve">
+    <value>The template does not exist anymore.</value>
+  </data>
   <data name="apps.transfer.planAssigned" xml:space="preserve">
     <value>L'abonnement doit d'abord être annulé avant que l'application puisse être transférée.</value>
   </data>

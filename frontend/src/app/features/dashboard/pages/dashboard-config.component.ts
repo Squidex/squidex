@@ -33,7 +33,7 @@ export class DashboardConfigComponent {
     /** The app of the dashboard. The stored grid configuration is loaded when it changes. */
     public readonly app = input.required<AppDto>();
 
-    /** The current grid configuration. Selecting or unselecting cards changes it in place. */
+    /** The current grid configuration. */
     public readonly config = input.required<GridsterItemConfig[]>();
 
     /** The grid configuration to use when nothing is stored or the user resets it. */
@@ -45,7 +45,7 @@ export class DashboardConfigComponent {
     /** Highlights the settings button, for example when the dashboard is scrolled. */
     public readonly needsAttention = input(false, { transform: booleanAttribute });
 
-    /** Emits the new grid configuration when it is loaded, reset or edited in expert mode. */
+    /** Emits the new grid configuration when it is loaded, reset, edited in expert mode or when cards are added or removed. */
     public readonly configChange = output<GridsterItemConfig[]>();
 
     protected readonly expertDialog = dialog();
@@ -116,7 +116,7 @@ export class DashboardConfigComponent {
         const current = config.find(x => x.type === item.type);
 
         if (current) {
-            config.splice(config.indexOf(current), 1);
+            this.configChange.emit(config.filter(x => x !== current));
         } else {
             let y = 0;
 
@@ -128,7 +128,7 @@ export class DashboardConfigComponent {
             newOption.x = 0;
             newOption.y = y + 1;
 
-            config.push(newOption);
+            this.configChange.emit([...config, newOption]);
         }
     }
 

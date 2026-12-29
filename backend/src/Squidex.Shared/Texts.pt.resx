@@ -190,6 +190,12 @@
   <data name="apps.roles.usedRoleByContributorsNotRemovable" xml:space="preserve">
     <value>Nãopode remover o grupo quando tem um colaborador associado.</value>
   </data>
+  <data name="apps.templateLinkNotAllowed" xml:space="preserve">
+    <value>The link to the template is not valid.</value>
+  </data>
+  <data name="apps.templateLinkNotFound" xml:space="preserve">
+    <value>The template does not exist anymore.</value>
+  </data>
   <data name="apps.transfer.planAssigned" xml:space="preserve">
     <value>A inscrição deve ser cancelada antes que o aplicativo possa ser transferido.</value>
   </data>

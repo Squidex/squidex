@@ -10,7 +10,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { ErrorDto } from '@app/framework';
 import { createService } from '@app/framework/testing';
 import { AppsState, AssignContributorDto, ContributorsDto, ContributorsService, ContributorsState, DialogService, versioned } from '@app/shared/internal';
-import { createContributors } from '../services/contributors.service.spec';
+import { createContributors } from '../services/contributors.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('ContributorsState', () => {

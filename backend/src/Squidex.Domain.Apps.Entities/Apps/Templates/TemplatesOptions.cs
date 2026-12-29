@@ -12,4 +12,6 @@ public sealed class TemplatesOptions
     public string? LocalUrl { get; set; }
 
     public TemplateRepository[] Repositories { get; set; }
+
+    public string[] GitHubOrganizations { get; set; } = [];
 }

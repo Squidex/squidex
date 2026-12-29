@@ -9,7 +9,7 @@ import { firstValueFrom, of, throwError } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { CreateTeamDto, DialogService, TeamsService, TeamsState, UpdateTeamDto } from '@app/shared/internal';
-import { createTeam } from '../services/teams.service.spec';
+import { createTeam } from '../services/teams.service.testing';
 
 describe('TeamsState', () => {
     const team1 = createTeam(1);

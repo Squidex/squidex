@@ -9,7 +9,7 @@ import { lastValueFrom, NEVER, Observable, of, onErrorResumeNextWith, throwError
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, AssetsService, AssetUploaderState, DialogService } from '@app/shared/internal';
-import { createAsset } from '../services/assets.service.spec';
+import { createAsset } from '../services/assets.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('AssetUploaderState', () => {

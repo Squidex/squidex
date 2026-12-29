@@ -23,7 +23,7 @@ public sealed class CreateAppDto
     public string Name { get; set; }
 
     /// <summary>
-    /// Initialize the app with the inbuilt template.
+    /// The name of an inbuilt template or the link to a template in GitHub.
     /// </summary>
     public string? Template { get; set; }
 

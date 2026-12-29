@@ -35,6 +35,8 @@
   "apps.roles.nameAlreadyExists": "A role with the same name already exists.",
   "apps.roles.usedRoleByClientsNotRemovable": "Cannot remove a role when a client is assigned.",
   "apps.roles.usedRoleByContributorsNotRemovable": "Cannot remove a role when a contributor is assigned.",
+  "apps.templateLinkNotAllowed": "The link to the template is not valid.",
+  "apps.templateLinkNotFound": "The template does not exist anymore.",
   "apps.transfer.planAssigned": "Subscription must be cancelled first before the app can be transfered.",
   "apps.transfer.teamNotFound": "The team does not exist.",
   "assets.folderNotFound": "Asset folder does not exist.",

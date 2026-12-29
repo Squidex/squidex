@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, DialogService, ScriptLogsService, ScriptLogsState } from '@app/shared/internal';
-import { createScriptLog } from '../services/script-logs.service.spec';
+import { createScriptLog } from '../services/script-logs.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('ScriptLogsState', () => {

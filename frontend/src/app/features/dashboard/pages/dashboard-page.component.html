@@ -76,6 +76,10 @@
                             <sqx-content-summary-card [app]="app" [options]="item" />
                         }
 
+                        @case ("website") {
+                            <sqx-website-card [app]="app" [client]="websiteClient.value()" />
+                        }
+
                         @case ("iframe") {
                             <sqx-iframe-card [app]="app" [options]="item" />
                         }
@@ -85,14 +89,14 @@
 
             <div [style.height]="extendedHeight()" [style.width]="'0px'"></div>
         </gridster>
-        @if (grid) {
+        @if (grid && !websiteClient.isLoading()) {
             <div class="dashboard-settings">
                 <sqx-dashboard-config
                     [app]="app"
                     [config]="gridConfig()!"
                     [configAvailable]="gridConfigAvailable"
                     (configChange)="changeConfig($event)"
-                    [configDefaults]="gridConfigDefaults"
+                    [configDefaults]="gridConfigDefaults()"
                     [needsAttention]="isScrolled()" />
             </div>
         }

@@ -5,14 +5,16 @@
  * Copyright (c) Squidex UG (haftungsbeschränkt). All rights reserved.
  */
 
-import { afterEveryRender, Component, effect, inject, NgZone, Renderer2, signal, viewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, effect, inject, NgZone, Renderer2, signal, viewChild } from '@angular/core';
 import { Gridster, GridsterConfig, GridsterItem, GridsterItemConfig, GridType } from 'angular-gridster2';
-import { ApiCallsCardComponent, ApiCallsSummaryCardComponent, ApiPerformanceCardComponent, ApiTrafficCardComponent, ApiTrafficSummaryCardComponent, AppsState, AssetUploadsCountCardComponent, AssetUploadsSizeCardComponent, AssetUploadsSizeSummaryCardComponent, AuthService, DateTime, IFrameCardComponent, LocalStoreService, MarkdownDirective, RandomCatCardComponent, RandomDogCardComponent, safeResource, Settings, SupportCardComponent, TitleComponent, TourStepDirective, TranslatePipe, UsagesService } from '@app/shared';
+import { map } from 'rxjs/operators';
+import { ApiCallsCardComponent, ApiCallsSummaryCardComponent, ApiPerformanceCardComponent, ApiTrafficCardComponent, ApiTrafficSummaryCardComponent, AppsState, AssetUploadsCountCardComponent, AssetUploadsSizeCardComponent, AssetUploadsSizeSummaryCardComponent, AuthService, ClientsService, DateTime, IFrameCardComponent, LocalStoreService, MarkdownDirective, RandomCatCardComponent, RandomDogCardComponent, safeResource, Settings, SupportCardComponent, TitleComponent, TourStepDirective, TranslatePipe, UsagesService } from '@app/shared';
 import { ApiCardComponent } from './cards/api-card.component';
 import { ContentSummaryCardComponent } from './cards/content-summary-card.component';
 import { GithubCardComponent } from './cards/github-card.component';
 import { HistoryCardComponent } from './cards/history-card.component';
 import { SchemaCardComponent } from './cards/schema-card.component';
+import { WebsiteCardComponent } from './cards/website-card.component';
 import { DashboardConfigComponent } from './dashboard-config.component';
 
 @Component({
@@ -44,10 +46,12 @@ import { DashboardConfigComponent } from './dashboard-config.component';
         TitleComponent,
         TourStepDirective,
         TranslatePipe,
+        WebsiteCardComponent,
     ],
 })
 export class DashboardPageComponent {
     private readonly authState = inject(AuthService);
+    private readonly clientsService = inject(ClientsService);
     private readonly localStore = inject(LocalStoreService);
     private readonly renderer = inject(Renderer2);
     private readonly usageDateFrom = DateTime.today().addDays(-20).toStringFormat('yyyy-MM-dd');
@@ -56,7 +60,6 @@ export class DashboardPageComponent {
     private readonly zone = inject(NgZone);
     protected readonly appsState = inject(AppsState);
     protected readonly gridConfigAvailable = [...DEFAULT_CELLS, ...ADDITIONAL_CELLS];
-    protected readonly gridConfigDefaults = DEFAULT_CELLS;
     protected readonly gridOptions = DEFAULT_OPTIONS;
     protected readonly user = this.authState.user?.displayName;
 
@@ -69,6 +72,25 @@ export class DashboardPageComponent {
     protected readonly extendedHeight = signal('');
 
     protected readonly isStacked = signal(this.localStore.getBoolean(Settings.Local.DASHBOARD_CHART_STACKED));
+
+    protected readonly gridConfigDefaults = computed(() => {
+        if (!this.websiteClient.value()) {
+            return DEFAULT_CELLS;
+        }
+
+        return [WEBSITE_CELL, ...DEFAULT_CELLS.filter(x => !WEBSITE_CELL_REPLACES.includes(x.type))];
+    });
+
+    protected readonly websiteClient = safeResource({
+        params: () => {
+            const app = this.appsState.selectedApp();
+
+            return app?.canReadClients ? app.name : undefined;
+        },
+        stream: ({ params: appName }) => this.clientsService.getClients(appName).pipe(
+            map(({ payload }) => payload.items.find(x => x.id === WEBSITE_CLIENT_ID))),
+        defaultValue: undefined,
+    });
 
     protected readonly storageCurrent = safeResource({
         params: () => this.appsState.selectedApp()?.name,
@@ -151,7 +173,7 @@ const DEFAULT_CELLS: GridsterItemConfig[] = [
     // Row 3
     { cols: 1, rows: 1, x: 0, y: 2, name: 'i18n:dashboard.apiCallsSummaryCard', type: 'api-calls-summary' },
     { cols: 2, rows: 1, x: 1, y: 2, name: 'i18n:dashboard.assetUpdloadsCountChart', type: 'asset-uploads-count' },
-    { cols: 1, rows: 1, x: 2, y: 2, name: 'i18n:dashboard.assetUploadsSizeChart', type: 'asset-uploads-size-summary' },
+    { cols: 1, rows: 1, x: 3, y: 2, name: 'i18n:dashboard.assetUploadsSizeChart', type: 'asset-uploads-size-summary' },
 
     // Row 4
     { cols: 2, rows: 1, x: 0, y: 3, name: 'i18n:dashboard.assetTotalSize', type: 'asset-uploads-size' },
@@ -162,7 +184,15 @@ const DEFAULT_CELLS: GridsterItemConfig[] = [
     { cols: 2, rows: 1, x: 1, y: 4, name: 'i18n:dashboard.historyCard', type: 'history' },
 ];
 
+const WEBSITE_CLIENT_ID = 'starter-client';
+
+const WEBSITE_CELL = { cols: 2, rows: 1, x: 0, y: 0, name: 'i18n:dashboard.websiteCard', type: 'website' };
+
+// The cards at the same position, which are less important when the app has been created for a website.
+const WEBSITE_CELL_REPLACES = ['schemas', 'api'];
+
 const ADDITIONAL_CELLS = [
+    WEBSITE_CELL,
     { cols: 1, rows: 1, x: 0, y: 0, name: 'i18n:dashboard.randomCatCard', type: 'random-cat' },
     { cols: 1, rows: 1, x: 0, y: 0, name: 'i18n:dashboard.randomDogCard', type: 'random-dog' },
     { cols: 1, rows: 1, x: 0, y: 0, name: 'i18n:dashboard.contentSummaryCard', type: 'content-summary' },

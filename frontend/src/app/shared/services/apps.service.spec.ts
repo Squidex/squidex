@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, AppDto, AppsDto, AppSettingsDto, AppsService, AssetScriptsDto, DateTime, EditorDto, ErrorDto, PatternDto, Resource, Versioned, VersionTag } from '@app/shared/internal';
-import { CreateAppDto, ResourceLinkDto, TransferToTeamDto, UpdateAppDto, UpdateAppSettingsDto, UpdateAssetScriptsDto } from '../model';
+import { ApiUrlConfig, AppDto, AppsDto, AppSettingsDto, AppsService, AssetScriptsDto, ErrorDto, Resource, Versioned, VersionTag } from '@app/shared/internal';
+import { CreateAppDto, TransferToTeamDto, UpdateAppDto, UpdateAppSettingsDto, UpdateAssetScriptsDto } from '../model';
+import { buildDate, createApp, createAppSettings, createAssetScripts, createProperties } from './apps.service.testing';
 
 describe('AppsService', () => {
     const version = new VersionTag('1');
@@ -561,86 +562,3 @@ describe('AppsService', () => {
         };
     }
 });
-
-export function createApp(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new AppDto({
-        id: `id${id}`,
-        canAccessApi: id % 2 === 0,
-        canAccessContent: id % 2 === 0,
-        created: DateTime.parseISO(buildDate(id, 10)),
-        createdBy: `creator${id}`,
-        description: `app-description${key}`,
-        label: `app-label${key}`,
-        lastModified: DateTime.parseISO(buildDate(id, 20)),
-        lastModifiedBy: `modifier${id}`,
-        name: `app-name${key}`,
-        permissions: ['Owner'],
-        roleName: `Role${id}`,
-        roleProperties: createProperties(id),
-        teamId: `app-team${key}`,
-        version: id,
-        _links: {
-            update: new ResourceLinkDto({ method: 'PUT', href: `apps/${id}` }),
-        },
-    });
-}
-
-export function createAppSettings(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new AppSettingsDto({
-        editors: [1, 2, 3].map((i) => {
-            const name = `editor${i}${key}`;
-
-            return new EditorDto({ name, url: `${name}_url` });
-        }),
-        hideDateTimeModeButton: true,
-        hideScheduler: true,
-        patterns: [1, 2, 3].map((i) => {
-            const name = `pattern${i}${key}`;
-
-            return new PatternDto({
-                name,
-                regex: `${name}_regex`,
-                message: `${name}_message`,
-            });
-        }),
-        version: id,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `apps/${id}/settings`,
-            }),
-        },
-    });
-}
-
-export function createAssetScripts(id: number, suffix = ''): AssetScriptsDto {
-    const key = `${id}${suffix}`;
-
-    return new AssetScriptsDto({
-        query: key,
-        queryPre: key,
-        version: id,
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `apps/${id}/assets/scripts`,
-            }),
-        },
-    });
-}
-
-function createProperties(id: number) {
-    const result = {} as Record<string, any>;
-
-    result[`property${id}`] = true;
-
-    return result;
-}
-
-function buildDate(id: number, add = 0) {
-    return `${(id % 1000) + 2000 + add}-12-11T10:09:08Z`;
-}

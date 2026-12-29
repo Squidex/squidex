@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AddRoleDto, AppsState, DialogService, RolesDto, RolesService, RolesState, UpdateRoleDto, versioned } from '@app/shared/internal';
-import { createRoles } from '../services/roles.service.spec';
+import { createRoles } from '../services/roles.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('RolesState', () => {

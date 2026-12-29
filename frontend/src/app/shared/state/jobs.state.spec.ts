@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, DialogService, JobsService, JobsState } from '@app/shared/internal';
-import { createJob } from '../services/jobs.service.spec';
+import { createJob } from '../services/jobs.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('JobsState', () => {

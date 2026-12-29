@@ -9,7 +9,7 @@ import { firstValueFrom, of, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsService, AppsState, CreateAppDto, DialogService, UpdateAppDto } from '@app/shared/internal';
-import { createApp, createAppSettings } from '../services/apps.service.spec';
+import { createApp, createAppSettings } from '../services/apps.service.testing';
 
 describe('AppsState', () => {
     const app1 = createApp(1);

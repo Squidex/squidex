@@ -10,7 +10,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AddAppPartitionDto, AppsState, DialogService, PartitionsService, PartitionsState, versioned } from '@app/shared/internal';
-import { createPartitions } from '../services/partitions.service.spec';
+import { createPartitions } from '../services/partitions.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('PartitionsState', () => {

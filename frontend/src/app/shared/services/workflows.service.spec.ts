@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, Resource, Versioned, VersionTag, WorkflowDto, WorkflowsDto, WorkflowsService } from '@app/shared/internal';
-import { AddWorkflowDto, ResourceLinkDto, UpdateWorkflowDto, WorkflowStepDto, WorkflowTransitionDto } from '../model';
+import { ApiUrlConfig, Resource, Versioned, VersionTag, WorkflowsDto, WorkflowsService } from '@app/shared/internal';
+import { AddWorkflowDto, UpdateWorkflowDto } from '../model';
+import { createWorkflows } from './workflows.service.testing';
 
 describe('WorkflowsService', () => {
     const version = new VersionTag('1');
@@ -232,50 +233,3 @@ describe('WorkflowsService', () => {
         };
     }
 });
-
-export function createWorkflows(...names: ReadonlyArray<string>) {
-    return new WorkflowsDto({
-        errors: ['Error1', 'Error2'],
-        items: names.map(createWorkflow),
-        _links: {
-            create: new ResourceLinkDto({ method: 'POST', href: '/workflows' }),
-        },
-    });
-}
-
-export function createWorkflow(name: string) {
-    return new WorkflowDto({
-        id: `id_${name}`,
-        name: `name_${name}`,
-        initial: `${name}1`,
-        schemaIds: [`schema_${name}`],
-        steps: {
-            [`${name}1`]: new WorkflowStepDto({
-                transitions: {
-                    [`${name}2`]: new WorkflowTransitionDto({
-                        expression: 'Expression1',
-                        roles: ['Role1'],
-                    }),
-                },
-                color: `${name}1`,
-                noUpdate: true,
-            }),
-            [`${name}2`]: new WorkflowStepDto({
-                transitions: {
-                    [`${name}1`]: new WorkflowTransitionDto({
-                        expression: 'Expression2',
-                        roles: ['Role2'],
-                    }),
-                },
-                color: `${name}2`,
-                noUpdate: true,
-            }),
-        },
-        _links: {
-            update: new ResourceLinkDto({
-                method: 'PUT',
-                href: `/workflows/${name}`,
-            }),
-        },
-    });
-}

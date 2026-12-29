@@ -9,7 +9,7 @@ import { of, onErrorResumeNextWith, throwError } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AddWorkflowDto, AppsState, DialogService, versioned, WorkflowDto, WorkflowsDto, WorkflowsService, WorkflowsState, WorkflowView } from '@app/shared/internal';
-import { createWorkflows } from '../services/workflows.service.spec';
+import { createWorkflows } from '../services/workflows.service.testing';
 import { TestValues } from './_test-helpers';
 
 describe('WorkflowsState', () => {

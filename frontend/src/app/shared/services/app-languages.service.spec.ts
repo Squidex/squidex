@@ -8,8 +8,9 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, AppLanguageDto, AppLanguagesDto, AppLanguagesService, Resource, Versioned, VersionTag } from '@app/shared/internal';
-import { AddLanguageDto, ResourceLinkDto, UpdateLanguageDto } from '../model';
+import { ApiUrlConfig, AppLanguagesDto, AppLanguagesService, Resource, Versioned, VersionTag } from '@app/shared/internal';
+import { AddLanguageDto, UpdateLanguageDto } from '../model';
+import { createLanguages } from './app-languages.service.testing';
 
 describe('AppLanguagesService', () => {
     const version = new VersionTag('1');
@@ -206,27 +207,3 @@ describe('AppLanguagesService', () => {
         };
     }
 });
-
-export function createLanguages(...codes: Array<string>): AppLanguagesDto {
-    return new AppLanguagesDto({
-        items: codes.map(
-            (code, i) =>
-                new AppLanguageDto({
-                    iso2Code: code,
-                    englishName: code,
-                    isMaster: i === 0,
-                    isOptional: i % 2 === 1,
-                    fallback: codes.removed(code),
-                    _links: {
-                        update: new ResourceLinkDto({
-                            method: 'PUT',
-                            href: `/languages/${code}`,
-                        }),
-                    },
-                }),
-        ),
-        _links: {
-            create: new ResourceLinkDto({ method: 'POST', href: '/languages' }),
-        },
-    });
-}

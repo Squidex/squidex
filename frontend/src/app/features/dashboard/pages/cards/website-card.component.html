@@ -1,0 +1,29 @@
+<div class="card card-lg">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        {{ "dashboard.websiteCard" | sqxTranslate }}
+
+        @if (client()) {
+            <textarea #envText hidden readonly [value]="env()"></textarea>
+
+            <button class="btn btn-sm btn-primary" data-testid="copy-env" [sqxCopy]="envText" type="button">
+                <i class="icon-copy"></i> {{ "common.copy" | sqxTranslate }}
+            </button>
+        }
+    </div>
+
+    <div class="card-body card-body-scroll">
+        @if (client()) {
+            <div class="d-flex align-items-center">
+                <div class="settings">
+                    <div class="mb-2" [sqxMarkdown]="'dashboard.websiteCardDescription' | sqxTranslate"></div>
+
+                    <pre class="env" data-testid="env">{{ envMasked() }}</pre>
+                </div>
+
+                <img class="website-image" alt="" src="./images/squid.svg" />
+            </div>
+        } @else {
+            <div [sqxMarkdown]="'dashboard.websiteCardEmpty' | sqxTranslate"></div>
+        }
+    </div>
+</div>

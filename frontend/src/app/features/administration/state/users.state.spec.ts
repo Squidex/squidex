@@ -10,7 +10,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { CreateUserDto, DialogService, UpdateUserDto, UsersDto } from '@app/shared';
 import { UsersService } from '../internal';
-import { createUser } from '../services/users.service.spec';
+import { createUser } from '../services/users.service.testing';
 import { UsersState } from './users.state';
 
 describe('UsersState', () => {

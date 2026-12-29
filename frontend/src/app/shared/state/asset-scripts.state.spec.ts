@@ -10,7 +10,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { createService } from '@app/framework/testing';
 import { AppsState, DialogService, UpdateAssetScriptsDto, versioned } from '@app/shared/internal';
 import { AppsService } from '../services/apps.service';
-import { createAssetScripts } from '../services/apps.service.spec';
+import { createAssetScripts } from '../services/apps.service.testing';
 import { TestValues } from './_test-helpers';
 import { AssetScriptsState } from './asset-scripts.state';
 import '../../../spec/matchers';

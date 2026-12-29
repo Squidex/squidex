@@ -8,8 +8,8 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { ApiUrlConfig, Resource, TemplateDetailsDto, TemplateDto, TemplatesDto, TemplatesService } from '@app/shared/internal';
-import { ResourceLinkDto } from '../model';
+import { ApiUrlConfig, Resource, TemplateDetailsDto, TemplatesDto, TemplatesService } from '@app/shared/internal';
+import { createTemplate, createTemplateDetails } from './templates.service.testing';
 
 describe('TemplatesService', () => {
     beforeEach(() => {
@@ -124,35 +124,3 @@ describe('TemplatesService', () => {
         };
     }
 });
-
-export function createTemplate(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new TemplateDto({
-        name: `name${key}`,
-        title: `Title ${key}`,
-        details: '',
-        description: `Description ${key}`,
-        isStarter: id % 2 === 0,
-        _links: {
-            self: new ResourceLinkDto({
-                method: 'GET',
-                href: `/templates/name${key}`,
-            }),
-        },
-    });
-}
-
-export function createTemplateDetails(id: number, suffix = '') {
-    const key = `${id}${suffix}`;
-
-    return new TemplateDetailsDto({
-        details: `Details ${key}`,
-        _links: {
-            self: new ResourceLinkDto({
-                method: 'GET',
-                href: `/templates/name${id}`,
-            }),
-        },
-    });
-}
