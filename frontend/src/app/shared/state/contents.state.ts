@@ -152,8 +152,15 @@ export abstract class ContentsStateBase extends State<Snapshot> {
         return this.loadInternal(false, true);
     }
 
-    public setFieldNames(fieldNames: ReadonlyArray<string> | null) {
-        this.next( { fieldNames }, 'Set field names.');
+    public changeFieldNames(fieldNames: ReadonlyArray<string> | null): Observable<any> {
+        if (Types.equals(fieldNames, this.snapshot.fieldNames)) {
+            return EMPTY;
+        }
+
+        // Keep the query and paging, because only the selected fields have changed.
+        this.next({ fieldNames }, 'Loading Field Names');
+
+        return this.loadInternal(false, true);
     }
 
     private loadInternal(isReload: boolean, noSlowTotal: boolean) {
