@@ -307,7 +307,7 @@ public partial class ContentDomainObject(
             return;
         }
 
-        if (c.DoNotValidateWorkflow || isScheduled)
+        if (isScheduled || operation.CanSkipWorkflow(c.DoNotValidateWorkflow))
         {
             await operation.CheckStatusAsync(c.Status);
         }
@@ -346,7 +346,7 @@ public partial class ContentDomainObject(
         // The scheduled change is executed later without a user, therefore permissions and workflow roles must be checked now.
         operation.MustHavePermission(PermissionIds.AppContentsChangeStatus);
 
-        if (c.DoNotValidateWorkflow)
+        if (operation.CanSkipWorkflow(c.DoNotValidateWorkflow))
         {
             await operation.CheckStatusAsync(c.Status);
         }
@@ -383,7 +383,7 @@ public partial class ContentDomainObject(
             await operation.ValidateInputAsync(newData, c.OptimizeValidation, Snapshot.IsPublished, Snapshot.EditingData, ct);
         }
 
-        if (!c.DoNotValidateWorkflow)
+        if (!operation.CanSkipWorkflow(c.DoNotValidateWorkflow))
         {
             await operation.CheckUpdateAsync();
         }
@@ -426,7 +426,7 @@ public partial class ContentDomainObject(
             await operation.ValidateInputPartialAsync(c.Data, c.OptimizeValidation, Snapshot.IsPublished, ct);
         }
 
-        if (!c.DoNotValidateWorkflow)
+        if (!operation.CanSkipWorkflow(c.DoNotValidateWorkflow))
         {
             await operation.CheckUpdateAsync();
         }
