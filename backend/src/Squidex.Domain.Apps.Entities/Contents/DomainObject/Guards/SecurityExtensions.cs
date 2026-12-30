@@ -50,6 +50,25 @@ public static class SecurityExtensions
         }
     }
 
+    public static bool CanSkipWorkflow(this ContentOperation context, bool doNotValidateWorkflow)
+    {
+        if (!doNotValidateWorkflow)
+        {
+            return false;
+        }
+
+        // Commands without a user come from the system, e.g. from rules or scripts.
+        if (context.User == null)
+        {
+            return true;
+        }
+
+        // The workflow restricts the roles, therefore only users who could also change the workflow can skip it.
+        var permissions = context.User.Claims.Permissions();
+
+        return permissions.Allows(PermissionIds.AppWorkflowsUpdate, context.App.Name, context.Schema.Name);
+    }
+
     public static void MustNotGrantMorePermissions(this ContentOperation context, ContentData data)
     {
         if (context.User == null)

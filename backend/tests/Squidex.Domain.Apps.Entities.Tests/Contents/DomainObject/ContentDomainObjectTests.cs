@@ -744,6 +744,82 @@ public class ContentDomainObjectTests : HandlerTestBase<WriteContent>
     }
 
     [Fact]
+    public async Task ChangeStatus_should_throw_exception_if_workflow_skipped_without_permission()
+    {
+        var command = new ChangeContentStatus
+        {
+            Status = Status.Published,
+            DoNotValidateWorkflow = true,
+            User = Mocks.FrontendUser(permissions: [PermissionIds.ForApp(PermissionIds.AppContentsChangeStatus, AppId.Name, SchemaId.Name).Id]),
+        };
+
+        await ExecuteCreateAsync();
+
+        A.CallTo(() => contentWorkflow.CanMoveTo(A<Content>._, Status.Draft, Status.Published, A<ClaimsPrincipal?>._))
+            .Returns(false);
+
+        await Assert.ThrowsAsync<ValidationException>(() => PublishAsync(command));
+    }
+
+    [Fact]
+    public async Task ChangeStatus_should_not_check_transition_if_workflow_skipped_with_permission()
+    {
+        var command = new ChangeContentStatus
+        {
+            Status = Status.Published,
+            DoNotValidateWorkflow = true,
+            User = Mocks.FrontendUser(permissions: [PermissionIds.ForApp(PermissionIds.AppWorkflowsUpdate, AppId.Name).Id]),
+        };
+
+        await ExecuteCreateAsync();
+
+        A.CallTo(() => contentWorkflow.CanMoveTo(A<Content>._, Status.Draft, Status.Published, A<ClaimsPrincipal?>._))
+            .Returns(false);
+
+        await PublishAsync(command);
+
+        Assert.Equal(Status.Published, sut.Snapshot.EditingStatus);
+    }
+
+    [Fact]
+    public async Task Update_should_throw_exception_if_workflow_skipped_without_permission()
+    {
+        var command = new UpdateContent
+        {
+            Data = otherData,
+            DoNotValidateWorkflow = true,
+            User = Mocks.FrontendUser(permissions: [PermissionIds.ForApp(PermissionIds.AppContentsUpdate, AppId.Name, SchemaId.Name).Id]),
+        };
+
+        await ExecuteCreateAsync();
+
+        A.CallTo(() => contentWorkflow.CanUpdate(A<Content>._, A<Status>._, A<ClaimsPrincipal?>._))
+            .Returns(false);
+
+        await Assert.ThrowsAsync<DomainException>(() => PublishAsync(command));
+    }
+
+    [Fact]
+    public async Task Update_should_not_check_workflow_if_workflow_skipped_with_permission()
+    {
+        var command = new UpdateContent
+        {
+            Data = otherData,
+            DoNotValidateWorkflow = true,
+            User = Mocks.FrontendUser(permissions: [PermissionIds.ForApp(PermissionIds.AppWorkflowsUpdate, AppId.Name).Id]),
+        };
+
+        await ExecuteCreateAsync();
+
+        A.CallTo(() => contentWorkflow.CanUpdate(A<Content>._, A<Status>._, A<ClaimsPrincipal?>._))
+            .Returns(false);
+
+        await PublishAsync(command);
+
+        Assert.Equal(otherData, sut.Snapshot.EditingData);
+    }
+
+    [Fact]
     public async Task ChangeStatus_should_throw_exception_if_referenced_by_other_item()
     {
         var command = new ChangeContentStatus { Status = Status.Draft, CheckReferrers = true };
