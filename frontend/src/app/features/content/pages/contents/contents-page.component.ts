@@ -195,8 +195,7 @@ export class ContentsPageComponent {
 
     private loadContents(fieldNames: string[], schema: SchemaDto) {
         if (this.schemaLoaded?.id === schema.id) {
-            this.contentsState.setFieldNames(fieldNames);
-            this.contentsState.load();
+            this.contentsState.changeFieldNames(fieldNames);
             return;
         }
 
