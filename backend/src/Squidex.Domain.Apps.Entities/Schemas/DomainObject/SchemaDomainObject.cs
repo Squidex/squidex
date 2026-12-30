@@ -74,6 +74,7 @@ public partial class SchemaDomainObject(
                 return ApplyReturnAsync(createSchema, async (c, ct) =>
                 {
                     GuardSchema.CanCreate(c, await GetPartitionsAsync(c, ct));
+                    GuardSchemaScripts.CanCreate(c);
 
                     Create(c);
 
@@ -84,6 +85,7 @@ public partial class SchemaDomainObject(
                 return ApplyReturnAsync(synchronize, async (c, ct) =>
                 {
                     GuardSchema.CanSynchronize(c, await GetPartitionsAsync(c, ct));
+                    GuardSchemaScripts.CanSynchronize(c, Snapshot);
 
                     Synchronize(c);
 
