@@ -1,0 +1,1465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="annotations_AbsoluteUrl" xml:space="preserve">
+    <value>欄位「{name|lower}」必須是絕對 URL。</value>
+  </data>
+  <data name="dotnet_annotations_AbsoluteUrl" xml:space="preserve">
+    <value>欄位「{0}」必須是絕對 URL。</value>
+  </data>
+  <data name="annotations_Compare" xml:space="preserve">
+    <value>欄位「{name|lower}」必須與 {other|lower} 相同。</value>
+  </data>
+  <data name="dotnet_annotations_Compare" xml:space="preserve">
+    <value>欄位「{0}」必須與 {1} 相同。</value>
+  </data>
+  <data name="annotations_EmailAddress" xml:space="preserve">
+    <value>欄位「{name|lower}」不是有效的電子郵件地址。</value>
+  </data>
+  <data name="dotnet_annotations_EmailAddress" xml:space="preserve">
+    <value>欄位「{0}」不是有效的電子郵件地址。</value>
+  </data>
+  <data name="annotations_Range" xml:space="preserve">
+    <value>欄位「{name|lower}」必須介於 {min} 與 {max} 之間。</value>
+  </data>
+  <data name="dotnet_annotations_Range" xml:space="preserve">
+    <value>欄位「{0}」必須介於 {1} 與 {2} 之間。</value>
+  </data>
+  <data name="annotations_RegularExpression" xml:space="preserve">
+    <value>欄位「{name|lower}」格式不正確。</value>
+  </data>
+  <data name="dotnet_annotations_RegularExpression" xml:space="preserve">
+    <value>欄位「{0}」格式不正確。</value>
+  </data>
+  <data name="annotations_Required" xml:space="preserve">
+    <value>欄位「{name|lower}」為必填。</value>
+  </data>
+  <data name="dotnet_annotations_Required" xml:space="preserve">
+    <value>欄位「{0}」為必填。</value>
+  </data>
+  <data name="annotations_StringLength" xml:space="preserve">
+    <value>欄位「{name|lower}」必須是長度上限為 {max} 的字串。</value>
+  </data>
+  <data name="dotnet_annotations_StringLength" xml:space="preserve">
+    <value>欄位「{0}」必須是長度上限為 {1} 的字串。</value>
+  </data>
+  <data name="annotations_StringLengthMinimum" xml:space="preserve">
+    <value>欄位「{name|lower}」必須是長度介於 {min} 與 {max} 之間的字串。</value>
+  </data>
+  <data name="dotnet_annotations_StringLengthMinimum" xml:space="preserve">
+    <value>欄位「{0}」必須是長度介於 {1} 與 {2} 之間的字串。</value>
+  </data>
+  <data name="apps.clients.idAlreadyExists" xml:space="preserve">
+    <value>已有相同 ID 的用戶端存在。</value>
+  </data>
+  <data name="apps.contributors.cannotChangeYourself" xml:space="preserve">
+    <value>您無法變更自己的角色。</value>
+  </data>
+  <data name="apps.contributors.maxReached" xml:space="preserve">
+    <value>您已達到方案的貢獻者人數上限。</value>
+  </data>
+  <data name="apps.contributors.onlyOneOwner" xml:space="preserve">
+    <value>無法移除唯一的擁有者。</value>
+  </data>
+  <data name="apps.languages.fallbackNotFound" xml:space="preserve">
+    <value>應用程式沒有備援語言「{fallback}」。</value>
+  </data>
+  <data name="apps.languages.languageAlreadyAdded" xml:space="preserve">
+    <value>此語言已新增。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNoFallbacks" xml:space="preserve">
+    <value>主要語言不能有備援語言。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNotOptional" xml:space="preserve">
+    <value>主要語言不能設為選填。</value>
+  </data>
+  <data name="apps.languages.masterLanguageNotRemovable" xml:space="preserve">
+    <value>無法移除主要語言。</value>
+  </data>
+  <data name="apps.maximumTotalReached" xml:space="preserve">
+    <value>您無法再建立更多應用程式。請聯絡客服，以解除您帳戶的此項限制。</value>
+  </data>
+  <data name="apps.nameAlreadyExists" xml:space="preserve">
+    <value>已有相同名稱的應用程式存在。</value>
+  </data>
+  <data name="apps.notImage" xml:space="preserve">
+    <value>檔案不是圖片</value>
+  </data>
+  <data name="apps.partitions.duplicateKey" xml:space="preserve">
+    <value>索引鍵「{key}」已新增兩次。</value>
+  </data>
+  <data name="apps.partitions.fallbackNotFound" xml:space="preserve">
+    <value>維度沒有備援值「{fallback}」。</value>
+  </data>
+  <data name="apps.partitions.fallbackSelf" xml:space="preserve">
+    <value>值不能備援到自己。</value>
+  </data>
+  <data name="apps.partitions.masterValueNoFallbacks" xml:space="preserve">
+    <value>主要值不能有備援值。</value>
+  </data>
+  <data name="apps.partitions.multipleLanguageDimensions" xml:space="preserve">
+    <value>只能有一個維度作為語言。</value>
+  </data>
+  <data name="apps.partitions.multipleMasterValues" xml:space="preserve">
+    <value>一個維度只能有一個主要值。</value>
+  </data>
+  <data name="apps.partitions.reservedKey" xml:space="preserve">
+    <value>索引鍵「{key}」為保留字。</value>
+  </data>
+  <data name="apps.partitions.usedBySchema" xml:space="preserve">
+    <value>分區正被結構描述「{schema}」使用。</value>
+  </data>
+  <data name="apps.plans.assignedToTeam" xml:space="preserve">
+    <value>方案由團隊管理。</value>
+  </data>
+  <data name="apps.plans.notFound" xml:space="preserve">
+    <value>不存在此 ID 的方案。</value>
+  </data>
+  <data name="apps.plans.notPlanOwner" xml:space="preserve">
+    <value>方案只能由最初設定方案的使用者變更。</value>
+  </data>
+  <data name="apps.roles.defaultRoleNotRemovable" xml:space="preserve">
+    <value>無法刪除預設角色。</value>
+  </data>
+  <data name="apps.roles.defaultRoleNotUpdateable" xml:space="preserve">
+    <value>無法更新預設角色。</value>
+  </data>
+  <data name="apps.roles.nameAlreadyExists" xml:space="preserve">
+    <value>已有相同名稱的角色存在。</value>
+  </data>
+  <data name="apps.roles.usedRoleByClientsNotRemovable" xml:space="preserve">
+    <value>有用戶端指派此角色時，無法移除該角色。</value>
+  </data>
+  <data name="apps.roles.usedRoleByContributorsNotRemovable" xml:space="preserve">
+    <value>有貢獻者指派此角色時，無法移除該角色。</value>
+  </data>
+  <data name="apps.templateLinkNotAllowed" xml:space="preserve">
+    <value>範本連結無效。</value>
+  </data>
+  <data name="apps.templateLinkNotFound" xml:space="preserve">
+    <value>範本已不存在。</value>
+  </data>
+  <data name="apps.transfer.planAssigned" xml:space="preserve">
+    <value>必須先取消訂閱，才能移轉應用程式。</value>
+  </data>
+  <data name="apps.transfer.teamNotFound" xml:space="preserve">
+    <value>團隊不存在。</value>
+  </data>
+  <data name="assets.folderNotFound" xml:space="preserve">
+    <value>資產資料夾不存在。</value>
+  </data>
+  <data name="assets.folderRecursion" xml:space="preserve">
+    <value>無法將資料夾加入自己的子資料夾。</value>
+  </data>
+  <data name="assets.maxSizeReached" xml:space="preserve">
+    <value>您已達到資產大小上限。</value>
+  </data>
+  <data name="assets.referenced" xml:space="preserve">
+    <value>資產被內容引用，無法刪除。</value>
+  </data>
+  <data name="common.action" xml:space="preserve">
+    <value>動作</value>
+  </data>
+  <data name="common.aspectHeight" xml:space="preserve">
+    <value>長寬比高度</value>
+  </data>
+  <data name="common.aspectWidth" xml:space="preserve">
+    <value>長寬比寬度</value>
+  </data>
+  <data name="common.calculatedDefaultValue" xml:space="preserve">
+    <value>計算的預設值</value>
+  </data>
+  <data name="common.clientId" xml:space="preserve">
+    <value>用戶端 ID</value>
+  </data>
+  <data name="common.clientSecret" xml:space="preserve">
+    <value>用戶端密鑰</value>
+  </data>
+  <data name="common.contentType" xml:space="preserve">
+    <value>內容類型</value>
+  </data>
+  <data name="common.contributorId" xml:space="preserve">
+    <value>貢獻者 ID 或電子郵件</value>
+  </data>
+  <data name="common.critical" xml:space="preserve">
+    <value>重大</value>
+  </data>
+  <data name="common.data" xml:space="preserve">
+    <value>資料</value>
+  </data>
+  <data name="common.defaultValue" xml:space="preserve">
+    <value>預設值</value>
+  </data>
+  <data name="common.displayName" xml:space="preserve">
+    <value>顯示名稱</value>
+  </data>
+  <data name="common.documentation" xml:space="preserve">
+    <value>說明文件</value>
+  </data>
+  <data name="common.editor" xml:space="preserve">
+    <value>編輯器</value>
+  </data>
+  <data name="common.email" xml:space="preserve">
+    <value>電子郵件</value>
+  </data>
+  <data name="common.errorNoPermission" xml:space="preserve">
+    <value>您沒有必要的權限。</value>
+  </data>
+  <data name="common.field" xml:space="preserve">
+    <value>欄位</value>
+  </data>
+  <data name="common.fieldIds" xml:space="preserve">
+    <value>欄位 ID</value>
+  </data>
+  <data name="common.fieldName" xml:space="preserve">
+    <value>欄位名稱</value>
+  </data>
+  <data name="common.file" xml:space="preserve">
+    <value>檔案</value>
+  </data>
+  <data name="common.flow" xml:space="preserve">
+    <value>流程</value>
+  </data>
+  <data name="common.folderName" xml:space="preserve">
+    <value>資料夾名稱</value>
+  </data>
+  <data name="common.fullTextNotSupported" xml:space="preserve">
+    <value>不支援查詢搜尋子句。</value>
+  </data>
+  <data name="common.httpContentTypeNotDefined" xml:space="preserve">
+    <value>未定義檔案的內容類型。</value>
+  </data>
+  <data name="common.httpDownloadFailed" xml:space="preserve">
+    <value>下載檔案失敗。</value>
+  </data>
+  <data name="common.httpDownloadRequestSize" xml:space="preserve">
+    <value>檔案超過要求大小上限。</value>
+  </data>
+  <data name="common.httpFileNameNotDefined" xml:space="preserve">
+    <value>未定義檔案名稱。</value>
+  </data>
+  <data name="common.httpInvalidRequest" xml:space="preserve">
+    <value>模型無效。</value>
+  </data>
+  <data name="common.httpInvalidRequestFormat" xml:space="preserve">
+    <value>要求主體格式無效。</value>
+  </data>
+  <data name="common.httpOnlyAsUser" xml:space="preserve">
+    <value>用戶端不允許此操作。</value>
+  </data>
+  <data name="common.httpValidationError" xml:space="preserve">
+    <value>驗證錯誤</value>
+  </data>
+  <data name="common.initialStep" xml:space="preserve">
+    <value>初始步驟</value>
+  </data>
+  <data name="common.jsError" xml:space="preserve">
+    <value>執行指令碼失敗，JavaScript 執行階段錯誤：{message}</value>
+  </data>
+  <data name="common.jsNotAllowed" xml:space="preserve">
+    <value>指令碼禁止此操作。</value>
+  </data>
+  <data name="common.jsParseError" xml:space="preserve">
+    <value>執行指令碼失敗，JavaScript 語法錯誤：{message}</value>
+  </data>
+  <data name="common.jsRejected" xml:space="preserve">
+    <value>指令碼拒絕此操作。</value>
+  </data>
+  <data name="common.language" xml:space="preserve">
+    <value>語言代碼</value>
+  </data>
+  <data name="common.login" xml:space="preserve">
+    <value>登入</value>
+  </data>
+  <data name="common.logout" xml:space="preserve">
+    <value>登出</value>
+  </data>
+  <data name="common.maxCharacters" xml:space="preserve">
+    <value>字元數上限</value>
+  </data>
+  <data name="common.maxHeight" xml:space="preserve">
+    <value>高度上限</value>
+  </data>
+  <data name="common.maxItems" xml:space="preserve">
+    <value>項目數上限</value>
+  </data>
+  <data name="common.maxLength" xml:space="preserve">
+    <value>長度上限</value>
+  </data>
+  <data name="common.maxSize" xml:space="preserve">
+    <value>大小上限</value>
+  </data>
+  <data name="common.maxValue" xml:space="preserve">
+    <value>最大值</value>
+  </data>
+  <data name="common.maxWidth" xml:space="preserve">
+    <value>寬度上限</value>
+  </data>
+  <data name="common.maxWords" xml:space="preserve">
+    <value>字數上限</value>
+  </data>
+  <data name="common.minCharacters" xml:space="preserve">
+    <value>字元數下限</value>
+  </data>
+  <data name="common.minHeight" xml:space="preserve">
+    <value>高度下限</value>
+  </data>
+  <data name="common.minItems" xml:space="preserve">
+    <value>項目數下限</value>
+  </data>
+  <data name="common.minLength" xml:space="preserve">
+    <value>長度下限</value>
+  </data>
+  <data name="common.minSize" xml:space="preserve">
+    <value>大小下限</value>
+  </data>
+  <data name="common.minValue" xml:space="preserve">
+    <value>最小值</value>
+  </data>
+  <data name="common.minWidth" xml:space="preserve">
+    <value>寬度下限</value>
+  </data>
+  <data name="common.minWords" xml:space="preserve">
+    <value>字數下限</value>
+  </data>
+  <data name="common.name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="common.notFoundValue" xml:space="preserve">
+    <value>- 找不到 -</value>
+  </data>
+  <data name="common.numDays" xml:space="preserve">
+    <value>天數</value>
+  </data>
+  <data name="common.odataFailure" xml:space="preserve">
+    <value>無法解析查詢：{message}，查詢：{odata}</value>
+  </data>
+  <data name="common.odataFilterNotValid" xml:space="preserve">
+    <value>OData $filter 子句無效：{message}</value>
+  </data>
+  <data name="common.odataNotSupported" xml:space="preserve">
+    <value>查詢不支援 OData 操作：{odata}</value>
+  </data>
+  <data name="common.odataSearchNotValid" xml:space="preserve">
+    <value>OData $search 子句無效：{message}</value>
+  </data>
+  <data name="common.oldPassword" xml:space="preserve">
+    <value>舊密碼</value>
+  </data>
+  <data name="common.other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="common.partitioning" xml:space="preserve">
+    <value>分區</value>
+  </data>
+  <data name="common.password" xml:space="preserve">
+    <value>密碼</value>
+  </data>
+  <data name="common.passwordConfirm" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="common.pattern" xml:space="preserve">
+    <value>模式</value>
+  </data>
+  <data name="common.permissions" xml:space="preserve">
+    <value>權限</value>
+  </data>
+  <data name="common.planId" xml:space="preserve">
+    <value>方案 ID</value>
+  </data>
+  <data name="common.previewUrls" xml:space="preserve">
+    <value>預覽 URL</value>
+  </data>
+  <data name="common.product" xml:space="preserve">
+    <value>Squidex Headless CMS</value>
+  </data>
+  <data name="common.properties" xml:space="preserve">
+    <value>屬性</value>
+  </data>
+  <data name="common.property" xml:space="preserve">
+    <value>屬性</value>
+  </data>
+  <data name="common.readonlyMode" xml:space="preserve">
+    <value>應用程式目前處於唯讀模式。</value>
+  </data>
+  <data name="common.remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="common.resultTooLarge" xml:space="preserve">
+    <value>結果集太大，無法擷取。請使用 $take 參數減少項目數量。</value>
+  </data>
+  <data name="common.role" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="common.schemaId" xml:space="preserve">
+    <value>結構描述 ID</value>
+  </data>
+  <data name="common.signoutRedirectUrl" xml:space="preserve">
+    <value>登出重新導向 URL</value>
+  </data>
+  <data name="common.signup" xml:space="preserve">
+    <value>註冊</value>
+  </data>
+  <data name="common.success" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="common.text" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="common.trigger" xml:space="preserve">
+    <value>觸發條件</value>
+  </data>
+  <data name="common.warning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="common.workflow" xml:space="preserve">
+    <value>工作流程</value>
+  </data>
+  <data name="common.workflowStep" xml:space="preserve">
+    <value>步驟</value>
+  </data>
+  <data name="common.workflowTransition" xml:space="preserve">
+    <value>轉換</value>
+  </data>
+  <data name="contents.bulkInsertQueryNotUnique" xml:space="preserve">
+    <value>有多筆內容符合查詢。</value>
+  </data>
+  <data name="contents.componentNotCreatable" xml:space="preserve">
+    <value>無法建立元件內容。</value>
+  </data>
+  <data name="contents.draftNotCreateForUnpublished" xml:space="preserve">
+    <value>只有在內容已發佈時，才能建立新版本。</value>
+  </data>
+  <data name="contents.draftToDeleteNotFound" xml:space="preserve">
+    <value>沒有可刪除的內容。</value>
+  </data>
+  <data name="contents.invalidAllQuery" xml:space="preserve">
+    <value>必須定義 ID 或排程範圍。</value>
+  </data>
+  <data name="contents.invalidArrayOfObjects" xml:space="preserve">
+    <value>JSON 類型無效，預期為物件陣列。</value>
+  </data>
+  <data name="contents.invalidArrayOfStrings" xml:space="preserve">
+    <value>JSON 類型無效，預期為字串陣列。</value>
+  </data>
+  <data name="contents.invalidBoolean" xml:space="preserve">
+    <value>JSON 類型無效，預期為布林值。</value>
+  </data>
+  <data name="contents.invalidComponentNoObject" xml:space="preserve">
+    <value>JSON 物件無效，預期為含有「schemaId」欄位的物件。</value>
+  </data>
+  <data name="contents.invalidComponentNoType" xml:space="preserve">
+    <value>元件無效。找不到「schemaId」欄位。</value>
+  </data>
+  <data name="contents.invalidComponentUnknownSchema" xml:space="preserve">
+    <value>元件無效。找不到結構描述。</value>
+  </data>
+  <data name="contents.invalidGeolocation" xml:space="preserve">
+    <value>JSON 類型無效，預期為緯度/經度物件。</value>
+  </data>
+  <data name="contents.invalidGeolocationLatitude" xml:space="preserve">
+    <value>緯度必須介於 -90 與 90 之間。</value>
+  </data>
+  <data name="contents.invalidGeolocationLongitude" xml:space="preserve">
+    <value>經度必須介於 -180 與 180 之間。</value>
+  </data>
+  <data name="contents.invalidNumber" xml:space="preserve">
+    <value>JSON 類型無效，預期為數字。</value>
+  </data>
+  <data name="contents.invalidRichText" xml:space="preserve">
+    <value>RTF 文字無效。</value>
+  </data>
+  <data name="contents.invalidString" xml:space="preserve">
+    <value>JSON 類型無效，預期為字串。</value>
+  </data>
+  <data name="contents.invalidUserInfo" xml:space="preserve">
+    <value>JSON 類型無效，預期為 apiKey+role 物件。</value>
+  </data>
+  <data name="contents.invalidUserInfoApiKey" xml:space="preserve">
+    <value>必須定義 ApiKey。</value>
+  </data>
+  <data name="contents.invalidUserInfoRole" xml:space="preserve">
+    <value>必須定義角色。</value>
+  </data>
+  <data name="contents.listReferences" xml:space="preserve">
+    <value>{count} 個引用</value>
+  </data>
+  <data name="contents.referenced" xml:space="preserve">
+    <value>內容被其他內容引用，無法刪除或取消發佈。</value>
+  </data>
+  <data name="contents.schemaNotPublished" xml:space="preserve">
+    <value>結構描述尚未發佈。</value>
+  </data>
+  <data name="contents.singletonNotChangeable" xml:space="preserve">
+    <value>無法更新單例內容。</value>
+  </data>
+  <data name="contents.singletonNotCreatable" xml:space="preserve">
+    <value>無法建立單例內容。</value>
+  </data>
+  <data name="contents.singletonNotDeletable" xml:space="preserve">
+    <value>無法刪除單例內容。</value>
+  </data>
+  <data name="contents.statusNotValid" xml:space="preserve">
+    <value>工作流程未定義此狀態。</value>
+  </data>
+  <data name="contents.statusTransitionNotAllowed" xml:space="preserve">
+    <value>無法將狀態從 {oldStatus} 變更為 {newStatus}。</value>
+  </data>
+  <data name="contents.validation.aspectRatio" xml:space="preserve">
+    <value>長寬比必須為 {width}:{height}。</value>
+  </data>
+  <data name="contents.validation.assetNotFound" xml:space="preserve">
+    <value>找不到 ID {id}。</value>
+  </data>
+  <data name="contents.validation.assetType" xml:space="preserve">
+    <value>不是預期的類型：{type}。</value>
+  </data>
+  <data name="contents.validation.between" xml:space="preserve">
+    <value>必須介於 {min} 與 {max} 之間。</value>
+  </data>
+  <data name="contents.validation.characterCount" xml:space="preserve">
+    <value>必須恰好有 {count} 個字元。</value>
+  </data>
+  <data name="contents.validation.charactersBetween" xml:space="preserve">
+    <value>必須有 {min} 到 {max} 個字元。</value>
+  </data>
+  <data name="contents.validation.createOnly" xml:space="preserve">
+    <value>建立後無法變更此欄位。</value>
+  </data>
+  <data name="contents.validation.duplicates" xml:space="preserve">
+    <value>不得包含重複的值。</value>
+  </data>
+  <data name="contents.validation.error" xml:space="preserve">
+    <value>驗證因內部錯誤而失敗。</value>
+  </data>
+  <data name="contents.validation.exactValue" xml:space="preserve">
+    <value>必須恰好為 {value}。</value>
+  </data>
+  <data name="contents.validation.extension" xml:space="preserve">
+    <value>必須是允許的副檔名。</value>
+  </data>
+  <data name="contents.validation.invalid" xml:space="preserve">
+    <value>值無效。</value>
+  </data>
+  <data name="contents.validation.itemCount" xml:space="preserve">
+    <value>必須恰好有 {count} 個項目。</value>
+  </data>
+  <data name="contents.validation.itemCountBetween" xml:space="preserve">
+    <value>必須有 {min} 到 {max} 個項目。</value>
+  </data>
+  <data name="contents.validation.max" xml:space="preserve">
+    <value>必須小於或等於 {max}。</value>
+  </data>
+  <data name="contents.validation.maxCharacters" xml:space="preserve">
+    <value>文字字元不得超過 {max} 個。</value>
+  </data>
+  <data name="contents.validation.maximumHeight" xml:space="preserve">
+    <value>高度 {height}px 必須小於 {max}px。</value>
+  </data>
+  <data name="contents.validation.maximumSize" xml:space="preserve">
+    <value>大小 {size} 必須小於 {max}。</value>
+  </data>
+  <data name="contents.validation.maximumWidth" xml:space="preserve">
+    <value>寬度 {width}px 必須小於 {max}px。</value>
+  </data>
+  <data name="contents.validation.maxItems" xml:space="preserve">
+    <value>項目不得超過 {max} 個。</value>
+  </data>
+  <data name="contents.validation.maxLength" xml:space="preserve">
+    <value>字元不得超過 {max} 個。</value>
+  </data>
+  <data name="contents.validation.maxWords" xml:space="preserve">
+    <value>字詞不得超過 {max} 個。</value>
+  </data>
+  <data name="contents.validation.min" xml:space="preserve">
+    <value>必須大於或等於 {min}。</value>
+  </data>
+  <data name="contents.validation.minimumHeight" xml:space="preserve">
+    <value>高度 {height}px 必須大於 {min}px。</value>
+  </data>
+  <data name="contents.validation.minimumSize" xml:space="preserve">
+    <value>大小 {size} 必須大於 {min}。</value>
+  </data>
+  <data name="contents.validation.minimumWidth" xml:space="preserve">
+    <value>寬度 {width}px 必須大於 {min}px。</value>
+  </data>
+  <data name="contents.validation.minItems" xml:space="preserve">
+    <value>必須至少有 {min} 個項目。</value>
+  </data>
+  <data name="contents.validation.minLength" xml:space="preserve">
+    <value>必須至少有 {min} 個字元。</value>
+  </data>
+  <data name="contents.validation.minNormalCharacters" xml:space="preserve">
+    <value>必須至少有 {min} 個文字字元。</value>
+  </data>
+  <data name="contents.validation.minWords" xml:space="preserve">
+    <value>必須至少有 {min} 個字詞。</value>
+  </data>
+  <data name="contents.validation.mustBeEmpty" xml:space="preserve">
+    <value>不得定義值。</value>
+  </data>
+  <data name="contents.validation.normalCharacterCount" xml:space="preserve">
+    <value>必須恰好有 {count} 個文字字元。</value>
+  </data>
+  <data name="contents.validation.normalCharactersBetween" xml:space="preserve">
+    <value>必須有 {min} 到 {max} 個文字字元。</value>
+  </data>
+  <data name="contents.validation.notAllowed" xml:space="preserve">
+    <value>不允許的值。</value>
+  </data>
+  <data name="contents.validation.pattern" xml:space="preserve">
+    <value>必須符合模式。</value>
+  </data>
+  <data name="contents.validation.referenceNotFound" xml:space="preserve">
+    <value>找不到引用「{id}」。</value>
+  </data>
+  <data name="contents.validation.referenceToInvalidSchema" xml:space="preserve">
+    <value>引用「{id}」的結構描述無效。</value>
+  </data>
+  <data name="contents.validation.regexTooSlow" xml:space="preserve">
+    <value>Regex 太慢。</value>
+  </data>
+  <data name="contents.validation.required" xml:space="preserve">
+    <value>欄位為必填。</value>
+  </data>
+  <data name="contents.validation.unique" xml:space="preserve">
+    <value>已有相同值的其他內容存在。</value>
+  </data>
+  <data name="contents.validation.uniqueObjectValues" xml:space="preserve">
+    <value>不得包含「{field}」欄位重複的項目。</value>
+  </data>
+  <data name="contents.validation.unknownField" xml:space="preserve">
+    <value>不是已知的 {fieldType}。</value>
+  </data>
+  <data name="contents.validation.wordCount" xml:space="preserve">
+    <value>必須恰好有 {count} 個字詞。</value>
+  </data>
+  <data name="contents.validation.wordsBetween" xml:space="preserve">
+    <value>必須有 {min} 到 {max} 個字詞。</value>
+  </data>
+  <data name="contents.workflowErrorUpdate" xml:space="preserve">
+    <value>工作流程不允許在狀態 {status} 時更新</value>
+  </data>
+  <data name="dotnet_identity_DefaultEror" xml:space="preserve">
+    <value>發生未知錯誤。</value>
+  </data>
+  <data name="dotnet_identity_DuplicateEmail" xml:space="preserve">
+    <value>此電子郵件已被使用。</value>
+  </data>
+  <data name="dotnet_identity_DuplicateUserName" xml:space="preserve">
+    <value>此電子郵件已被其他使用者使用。您可以前往個人資料頁面，將此外部登入加入您的帳戶。</value>
+  </data>
+  <data name="dotnet_identity_InvalidEmail" xml:space="preserve">
+    <value>電子郵件無效。</value>
+  </data>
+  <data name="dotnet_identity_InvalidUserName" xml:space="preserve">
+    <value>使用者名稱「{0}」無效，只能包含字母或數字。</value>
+  </data>
+  <data name="dotnet_identity_LoginAlreadyAssociated" xml:space="preserve">
+    <value>已有使用此登入的使用者存在。</value>
+  </data>
+  <data name="dotnet_identity_PasswordMismatch" xml:space="preserve">
+    <value>密碼不正確。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresDigit" xml:space="preserve">
+    <value>密碼必須至少包含一個數字（「0」-「9」）。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresLower" xml:space="preserve">
+    <value>密碼必須至少包含一個小寫字母（「a」-「z」）。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>密碼必須至少包含一個非英數字元。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>密碼必須至少使用 {0} 個不同字元。</value>
+  </data>
+  <data name="dotnet_identity_PasswordRequiresUpper" xml:space="preserve">
+    <value>密碼必須至少包含一個大寫字母（「A」-「Z」）。</value>
+  </data>
+  <data name="dotnet_identity_PasswordTooShort" xml:space="preserve">
+    <value>密碼太短。</value>
+  </data>
+  <data name="dotnet_identity_PwnedError" xml:space="preserve">
+    <value>此密碼先前曾出現在資料外洩事件中，絕不應再使用。如果您曾在任何地方使用過它，請立即變更！</value>
+  </data>
+  <data name="dotnet_identity_UserLockedOut" xml:space="preserve">
+    <value>使用者已被鎖定。</value>
+  </data>
+  <data name="exceptions.domainObjectConflict" xml:space="preserve">
+    <value>實體（{id}）已存在。</value>
+  </data>
+  <data name="exceptions.domainObjectDeleted" xml:space="preserve">
+    <value>實體（{id}）已被刪除。</value>
+  </data>
+  <data name="exceptions.domainObjectNotFound" xml:space="preserve">
+    <value>實體（{id}）不存在。</value>
+  </data>
+  <data name="exceptions.domainObjectVersion" xml:space="preserve">
+    <value>實體（{id}）要求版本 {expectedVersion}，但找到的是 {currentVersion}。</value>
+  </data>
+  <data name="history.apps.assetScriptsConfigured" xml:space="preserve">
+    <value>已更新資產指令碼</value>
+  </data>
+  <data name="history.apps.clientAdded" xml:space="preserve">
+    <value>已將用戶端 {[Id]} 加入應用程式</value>
+  </data>
+  <data name="history.apps.clientRevoked" xml:space="preserve">
+    <value>已撤銷用戶端 {[Id]}</value>
+  </data>
+  <data name="history.apps.clientSecretRegenerated" xml:space="preserve">
+    <value>已重新產生用戶端 {[Id]} 的密鑰</value>
+  </data>
+  <data name="history.apps.clientUpdated" xml:space="preserve">
+    <value>已更新用戶端 {[Id]}</value>
+  </data>
+  <data name="history.apps.common.updated" xml:space="preserve">
+    <value>已更新一般設定</value>
+  </data>
+  <data name="history.apps.contributoreAssigned" xml:space="preserve">
+    <value>已將 {user:[Contributor]} 指派為 {[Role]}</value>
+  </data>
+  <data name="history.apps.contributoreRemoved" xml:space="preserve">
+    <value>已將 {user:[Contributor]} 從應用程式移除</value>
+  </data>
+  <data name="history.apps.created" xml:space="preserve">
+    <value>已建立應用程式。</value>
+  </data>
+  <data name="history.apps.imageRemoved" xml:space="preserve">
+    <value>已移除應用程式圖片</value>
+  </data>
+  <data name="history.apps.imageUploaded" xml:space="preserve">
+    <value>已上傳新的應用程式圖片</value>
+  </data>
+  <data name="history.apps.languagedAdded" xml:space="preserve">
+    <value>已新增語言 {[Language]}</value>
+  </data>
+  <data name="history.apps.languagedRemoved" xml:space="preserve">
+    <value>已移除語言 {[Language]}</value>
+  </data>
+  <data name="history.apps.languagedSetToMaster" xml:space="preserve">
+    <value>已將主要語言變更為 {[Language]}</value>
+  </data>
+  <data name="history.apps.languagedUpdated" xml:space="preserve">
+    <value>已更新語言 {[Language]}</value>
+  </data>
+  <data name="history.apps.partitionAdded" xml:space="preserve">
+    <value>已新增分區 {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionDeleted" xml:space="preserve">
+    <value>已刪除分區 {[Key]}</value>
+  </data>
+  <data name="history.apps.partitionUpdated" xml:space="preserve">
+    <value>已更新分區 {[Key]}</value>
+  </data>
+  <data name="history.apps.planChanged" xml:space="preserve">
+    <value>已將方案變更為 {[Plan]}</value>
+  </data>
+  <data name="history.apps.planReset" xml:space="preserve">
+    <value>已重設方案</value>
+  </data>
+  <data name="history.apps.roleAdded" xml:space="preserve">
+    <value>已新增角色 {[Name]}</value>
+  </data>
+  <data name="history.apps.roleDeleted" xml:space="preserve">
+    <value>已刪除角色 {[Name]}</value>
+  </data>
+  <data name="history.apps.roleUpdated" xml:space="preserve">
+    <value>已更新角色 {[Name]}</value>
+  </data>
+  <data name="history.apps.settingsUpdated" xml:space="preserve">
+    <value>已更新 UI 設定</value>
+  </data>
+  <data name="history.apps.transfered" xml:space="preserve">
+    <value>已將應用程式移轉給用戶端</value>
+  </data>
+  <data name="history.apps.workflowAdded" xml:space="preserve">
+    <value>已新增工作流程 {[Name]}。</value>
+  </data>
+  <data name="history.apps.workflowDeleted" xml:space="preserve">
+    <value>已刪除工作流程。</value>
+  </data>
+  <data name="history.apps.workflowUpdated" xml:space="preserve">
+    <value>已更新工作流程。</value>
+  </data>
+  <data name="history.assets.replaced" xml:space="preserve">
+    <value>已取代資產。</value>
+  </data>
+  <data name="history.assets.updated" xml:space="preserve">
+    <value>已更新資產。</value>
+  </data>
+  <data name="history.assets.uploaded" xml:space="preserve">
+    <value>已上傳資產。</value>
+  </data>
+  <data name="history.contents.created" xml:space="preserve">
+    <value>已建立 {[Schema]} 內容。</value>
+  </data>
+  <data name="history.contents.deleted" xml:space="preserve">
+    <value>已刪除 {[Schema]} 內容。</value>
+  </data>
+  <data name="history.contents.draftCreated" xml:space="preserve">
+    <value>已建立新草稿。</value>
+  </data>
+  <data name="history.contents.draftDeleted" xml:space="preserve">
+    <value>已刪除草稿。</value>
+  </data>
+  <data name="history.contents.scheduleCompleted" xml:space="preserve">
+    <value>已排程將 {[Schema]} 內容的狀態變更為 {[Status]}。</value>
+  </data>
+  <data name="history.contents.scheduleFailed" xml:space="preserve">
+    <value>排程變更 {[Schema]} 內容狀態失敗。</value>
+  </data>
+  <data name="history.contents.updated" xml:space="preserve">
+    <value>已更新 {[Schema]} 內容。</value>
+  </data>
+  <data name="history.schemas.created" xml:space="preserve">
+    <value>已建立結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.schemas.deleted" xml:space="preserve">
+    <value>已刪除結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.schemas.fieldAdded" xml:space="preserve">
+    <value>已將欄位 {[Field]} 加入結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.schemas.fieldDeleted" xml:space="preserve">
+    <value>已從結構描述 {[Name]} 刪除欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.fieldDisabled" xml:space="preserve">
+    <value>已停用結構描述 {[Name]} 的欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.fieldHidden" xml:space="preserve">
+    <value>已隱藏結構描述 {[Name]} 的欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.fieldLocked" xml:space="preserve">
+    <value>已鎖定結構描述 {[Name]} 的欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.fieldShown" xml:space="preserve">
+    <value>已顯示結構描述 {[Name]} 的欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.fieldsReordered" xml:space="preserve">
+    <value>已重新排序結構描述 {[Name]} 的欄位。</value>
+  </data>
+  <data name="history.schemas.fieldUpdated" xml:space="preserve">
+    <value>已更新結構描述 {[Name]} 的欄位 {[Field]}。</value>
+  </data>
+  <data name="history.schemas.published" xml:space="preserve">
+    <value>已發佈結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.schemas.scriptsConfigured" xml:space="preserve">
+    <value>已設定結構描述 {[Name]} 的指令碼。</value>
+  </data>
+  <data name="history.schemas.unpublished" xml:space="preserve">
+    <value>已取消發佈結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.schemas.updated" xml:space="preserve">
+    <value>已更新結構描述 {[Name]}。</value>
+  </data>
+  <data name="history.statusChanged" xml:space="preserve">
+    <value>已將 {[Schema]} 內容的狀態變更為 {[Status]}。</value>
+  </data>
+  <data name="history.teams.contributoreAssigned" xml:space="preserve">
+    <value>已將 {user:[Contributor]} 指派為 {[Role]}。</value>
+  </data>
+  <data name="history.teams.contributoreRemoved" xml:space="preserve">
+    <value>已將 {user:[Contributor]} 從團隊移除。</value>
+  </data>
+  <data name="history.teams.created" xml:space="preserve">
+    <value>已建立團隊 {[Name]}。</value>
+  </data>
+  <data name="history.teams.planChanged" xml:space="preserve">
+    <value>已將方案變更為 {[Plan]}。</value>
+  </data>
+  <data name="history.teams.planReset" xml:space="preserve">
+    <value>已重設方案。</value>
+  </data>
+  <data name="history.teams.updated" xml:space="preserve">
+    <value>已更新一般設定，並將名稱改為 {[Name]}。</value>
+  </data>
+  <data name="jobs.alreadyRunning" xml:space="preserve">
+    <value>已有其他工作正在執行。</value>
+  </data>
+  <data name="jobs.backup" xml:space="preserve">
+    <value>備份</value>
+  </data>
+  <data name="jobs.invalidTaskName" xml:space="preserve">
+    <value>工作名稱無效</value>
+  </data>
+  <data name="jobs.maxReached" xml:space="preserve">
+    <value>備份數量不能超過 {max} 個。</value>
+  </data>
+  <data name="jobs.notifyFailed" xml:space="preserve">
+    <value>您的工作「{job}」執行失敗。</value>
+  </data>
+  <data name="jobs.notifySuccess" xml:space="preserve">
+    <value>您的工作「{job}」已成功完成。</value>
+  </data>
+  <data name="jobs.restore" xml:space="preserve">
+    <value>還原</value>
+  </data>
+  <data name="jobs.ruleRun" xml:space="preserve">
+    <value>重新執行規則。</value>
+  </data>
+  <data name="jobs.ruleRunNamed" xml:space="preserve">
+    <value>重新執行規則「{name}」。</value>
+  </data>
+  <data name="jobs.ruleRunNamedSnapshot" xml:space="preserve">
+    <value>從狀態重新執行規則「{name}」。</value>
+  </data>
+  <data name="jobs.ruleRunSnapshot" xml:space="preserve">
+    <value>從狀態重新執行規則</value>
+  </data>
+  <data name="login.githubPrivateEmail" xml:space="preserve">
+    <value>您的電子郵件地址在 GitHub 上設為私人。請將其設為公開，以使用 GitHub 登入。</value>
+  </data>
+  <data name="login.test.headline" xml:space="preserve">
+    <value>測試成功</value>
+  </data>
+  <data name="login.test.text" xml:space="preserve">
+    <value>登入測試成功。您現在可以儲存設定。建議使用實際登入流程做最後測試。</value>
+  </data>
+  <data name="login.test.title" xml:space="preserve">
+    <value>登入測試</value>
+  </data>
+  <data name="rules.validation.invalidCronExpression" xml:space="preserve">
+    <value>Cron 運算式無效。</value>
+  </data>
+  <data name="rules.validation.invalidCronTimezone" xml:space="preserve">
+    <value>時區不是有效的 IANA 識別碼。</value>
+  </data>
+  <data name="rules.validation.invalidNextStepId" xml:space="preserve">
+    <value>下一個步驟 ID 無效</value>
+  </data>
+  <data name="rules.validation.invalidStepId" xml:space="preserve">
+    <value>步驟 ID 無效</value>
+  </data>
+  <data name="rules.validation.noStartStep" xml:space="preserve">
+    <value>流程沒有起始步驟</value>
+  </data>
+  <data name="rules.validation.noSteps" xml:space="preserve">
+    <value>流程沒有任何步驟</value>
+  </data>
+  <data name="rules.validation.schemaNotFound" xml:space="preserve">
+    <value>結構描述 {id} 不存在。</value>
+  </data>
+  <data name="schemas.dateTimeCalculatedDefaultAndDefaultError" xml:space="preserve">
+    <value>計算的預設值與預設值不能同時使用。</value>
+  </data>
+  <data name="schemas.duplicateFieldName" xml:space="preserve">
+    <value>欄位「{field}」已新增兩次。</value>
+  </data>
+  <data name="schemas.fieldCannotBeUIField" xml:space="preserve">
+    <value>欄位不能是 UI 欄位。</value>
+  </data>
+  <data name="schemas.fieldIsLocked" xml:space="preserve">
+    <value>結構描述欄位已鎖定。</value>
+  </data>
+  <data name="schemas.fieldNameAlreadyExists" xml:space="preserve">
+    <value>已有相同名稱的欄位存在。</value>
+  </data>
+  <data name="schemas.fieldNotInSchema" xml:space="preserve">
+    <value>欄位不屬於此結構描述。</value>
+  </data>
+  <data name="schemas.fieldsNotCovered" xml:space="preserve">
+    <value>欄位 ID 未涵蓋所有欄位。</value>
+  </data>
+  <data name="schemas.nameAlreadyExists" xml:space="preserve">
+    <value>已有相同名稱的結構描述存在。</value>
+  </data>
+  <data name="schemas.noPermission" xml:space="preserve">
+    <value>您沒有此結構描述的權限。</value>
+  </data>
+  <data name="schemas.number.inlineEditorError" xml:space="preserve">
+    <value>單選按鈕編輯器不允許行內編輯。</value>
+  </data>
+  <data name="schemas.onlyArraysHaveNested" xml:space="preserve">
+    <value>只有陣列欄位可以有巢狀欄位。</value>
+  </data>
+  <data name="schemas.onylArraysInRoot" xml:space="preserve">
+    <value>巢狀欄位不能是陣列欄位。</value>
+  </data>
+  <data name="schemas.references.resolveError" xml:space="preserve">
+    <value>只有在 MaxItems 為 1 時才能解析引用。</value>
+  </data>
+  <data name="schemas.string.inlineEditorError" xml:space="preserve">
+    <value>只有下拉式清單、slug 和輸入欄位允許行內編輯。</value>
+  </data>
+  <data name="schemas.stringEditorsNeedAllowedValuesError" xml:space="preserve">
+    <value>單選按鈕或下拉式清單需要允許的值。</value>
+  </data>
+  <data name="schemas.tags.editorNeedsAllowedValues" xml:space="preserve">
+    <value>核取方塊或下拉式清單需要允許的值。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeDisabled" xml:space="preserve">
+    <value>無法停用 UI 欄位。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeEnabled" xml:space="preserve">
+    <value>無法啟用 UI 欄位。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeHidden" xml:space="preserve">
+    <value>無法隱藏 UI 欄位。</value>
+  </data>
+  <data name="schemas.uiFieldCannotBeShown" xml:space="preserve">
+    <value>無法顯示 UI 欄位。</value>
+  </data>
+  <data name="search.contentResult" xml:space="preserve">
+    <value>{name} 內容</value>
+  </data>
+  <data name="search.contentsResult" xml:space="preserve">
+    <value>{name} 內容</value>
+  </data>
+  <data name="search.schemaResult" xml:space="preserve">
+    <value>{name} 結構描述</value>
+  </data>
+  <data name="setup.createUser.button" xml:space="preserve">
+    <value>建立使用者</value>
+  </data>
+  <data name="setup.createUser.confirmPassword" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="setup.createUser.failure" xml:space="preserve">
+    <value>未設定密碼驗證，也未設定 Google 等外部驗證提供者。請檢查您的設定和記錄。</value>
+  </data>
+  <data name="setup.createUser.headline" xml:space="preserve">
+    <value>管理員使用者</value>
+  </data>
+  <data name="setup.createUser.headlineCreate" xml:space="preserve">
+    <value>建立管理員使用者</value>
+  </data>
+  <data name="setup.createUser.loginHint" xml:space="preserve">
+    <value>您已設定至少一個外部驗證提供者（例如 Google）。只要前往登入頁面並登入，即可成為管理員。</value>
+  </data>
+  <data name="setup.createUser.loginLink" xml:space="preserve">
+    <value>前往登入頁面。</value>
+  </data>
+  <data name="setup.createUser.separator" xml:space="preserve">
+    <value>或</value>
+  </data>
+  <data name="setup.headline" xml:space="preserve">
+    <value>安裝</value>
+  </data>
+  <data name="setup.hint" xml:space="preserve">
+    <value>您看到此畫面是因為尚無任何使用者。建立使用者後，您將無法再使用此設定頁面。</value>
+  </data>
+  <data name="setup.madeBy" xml:space="preserve">
+    <value>由以下團隊用心製作</value>
+  </data>
+  <data name="setup.madeByCopyright" xml:space="preserve">
+    <value>Sebastian Stehle and Contributors, 2016-2024</value>
+  </data>
+  <data name="setup.ruleAppCreation.warningAdmins" xml:space="preserve">
+    <value>依您的設定，只有管理員可以建立新的應用程式。若要變更此設定，請將 &lt;code&gt;UI__ONLYADMINSCANCREATEAPPS=false&lt;/code&gt; 設為環境變數。</value>
+  </data>
+  <data name="setup.ruleAppCreation.warningAll" xml:space="preserve">
+    <value>依您的設定，每位使用者都可以建立新的應用程式。若要變更此設定，請將 &lt;code&gt;UI__ONLYADMINSCANCREATEAPPS=true&lt;/code&gt; 設為環境變數。</value>
+  </data>
+  <data name="setup.ruleFolder.warning" xml:space="preserve">
+    <value>您正在使用&lt;strong&gt;資料夾資產儲存&lt;/strong&gt;，所有資產都儲存在檔案系統中。請記得將資產資料夾納入備份策略；如果您使用 Docker，請將其對應到磁碟區。</value>
+  </data>
+  <data name="setup.ruleFtp.warning" xml:space="preserve">
+    <value>您正在使用&lt;strong&gt;FTP 資產儲存&lt;/strong&gt;。由於效能不佳，不建議使用此儲存類型。</value>
+  </data>
+  <data name="setup.ruleHttps.failure" xml:space="preserve">
+    <value> 您未透過 https 存取網站。如果此警告不正確，表示 Squidex 無法偵測 https 模式，因為您的執行個體位於 nginx 等反向 Proxy 之後。請確保透過 &lt;code&gt;X-Forwarded-*&lt;/code&gt; 標頭正確轉送 http 標頭。</value>
+  </data>
+  <data name="setup.ruleHttps.success" xml:space="preserve">
+    <value>恭喜，您正透過安全連線（https）存取 Squidex 安裝。</value>
+  </data>
+  <data name="setup.rules.headline" xml:space="preserve">
+    <value>系統檢查清單</value>
+  </data>
+  <data name="setup.ruleTeamCreation.warningAdmins" xml:space="preserve">
+    <value>依您的設定，只有管理員可以建立新的團隊。若要變更此設定，請將 &lt;code&gt;UI__ONLYADMINSCANCREATETEAMS=false&lt;/code&gt; 設為環境變數。</value>
+  </data>
+  <data name="setup.ruleTeamCreation.warningAll" xml:space="preserve">
+    <value>依您的設定，每位使用者都可以建立新的團隊。若要變更此設定，請將 &lt;code&gt;UI__ONLYADMINSCANCREATETEAMS=true&lt;/code&gt; 設為環境變數。</value>
+  </data>
+  <data name="setup.ruleUrl.failure" xml:space="preserve">
+    <value>您應該只透過一個標準 URL 存取 Squidex，並以 &lt;code&gt;URLS__BASEURL&lt;/code&gt; 環境變數設定此 URL。目前的基本 URL &lt;code&gt;{actual}&lt;/code&gt; 與設定的基本 URL &lt;code&gt;{configured}&lt;/code&gt; 不符。此變數必須指向 Squidex 執行個體可供存取的公開 URL。</value>
+  </data>
+  <data name="setup.ruleUrl.success" xml:space="preserve">
+    <value>恭喜，&lt;code&gt;URLS__BASEURL&lt;/code&gt; 環境變數已正確設定。此變數必須指向 Squidex 執行個體可供存取的公開 URL。</value>
+  </data>
+  <data name="setup.title" xml:space="preserve">
+    <value>安裝</value>
+  </data>
+  <data name="teams.appsAssigned" xml:space="preserve">
+    <value>有應用程式指派時，無法刪除團隊。</value>
+  </data>
+  <data name="teams.authDomainNotConfigured" xml:space="preserve">
+    <value>未設定驗證網域。</value>
+  </data>
+  <data name="teams.authDomainNotVerified" xml:space="preserve">
+    <value>找不到值為「{value}」的 DNS TXT 記錄「{name}」。</value>
+  </data>
+  <data name="teams.domainInUse" xml:space="preserve">
+    <value>此網域已被其他團隊使用。</value>
+  </data>
+  <data name="users.accessDenied.text" xml:space="preserve">
+    <value>不允許此操作，您的帳戶可能已被鎖定。</value>
+  </data>
+  <data name="users.accessDenied.title" xml:space="preserve">
+    <value>拒絕存取</value>
+  </data>
+  <data name="users.consent.agree" xml:space="preserve">
+    <value>我同意！</value>
+  </data>
+  <data name="users.consent.cookiesHeadline" xml:space="preserve">
+    <value>Cookie 與分析</value>
+  </data>
+  <data name="users.consent.cookiesText" xml:space="preserve">
+    <value>&lt;p&gt;我了解並同意 Squidex 使用 Cookie，以確保您在我們的平台上獲得最佳體驗，並儲存您的登入狀態。&lt;/p&gt;&lt;p&gt;我了解並同意 Squidex 已整合 Google Analytics（使用匿名化功能）。Google Analytics 是用於收集與分析使用者行為資料的網站分析服務。&lt;/p&gt;&lt;p&gt;我接受&lt;a href="{privacyUrl}" target="_blank" rel="noopener"&gt;隱私權政策&lt;/a&gt;。&lt;/p&gt;</value>
+  </data>
+  <data name="users.consent.emailHeadline" xml:space="preserve">
+    <value>自動電子郵件（選用）</value>
+  </data>
+  <data name="users.consent.emailText" xml:space="preserve">
+    <value>我了解並同意 Squidex 會寄送電子郵件，通知我新功能、重大變更與停機時間。</value>
+  </data>
+  <data name="users.consent.headline" xml:space="preserve">
+    <value>我們需要您的同意</value>
+  </data>
+  <data name="users.consent.needed" xml:space="preserve">
+    <value>您必須給予同意。</value>
+  </data>
+  <data name="users.consent.piiHeadline" xml:space="preserve">
+    <value>個人資訊</value>
+  </data>
+  <data name="users.consent.piiText" xml:space="preserve">
+    <value>我了解並同意 Squidex 會收集下列從 Google、Microsoft 或 GitHub 等外部驗證提供者取得的私人資訊。&lt;ul class="personal-information"&gt; &lt;li&gt;基本個人資訊（名字、姓氏和圖片）會提供給所有其他使用者，讓他們可以將您加入其工作區。&lt;/li&gt;&lt;li&gt;您可以隨時變更這些資訊，以匿名化您的帳戶。&lt;/li&gt;&lt;li&gt;您的使用者帳戶具有唯一識別碼；對於您的所有變更，我們都會追蹤是您所做的，並將此資訊提供給其他使用者。&lt;/li&gt;&lt;/ul&gt;</value>
+  </data>
+  <data name="users.consent.title" xml:space="preserve">
+    <value>同意</value>
+  </data>
+  <data name="users.deleteYourselfError" xml:space="preserve">
+    <value>您無法刪除自己。</value>
+  </data>
+  <data name="users.emailNotVerified" xml:space="preserve">
+    <value>驗證提供者尚未驗證您的電子郵件地址。</value>
+  </data>
+  <data name="users.error.headline" xml:space="preserve">
+    <value>操作失敗</value>
+  </data>
+  <data name="users.error.text" xml:space="preserve">
+    <value>很抱歉，發生了錯誤。</value>
+  </data>
+  <data name="users.error.title" xml:space="preserve">
+    <value>錯誤</value>
+  </data>
+  <data name="users.errorHappened" xml:space="preserve">
+    <value>發生未預期的例外狀況。</value>
+  </data>
+  <data name="users.lockedOutText" xml:space="preserve">
+    <value>您的帳戶已被鎖定，請聯絡管理員。</value>
+  </data>
+  <data name="users.lockedOutTitle" xml:space="preserve">
+    <value>帳戶已鎖定</value>
+  </data>
+  <data name="users.lockYourselfError" xml:space="preserve">
+    <value>您無法鎖定自己。</value>
+  </data>
+  <data name="users.login.custom" xml:space="preserve">
+    <value>輸入您的電子郵件地址，以公司帳戶和單一登入（SSO）登入。</value>
+  </data>
+  <data name="users.login.emailBusinessPlaceholder" xml:space="preserve">
+    <value>輸入商務電子郵件</value>
+  </data>
+  <data name="users.login.emailPlaceholder" xml:space="preserve">
+    <value>輸入電子郵件</value>
+  </data>
+  <data name="users.login.error" xml:space="preserve">
+    <value>電子郵件或密碼不正確</value>
+  </data>
+  <data name="users.login.loginWith" xml:space="preserve">
+    <value>使用 &lt;strong&gt;{provider}&lt;/strong&gt; {action}</value>
+  </data>
+  <data name="users.login.passwordPlaceholder" xml:space="preserve">
+    <value>輸入密碼</value>
+  </data>
+  <data name="users.login.separator" xml:space="preserve">
+    <value>或</value>
+  </data>
+  <data name="users.logout.headline" xml:space="preserve">
+    <value>已登出！</value>
+  </data>
+  <data name="users.logout.text" xml:space="preserve">
+    <value>!請關閉此彈出視窗。</value>
+  </data>
+  <data name="users.logout.title" xml:space="preserve">
+    <value>登出</value>
+  </data>
+  <data name="users.noCustomDomain" xml:space="preserve">
+    <value>未註冊驗證伺服器。</value>
+  </data>
+  <data name="users.noEmailAddress" xml:space="preserve">
+    <value>我們無法從驗證提供者取得電子郵件地址。</value>
+  </data>
+  <data name="users.profile.aboutHint" xml:space="preserve">
+    <value>請分享一些關於您的資訊。這有助於我們了解使用者並改善產品。</value>
+  </data>
+  <data name="users.profile.aboutTitle" xml:space="preserve">
+    <value>關於您</value>
+  </data>
+  <data name="users.profile.addLoginDone" xml:space="preserve">
+    <value>登入已成功新增。</value>
+  </data>
+  <data name="users.profile.changePassword" xml:space="preserve">
+    <value>變更密碼</value>
+  </data>
+  <data name="users.profile.changePasswordDone" xml:space="preserve">
+    <value>密碼已成功變更。</value>
+  </data>
+  <data name="users.profile.clientHint" xml:space="preserve">
+    <value>使用用戶端認證，以您的個人資料資訊和個人權限存取 API，例如建立應用程式。</value>
+  </data>
+  <data name="users.profile.clientTitle" xml:space="preserve">
+    <value>用戶端</value>
+  </data>
+  <data name="users.profile.companyRole" xml:space="preserve">
+    <value>您的角色是什麼？</value>
+  </data>
+  <data name="users.profile.companySize" xml:space="preserve">
+    <value>公司有多少人？</value>
+  </data>
+  <data name="users.profile.confirmPassword" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="users.profile.generateClient" xml:space="preserve">
+    <value>產生</value>
+  </data>
+  <data name="users.profile.generateClientDone" xml:space="preserve">
+    <value>用戶端密鑰已成功產生。</value>
+  </data>
+  <data name="users.profile.headline" xml:space="preserve">
+    <value>編輯個人資料</value>
+  </data>
+  <data name="users.profile.hideProfile" xml:space="preserve">
+    <value>不要向其他使用者顯示我的個人資料</value>
+  </data>
+  <data name="users.profile.loginsTitle" xml:space="preserve">
+    <value>登入</value>
+  </data>
+  <data name="users.profile.passwordTitle" xml:space="preserve">
+    <value>密碼</value>
+  </data>
+  <data name="users.profile.pii" xml:space="preserve">
+    <value>個人資訊</value>
+  </data>
+  <data name="users.profile.project" xml:space="preserve">
+    <value>您正在實現什麼樣的專案？</value>
+  </data>
+  <data name="users.profile.projectBackend" xml:space="preserve">
+    <value>後端資料管理</value>
+  </data>
+  <data name="users.profile.projectCommerce" xml:space="preserve">
+    <value>電子商務解決方案</value>
+  </data>
+  <data name="users.profile.projectLearning" xml:space="preserve">
+    <value>沒有，我只是來學習的</value>
+  </data>
+  <data name="users.profile.projectMobileApp" xml:space="preserve">
+    <value>行動應用程式</value>
+  </data>
+  <data name="users.profile.projectNewsMagazine" xml:space="preserve">
+    <value>新聞雜誌</value>
+  </data>
+  <data name="users.profile.projectPersonalBlog" xml:space="preserve">
+    <value>個人部落格</value>
+  </data>
+  <data name="users.profile.projectSmallBusiness" xml:space="preserve">
+    <value>小型企業網站</value>
+  </data>
+  <data name="users.profile.propertiesHint" xml:space="preserve">
+    <value>使用自訂屬性處理規則和指令碼。</value>
+  </data>
+  <data name="users.profile.propertiesTitle" xml:space="preserve">
+    <value>屬性</value>
+  </data>
+  <data name="users.profile.propertyAdd" xml:space="preserve">
+    <value>新增屬性</value>
+  </data>
+  <data name="users.profile.removeLoginDone" xml:space="preserve">
+    <value>登入提供者已成功移除。</value>
+  </data>
+  <data name="users.profile.roleBusinessAnalyst" xml:space="preserve">
+    <value>業務分析師</value>
+  </data>
+  <data name="users.profile.roleBusinessOwner" xml:space="preserve">
+    <value>企業主</value>
+  </data>
+  <data name="users.profile.roleContentCreator" xml:space="preserve">
+    <value>內容創作者</value>
+  </data>
+  <data name="users.profile.roleEmployee" xml:space="preserve">
+    <value>在公司工作</value>
+  </data>
+  <data name="users.profile.roleProductManager" xml:space="preserve">
+    <value>產品經理</value>
+  </data>
+  <data name="users.profile.roleSoftwareDeveloper" xml:space="preserve">
+    <value>軟體開發人員</value>
+  </data>
+  <data name="users.profile.setPassword" xml:space="preserve">
+    <value>設定密碼</value>
+  </data>
+  <data name="users.profile.setPasswordDone" xml:space="preserve">
+    <value>密碼已成功設定。</value>
+  </data>
+  <data name="users.profile.sizeLarge" xml:space="preserve">
+    <value>101-1000</value>
+  </data>
+  <data name="users.profile.sizeMedium" xml:space="preserve">
+    <value>51-100</value>
+  </data>
+  <data name="users.profile.sizeSingle" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="users.profile.sizeSmall" xml:space="preserve">
+    <value>2-10</value>
+  </data>
+  <data name="users.profile.sizeVeryLarge" xml:space="preserve">
+    <value>1000+</value>
+  </data>
+  <data name="users.profile.title" xml:space="preserve">
+    <value>個人資料</value>
+  </data>
+  <data name="users.profile.updateProfileDone" xml:space="preserve">
+    <value>帳戶已成功更新。</value>
+  </data>
+  <data name="users.profile.updatePropertiesDone" xml:space="preserve">
+    <value>帳戶已成功更新。</value>
+  </data>
+  <data name="users.profile.uploadPicture" xml:space="preserve">
+    <value>上傳圖片</value>
+  </data>
+  <data name="users.profile.uploadPictureDone" xml:space="preserve">
+    <value>圖片已成功上傳。</value>
+  </data>
+  <data name="users.unlockYourselfError" xml:space="preserve">
+    <value>您無法解除自己的鎖定。</value>
+  </data>
+  <data name="users.userLocked" xml:space="preserve">
+    <value>使用者不允許登入。</value>
+  </data>
+  <data name="users.userNotFound" xml:space="preserve">
+    <value>找不到使用者。</value>
+  </data>
+  <data name="validation.between" xml:space="preserve">
+    <value>{property|upper} 必須介於 {min} 與 {max} 之間。</value>
+  </data>
+  <data name="validation.greaterEqualsThan" xml:space="preserve">
+    <value>{property|upper} 必須大於或等於 {other|lower}。</value>
+  </data>
+  <data name="validation.greaterThan" xml:space="preserve">
+    <value>{property|upper} 必須大於 {other|lower}。</value>
+  </data>
+  <data name="validation.javascriptProperty" xml:space="preserve">
+    <value>{property|upper} 不是 JavaScript 屬性名稱。</value>
+  </data>
+  <data name="validation.lessEqualsThan" xml:space="preserve">
+    <value>{property|upper} 必須小於或等於 {other|lower}。</value>
+  </data>
+  <data name="validation.lessThan" xml:space="preserve">
+    <value>{property|upper} 必須小於 {other|lower}。</value>
+  </data>
+  <data name="validation.notAnImage" xml:space="preserve">
+    <value>圖片不是有效的圖片。</value>
+  </data>
+  <data name="validation.notAnValidSvg" xml:space="preserve">
+    <value>此 SVG 含有惡意指令碼標籤。</value>
+  </data>
+  <data name="validation.onlyOneFile" xml:space="preserve">
+    <value>只能上傳一個檔案。</value>
+  </data>
+  <data name="validation.required" xml:space="preserve">
+    <value>{property|upper} 為必填。</value>
+  </data>
+  <data name="validation.requiredBoth" xml:space="preserve">
+    <value>如果使用 {property1|lower} 或 {property2|lower}，兩者都必須定義。</value>
+  </data>
+  <data name="validation.requiredValue" xml:space="preserve">
+    <value>必須定義值。</value>
+  </data>
+  <data name="validation.slug" xml:space="preserve">
+    <value>{property|upper} 不是有效的 slug。</value>
+  </data>
+  <data name="validation.url" xml:space="preserve">
+    <value>{property|upper} 不是有效的 URL。</value>
+  </data>
+  <data name="validation.valid" xml:space="preserve">
+    <value>{property|upper} 不是有效的值。</value>
+  </data>
+  <data name="workflows.overlap" xml:space="preserve">
+    <value>多個工作流程涵蓋所有結構描述。</value>
+  </data>
+  <data name="workflows.publishedIsInitial" xml:space="preserve">
+    <value>初始步驟不能是已發佈步驟。</value>
+  </data>
+  <data name="workflows.publishedNotDefined" xml:space="preserve">
+    <value>工作流程必須有已發佈步驟。</value>
+  </data>
+  <data name="workflows.publishedStepNotFound" xml:space="preserve">
+    <value>轉換的目標無效。</value>
+  </data>
+  <data name="workflows.schemaOverlap" xml:space="preserve">
+    <value>結構描述「{schema}」被多個工作流程涵蓋。</value>
+  </data>
+</root>
