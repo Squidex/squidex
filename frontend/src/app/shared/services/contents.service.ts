@@ -9,7 +9,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ApiUrlConfig, HTTP, mapVersioned, pretifyError, Resource, StringHelper, Version, Versioned, VersionOrTag } from '@app/framework';
+import { ApiUrlConfig, HTTP, mapVersioned, pretifyError, Resource, StringHelper, Version, Versioned, VersionOrTag, versionTag } from '@app/framework';
 import { BulkResultDto, BulkUpdateContentsDto, ContentDto, ContentsDto } from './../model';
 import { Query, sanitize } from './query';
 
@@ -167,7 +167,7 @@ export class ContentsService {
 
         const url = this.apiUrl.buildUrl(link.href);
 
-        return HTTP.putVersioned(this.http, url, dto, version).pipe(
+        return HTTP.putVersioned(this.http, url, dto, versionTag(version)).pipe(
             map(({ payload }) => {
                 return ContentDto.fromJSON(payload.body);
             }),
@@ -179,7 +179,7 @@ export class ContentsService {
 
         const url = this.apiUrl.buildUrl(link.href);
 
-        return HTTP.requestVersioned(this.http, link.method, url, version, dto).pipe(
+        return HTTP.requestVersioned(this.http, link.method, url, versionTag(version), dto).pipe(
             map(({ payload }) => {
                 return ContentDto.fromJSON(payload.body);
             }),
@@ -191,7 +191,7 @@ export class ContentsService {
 
         const url = this.apiUrl.buildUrl(link.href);
 
-        return HTTP.requestVersioned(this.http, link.method, url, version, {}).pipe(
+        return HTTP.requestVersioned(this.http, link.method, url, versionTag(version), {}).pipe(
             map(({ payload }) => {
                 return ContentDto.fromJSON(payload.body);
             }),
@@ -203,7 +203,7 @@ export class ContentsService {
 
         const url = this.apiUrl.buildUrl(link.href);
 
-        return HTTP.requestVersioned(this.http, link.method, url, version).pipe(
+        return HTTP.requestVersioned(this.http, link.method, url, versionTag(version)).pipe(
             map(({ payload }) => {
                 return ContentDto.fromJSON(payload.body);
             }),
@@ -215,7 +215,7 @@ export class ContentsService {
 
         const url = this.apiUrl.buildUrl(link.href);
 
-        return HTTP.requestVersioned(this.http, link.method, url, version, {}).pipe(
+        return HTTP.requestVersioned(this.http, link.method, url, versionTag(version), {}).pipe(
             map(({ payload }) => {
                 return ContentDto.fromJSON(payload.body);
             }),

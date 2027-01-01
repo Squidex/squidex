@@ -375,6 +375,31 @@ describe('ContentsService', () => {
         },
     ));
 
+    it('should make put request with numeric version as quoted etag', inject(
+        [ContentsService, HttpTestingController],
+        (contentsService: ContentsService, httpMock: HttpTestingController) => {
+            const resource: Resource = {
+                _links: {
+                    update: {
+                        method: 'PUT',
+                        href: '/api/content/my-app/my-schema/content1',
+                    },
+                },
+            };
+
+            contentsService.putContent('my-app', resource, {}, 0).subscribe();
+
+            const req = httpMock.expectOne(
+                'http://service/p/api/content/my-app/my-schema/content1',
+            );
+
+            expect(req.request.method).toEqual('PUT');
+            expect(req.request.headers.get('If-Match')).toBe('"0"');
+
+            req.flush(contentResponse(12));
+        },
+    ));
+
     it('should make patch request to update content', inject(
         [ContentsService, HttpTestingController],
         (contentsService: ContentsService, httpMock: HttpTestingController) => {

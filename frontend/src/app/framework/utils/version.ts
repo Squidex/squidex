@@ -43,6 +43,15 @@ export function getActualVersion(source: VersionOrTag | undefined): string | num
     }
 }
 
+export function versionTag(source: VersionOrTag): VersionTag {
+    if (Types.is(source, VersionTag)) {
+        return source;
+    }
+
+    // The server only accepts quoted entity tags, therefore numbers must be converted. Version 0 is also a valid version.
+    return new VersionTag(`"${source}"`);
+}
+
 export function versioned<T = any>(version: VersionTag, payload: T = undefined!): Versioned<T> {
     return { version, payload };
 }
