@@ -24,6 +24,9 @@ export namespace UILanguages {
         iso2Code: 'zh',
         localName: '简体中文',
     }, {
+        iso2Code: 'zh-TW',
+        localName: '繁體中文',
+    }, {
         iso2Code: 'pt',
         localName: 'Portuguese',
     }, {
